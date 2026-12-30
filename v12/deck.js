@@ -13,6 +13,7 @@
 import { caseView } from './case.js';
 import { clouds } from './clouds.js';
 import { hey, TALK } from './hey.js';
+import { glass } from './glass.js';
 import { photos } from './photos.js';
 import { desk } from './desk.js';
 import { resume } from './resume.js';
@@ -238,8 +239,8 @@ export function deck({ reduce, fine, seek }) {
     const o = span(s, PILE - .12, PILE + .62); if (o) { x += o ** 1.6 * (W * .55 + 500 * k); y += Math.sin(o * Math.PI * 1.5) * H * .05 - o ** 2 * H * .10; z *= 1 + o * .5; }
     return { x, y, z };
   }
-  // the links on the ground are glass, but soft: touch one and it gives a little, to the end, even if you've left
-  if (!reduce) end.querySelectorAll('.ground__links a').forEach((a) => { a.addEventListener('pointerenter', () => a.classList.add('is-jiggling')); a.addEventListener('animationend', () => a.classList.remove('is-jiggling')); });
+  // the pills are glass, but soft: touch one and it gives a little, to the end, even if you've left
+  document.querySelectorAll('.glass').forEach(glass); if (!reduce) document.querySelectorAll('.glass').forEach((a) => { a.addEventListener('pointerenter', () => a.classList.add('is-jiggling')); a.addEventListener('animationend', () => a.classList.remove('is-jiggling')); });
   // hover over the egg, or the computer
   tips([
     { say: 'I could eat eggs all day.', at() { if (flown < 1 || S() > PILE || !was) return null; const r = 430 * k * was.z; return { x: was.x, y: was.y, rx: r * .92, ry: r * .62, tx: was.x + r * .12, ty: was.y - r * .60 }; } },
