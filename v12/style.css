@@ -3,11 +3,11 @@
 [data-wait] .world::after { background: linear-gradient(#3a7ac8, #6faee4); }
 .ride__sky, .story__blue { -webkit-mask: none; mask: none; }      /* the clouds go all the way to the top */
 
-/* the name in the page's own type, in white, on either side of the egg */
-.stage__name { top: 500px; font: 500 124px/1 var(--sans); font-stretch: 125%; letter-spacing: -.075em; color: #fff; }
-.stage__name--first { left: 129px; } .stage__name--last { left: auto; right: 129px; }
-.stage__hi { left: 136px; top: 440px; font: 500 42px/normal var(--sans); font-stretch: 125%; letter-spacing: -.06em; color: #fff; }
-.ride .stage__hey { left: 180px; top: -48px; width: 1560px; height: 448.5px; will-change: transform; }
+/* HEY and THERE in cloud on either side of the figure, and under them the name, small, close to her on both sides */
+.stage__name { top: 546px; font: 500 48px/1 var(--sans); font-stretch: 125%; letter-spacing: -.06em; color: #fff; }
+.stage__name--first { left: auto; right: 1130px; } .stage__name--last { left: 1088px; right: auto; }
+.stage__hi { left: auto; right: 1381px; top: 546px; font: 500 48px/1 var(--sans); font-stretch: 125%; letter-spacing: -.06em; color: #fff; }
+.ride .stage__hey { left: 336px; top: 252px; width: 1369px; height: 299.9px; will-change: transform; }
 .stage__egg { left: 540px; top: 292px; width: 860px; height: auto; will-change: transform; }
 .ride .hero__ride { top: auto; bottom: 8%; white-space: nowrap; color: #fff; font-stretch: 125%; letter-spacing: -.06em; }
 /* on the way up there's only the egg. The words slide out from it once it's up there */
@@ -89,7 +89,8 @@
   .alt button { right: auto; left: calc((1 - var(--at)) * 100%); top: auto; bottom: -13px; margin: 0 0 0 -14px; } .alt button::before { right: auto; left: 13px; top: auto; bottom: 13px; width: 1.5px; height: 6px; }
   .alt__now { right: auto; left: calc((1 - var(--a)) * 100%); top: auto; bottom: 0; margin: 0; padding: 0 0 16px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; translate: calc((var(--a) - 1) * 100%) 0; text-align: left; display: flex; gap: .5em; font-size: 12px; } .alt__now::before { right: auto; left: calc((1 - var(--a)) * (100% - 3px)); top: auto; bottom: 0; width: 3px; height: 12px; } .alt__now span { font-size: 1em; }
   .ride:has(.ground.is-there) .alt { opacity: 0; visibility: hidden; }
-  .ride .hero__ride { bottom: 24%; font-size: 26px; } .ride .stage__hey { left: -20px; top: -310px; width: 1960px; height: 563.5px; }
+  .ride .hero__ride { bottom: 24%; font-size: 26px; } .ride .stage__hey { left: 202px; top: 160px; width: 1674px; height: 366.7px; }
+  .stage__name, .stage__hi { top: 505px; font-size: 84px; } .stage__hi { right: 1569px; }
   .ground__title { font-size: 19vw; } .ground__title canvas { width: 104vw; }
   .ground__links { top: calc(11% + 19vw * 1.1 + 1.6vh); } .desk__photos { --l: 27%; --t: 28.5%; } .desk__resume { --l: 73%; --t: 28.5%; }
   .xp__grid { grid-template-columns: repeat(2, 1fr); }

@@ -219,7 +219,7 @@ export function deck({ reduce, fine, seek }) {
   const album = photos(sec, end.querySelector('.desk__photos button')), cv = resume(sec, end.querySelector('.desk__resume button'));
   const stage = hero.querySelector('.stage'), part = (q) => hero.querySelector(q), puffs = [...sec.querySelectorAll('.drift')];
   // how much faster than the scroll each part of the first screen goes up: near things faster, far things slower
-  const LAYERS = [[part('.stage__name--first'), 1.30, -.05], [part('.stage__name--last'), 1.02, .05], [part('.stage__hi'), 1.52, -.05], [part('.stage__hey'), .62, 0]], ride = part('.hero__ride');
+  const LAYERS = [[part('.stage__name--first'), .56, 0], [part('.stage__name--last'), .56, 0], [part('.stage__hi'), .56, 0], [part('.stage__hey'), .62, 0]], ride = part('.hero__ride');
   // the cloud in front of him: how wide (as a share of the height), where its middle is, seconds to cross, where it starts, how solid
   const PASS = [[.48, .72, 9, .55, .8]], passing = [...sec.querySelectorAll('.pass')];
   let travel = 0, pace = 1;
