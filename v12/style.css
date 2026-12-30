@@ -37,6 +37,8 @@
 /* clouds going past, near us */
 .drift { position: absolute; z-index: 4; top: 0; visibility: hidden; pointer-events: none; background: url("assets/puff.webp") 50% 50% / 100% 100% no-repeat; will-change: transform; aspect-ratio: 1200 / 520; }
 .drift--a { left: -24%; width: max(78%, 400px); } .drift--b { z-index: 2; right: -30%; width: max(92%, 640px); scale: -1 1; } .drift--c { left: 30%; width: max(38%, 300px); filter: blur(3px); opacity: .85; }
+/* one cloud goes by in front of him, close and out of focus (deck.js moves it); the rest are in the sky (clouds.js) */
+.pass { position: absolute; z-index: 4; left: 0; top: 0; visibility: hidden; pointer-events: none; background: url("assets/puff.webp") 50% 50% / 100% 100% no-repeat; will-change: transform; aspect-ratio: 1200 / 520; filter: blur(9px) saturate(.25) brightness(1.1); }
 .is-gone > :not(.stage__egg) { visibility: hidden; }
 
 /* ── the landing: the hills come up from below as you scroll, with plain sky over the join: the names of the projects are on it ── */
