@@ -1,0 +1,116 @@
+/* Zepto Cafe, in the INDmoney case study's clothes (../v6/equity.css, loaded before this). Only what's new is here; the green is Zepto's violet */
+.zc { --violet: #7635e0; }
+.eq.zc .eq-result h2 [data-count], .zc .us-note b span { color: var(--violet); }
+
+/* the numbers under the title */
+.eq.zc .eq-top .eq-lead b { font-weight: 600; color: #111214; } @media (min-width: 761px) { .eq.zc .eq-top .eq-lead { text-wrap: nowrap; } }
+
+/* the phone: a bare screen behind INDmoney's phone frame. Whatever holds these two sets the width */
+.zc-phone { position: relative; container-type: inline-size; }
+.zc-screen { position: absolute; left: 3.5%; top: 1.5%; width: 93%; height: 97%; overflow: hidden; border-radius: 13.4cqw; background: #fff; container-type: inline-size; }
+/* the same box, for what rises out of the screen */ .zc-out { position: absolute; left: 3.5%; top: 1.5%; width: 93%; height: 97%; }
+.zc .zc-screen img { display: block; width: 100%; height: auto; }
+.zc .zc-screen + .zc-frame { position: relative; display: block; width: 100%; height: auto; opacity: 1; pointer-events: none; }
+.zc-page { will-change: transform; } .ch .zc-page ~ .zc-page { position: absolute; left: 0; top: 0; width: 100%; } .zc .zc-screen .zc-nav { position: absolute; left: 0; bottom: 0; }
+.zc-boot { position: absolute; inset: 0; background: #fff; } .zc-boot > div { position: absolute; left: 0; width: 100%; overflow: hidden; } .zc-boot img { position: absolute; left: 0; }
+.zc-over, .zc-dim, .zc-menu { position: absolute; inset: 0; } .zc-menu { opacity: 0; } .zc-menu img + img { position: absolute; inset: 0; opacity: 0; }
+
+/* the food is bigger in its picture than the coins are, and it's lit from the front, so it needs no flipping */
+.zc .eq-lines > div:last-child h2 { font-size: clamp(38px, 7.4vw, 138px); }
+
+/* getting found: one clip after the other, four seconds each */
+.zc .cl-phone { top: 6%; } .zc .zc-sheet .cl-phone { top: -31%; }
+.zc .cl-tile .cl-lift { opacity: 0; } .zc .cl .cl-tap, .zc-tab .cl-tap { left: 30%; top: 31.5%; background: rgba(118, 53, 224, .34); width: 14cqw; height: 14cqw; margin: -7cqw 0 0 -7cqw; }
+.cl :is(.zc-over, .zc-dim) { animation: 12s cubic-bezier(.23, 1, .32, 1) infinite both paused; } .cl.play :is(.zc-over, .zc-dim) { animation-play-state: running; }
+.zc-tab .zc-over { animation-name: zc-pop; transform-origin: 30% 34%; } .zc .cl .zc-tab .cl-tap { animation-name: zc-tap; }
+.zc-sheet .zc-dim { background: rgba(12, 10, 16, .72); animation-name: zc-dim; animation-delay: 4s; } .zc-sheet .zc-over { animation-name: zc-rise; animation-delay: 4s; }
+.zc .cl .zc-search .cl-lift { animation-name: zc-lift; animation-delay: 8s; } .zc .cl .zc-search .cl-chip { animation-name: zc-chip; animation-delay: 8s; }
+@keyframes zc-tap { 0%, 2% { opacity: 0; scale: 1.25; } 4% { opacity: 1; scale: .9; } 6.5%, 100% { opacity: 0; scale: 1.25; } }
+@keyframes zc-pop { 0%, 5% { opacity: 0; } 8%, 30% { opacity: 1; } 33%, 100% { opacity: 0; } }
+@keyframes zc-dim { 0%, 2% { opacity: 0; } 6%, 29% { opacity: 1; } 33%, 100% { opacity: 0; } }
+@keyframes zc-rise { 0%, 3% { clip-path: inset(56.4% 0 0 0 round 5cqw); transform: translateY(44%); } 10%, 29% { clip-path: inset(56.4% 0 0 0 round 5cqw); transform: none; } 34%, 100% { clip-path: inset(56.4% 0 0 0 round 5cqw); transform: translateY(44%); } }
+@keyframes zc-lift { 0%, 2.4% { opacity: 0; transform: none; box-shadow: none; } 2.5% { opacity: 1; transform: none; } 7%, 29% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 0 1px rgba(17, 18, 20, .06), 0 20px 40px -8px rgba(17, 18, 20, .38); } 32.5% { opacity: 1; transform: none; box-shadow: none; } 32.6%, 100% { opacity: 0; transform: none; } }
+@keyframes zc-chip { 0%, 5% { opacity: 0; transform: translateY(14px); } 9%, 29% { opacity: 1; transform: none; } 32%, 100% { opacity: 0; transform: none; } }
+.is-still .cl :is(.zc-over, .zc-dim) { animation: none; } .is-still .cl .zc-search :is(.cl-lift, .cl-chip) { opacity: 0; }
+
+/* what we designed */
+.zc .ch-tap { left: 81.5%; top: 94.6%; background: rgba(255, 255, 255, .62); } .zc .ch-note.is-high { bottom: auto; top: 33%; } .zc .ch-note.is-mid { bottom: auto; top: 36%; }
+
+/* the product card, and what it answers */
+.zc-ask > .eq-tag { text-align: center; } .zc .zc-ask .us-2 { grid-template-columns: minmax(0, 13fr) minmax(0, 11fr); gap: clamp(36px, 6vw, 96px); margin-top: clamp(30px, 7vh, 76px); }
+.zc .us .zc-card { position: relative; } .zc :is(.zc-card, .zc-add) > img { display: block; width: 100%; height: auto; opacity: 1; border-radius: clamp(20px, 2.2vw, 34px); box-shadow: 0 0 0 1px rgba(17, 18, 20, .06), 0 10px 24px rgba(17, 18, 20, .08), 0 34px 70px rgba(17, 18, 20, .16); }
+.zc .zc-card .cl-lift { border-radius: 12px; background: #fff; transform-origin: 20% 50%; transition: opacity 160ms ease 260ms, transform 420ms cubic-bezier(.23, 1, .32, 1), box-shadow 420ms ease; } .zc .zc-card .cl-lift.on { opacity: 1; transform: scale(1.42); box-shadow: 0 0 0 1px rgba(17, 18, 20, .06), 0 16px 34px rgba(17, 18, 20, .24); transition-delay: 0s; } .zc .zc-card .cl-lift img { opacity: 1; position: absolute; }
+.zc .us-list b { color: var(--violet); }
+.zc:not(.is-still) .us .zc-card { transition: opacity 420ms ease, translate 620ms cubic-bezier(.23, 1, .32, 1); } .zc:not(.is-still) .us:not(.in) .zc-card { opacity: 0; translate: 0 50px; }
+
+/* the header: coffee in the middle, food coming in around it */
+.zc-head { padding: 96px var(--pad) 0; text-align: center; overflow: hidden; } .eq:not(.is-still) .zc-head { height: 100vh; min-height: 640px; display: flex; flex-direction: column; }
+.eq .zc-head h2 { margin-inline: auto; font-size: clamp(29px, 4.6vw, 90px); }
+.zc-head__stage { position: relative; flex: 1; width: min(100%, 1180px); min-height: 60vh; margin: clamp(26px, 5vh, 52px) auto 0; } .zc-head .zc-phone { width: min(49vh, 46%); margin-inline: auto; } .zc-head .zc-phone .zc-screen { background: #fdfdfd; }
+.zc-head__stage > i { position: absolute; transition: opacity 500ms ease, transform 1100ms cubic-bezier(.23, 1, .32, 1); transition-delay: calc(260ms + var(--d) * 80ms); } .zc-head__stage > i img { display: block; width: 100%; height: auto; animation: zc-bob 6s ease-in-out calc(var(--d) * -1.1s) infinite alternate; }
+/* the coffee, playing over its own place on the header. It fades out before the words, so they stay the sharp ones underneath */
+.zc .zc-screen .zc-cup { position: absolute; left: 2.5%; top: 86.2cqw; width: 21.7%; }
+/* the cup on its way from the story to the grid: a layer that stays with the screen and takes no room */
+.zc-fly { position: sticky; top: 0; z-index: 60; height: 0; pointer-events: none; visibility: hidden; } .zc-fly img { position: absolute; left: 0; top: 0; width: 640px; max-width: none; height: auto; will-change: transform; } .is-still .zc-fly { display: none; }
+.zc-pour { position: absolute; left: 0; top: 14.86cqw; width: 100%; height: auto; border-radius: 0 0 3.33cqw 0; -webkit-mask-image: linear-gradient(90deg, transparent 42.4%, #000 48%); mask-image: linear-gradient(90deg, transparent 42.4%, #000 48%); }
+@keyframes zc-bob { from { transform: translateY(-7px) rotate(-3deg); } to { transform: translateY(7px) rotate(3deg); } }
+.eq:not(.is-still) .zc-head:not(.in) .zc-head__stage > i { opacity: 0; transform: translateY(90px) scale(.7); } .is-still .zc-head__stage > i img { animation: none; }
+
+/* the kitchen. The photos stand in a row, then part for the phone. --x --y --s place each one, from the middle of the stage */
+.zc-bts { height: 330vh; } .zc-bts .eq-pin { overflow: hidden; }
+.zc-bts__say { position: absolute; z-index: 5; inset: clamp(76px, 10vh, 110px) 0 auto; padding-inline: 20px; text-align: center; opacity: 0; transition: opacity 220ms ease; pointer-events: none; } .zc-bts__say.on { opacity: 1; transition: none; } .zc-bts__say.on .dz { opacity: 1; filter: blur(0); transition: opacity 420ms cubic-bezier(.3, 0, .3, 1), filter 420ms cubic-bezier(.3, 0, .3, 1); transition-delay: calc(var(--wait) + var(--i) * var(--step)); }
+.zc-bts__say:first-child { inset-block-start: 50%; translate: 0 -50%; }
+.eq .zc-bts__say h2 { margin-inline: auto; font-size: clamp(29px, 4.6vw, 90px); } .eq .zc-bts__say h2 + p { max-width: 46em; margin: clamp(14px, 1.5vw, 24px) auto 0; font-size: clamp(17px, 1.6vw, 23px); line-height: 1.42; letter-spacing: -.02em; color: var(--grey); text-wrap: balance; }
+.zc-bts__stage { position: absolute; inset: auto 0 0; height: 63vh; display: flex; justify-content: center; } .zc-bts .zc-phone { width: 40vh; height: max-content; }
+.zc-bts__phone { transition: opacity 500ms ease, transform 900ms cubic-bezier(.23, 1, .32, 1); } .zc-bts:not([data-beat="2"]) .zc-bts__phone { opacity: 0; transform: translateY(12vh); }
+.zc-bts .zc-phone { z-index: 2; }
+.zc-store { --w: min(22vw, 38vh); --gap: 1.3vw; --k: calc(var(--n) - 1.5); position: absolute; left: 50%; top: 46%; width: var(--w); transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(var(--s)); transition: transform 1000ms cubic-bezier(.65, 0, .2, 1), opacity 600ms ease, filter 600ms ease; } .zc-store img { display: block; width: 100%; height: auto; border-radius: clamp(16px, 1.7vw, 28px); }
+.zc-store { --x: calc(var(--k) * (var(--w) + var(--gap))); --y: 0px; --s: 1; }
+.zc-bts[data-beat="0"] .zc-store { --x: calc(var(--k) * (var(--w) + 9vw)); --y: -12vh; --s: 1.1; opacity: .2; filter: blur(7px) grayscale(1); }
+.zc-bts[data-beat="2"] .zc-store { --s: .66; --x: calc(var(--k) * (var(--w) * .66 + var(--gap)) + var(--side) * (20vh + 1vw)); --side: 1; } .zc-bts[data-beat="2"] .zc-store:nth-child(-n + 2) { --side: -1; }
+.zc-who { position: absolute; left: 6%; top: 4.5%; padding: .6em .95em .7em; border-radius: 1.15em; background: #fff; box-shadow: 0 8px 24px rgba(17, 18, 20, .18); font-size: clamp(11px, 1.02vw, 16px); font-style: normal; line-height: 1.3; letter-spacing: -.02em; text-align: left; white-space: nowrap; color: var(--grey); transform-origin: 92% 120%; opacity: 0; scale: .8; transition: opacity 160ms ease, scale 160ms ease; } .zc-who b { display: block; font-size: 1.2em; font-weight: 600; letter-spacing: -.03em; color: #111214; }
+.zc-who::after { content: ''; position: absolute; right: 1.1em; top: calc(100% - 1px); width: 1.1em; height: .8em; background: #fff; clip-path: path('M0 0H18C17 6 17 10 20 14C10 13 3 8 0 0Z'); }
+.zc-bts[data-beat="1"] .zc-who, .is-still .zc-who { opacity: 1; scale: 1; transition: opacity 260ms ease 900ms, scale 480ms cubic-bezier(.3, 1.4, .5, 1) 900ms; }
+.zc-bts .zc-page { transition: transform 1600ms cubic-bezier(.5, 0, .1, 1) 350ms; }
+.is-still .zc-bts, .is-still .zc-bts .eq-pin { height: auto; } .is-still .zc-bts .eq-pin { position: relative; } .is-still .zc-bts__say, .is-still .zc-bts__stage { position: relative; inset: auto; translate: none; padding-block: 34px; } .is-still .zc-bts__stage { overflow: hidden; }
+
+/* the final page */
+.zc .eq-more { padding-bottom: 60px; } .zc .eq-more .zc-phone { width: 100%; max-width: 270px; } .eq.zc .eq-more b { font-size: clamp(18px, 1.6vw, 28px); letter-spacing: -.04em; } .eq.zc .eq-more span { max-width: 15em; font-size: clamp(14px, 1.15vw, 17px); line-height: 1.35; text-wrap: balance; }
+
+/* before and after: two phones side by side, what's said about each on its outer side */
+.zc-ba { height: 760vh; } .zc-ba__say { position: absolute; z-index: 2; inset: clamp(56px, 7.5vh, 84px) 0 auto; text-align: center; opacity: 0; translate: 0 18px; filter: blur(8px); transition: opacity 260ms ease, translate 0s 260ms, filter 260ms ease; } .zc-ba__say.on { opacity: 1; translate: none; filter: none; transition: opacity 420ms ease 160ms, translate 640ms cubic-bezier(.23, 1, .32, 1) 160ms, filter 420ms ease 160ms; }
+.eq .zc-ba h2 { margin: 10px auto 0; font-size: clamp(29px, 4.6vw, 90px); } .eq .zc-ba .is-new .eq-tag { color: var(--violet); }
+.zc-ba__stage { position: absolute; inset: auto 0 0; height: 75vh; } .zc-ba .zc-phone { width: min(43vh, 34vw); margin-inline: auto; } .zc-ba__new { position: absolute; inset: 0; background: #fdfdfd; transform: translateY(101%); }
+.zc-ba__note { position: absolute; top: 0; width: min(270px, calc(50vw - min(21.5vh, 17vw) - 60px)); margin: 0; opacity: 0; will-change: transform, opacity; } .zc-ba__note.is-l { right: calc(50% + min(21.5vh, 17vw) + 34px); text-align: right; } .zc-ba__note.is-r { left: calc(50% + min(21.5vh, 17vw) + 34px); }
+.zc-ba__note b { display: block; font-size: clamp(20px, 2vw, 34px); font-weight: 600; line-height: 1.12; letter-spacing: -.04em; text-wrap: balance; } .zc-ba__note span { display: block; margin-top: 10px; font-size: clamp(14px, 1.2vw, 19px); line-height: 1.38; letter-spacing: -.01em; color: var(--grey); text-wrap: balance; }
+.is-still .zc-ba, .is-still .zc-ba .eq-pin, .is-still .zc-ba__stage { height: auto; } .is-still :is(.zc-ba__say, .zc-ba__stage, .zc-ba__note) { position: relative; inset: auto; } .is-still .zc-ba__say { opacity: 1; translate: none; filter: none; padding-block: 20px; } .is-still .zc-ba__note { width: auto; max-width: 420px; margin: 24px auto 0; padding-inline: 20px; text-align: left; opacity: 1; }
+
+/* impact */
+.eq.zc .eq-result h2 [data-count] { font-size: clamp(64px, 8.4vw, 168px); margin-bottom: .1em; }
+.zc-add { position: relative; } .zc .zc-add .us-note { right: auto; left: 50%; top: auto; bottom: -27%; translate: -50% 0; text-align: center; } .zc .zc-add .us-note small { font-size: clamp(14px, 1.15vw, 18px); } .zc .zc-add .us-note b { justify-content: center; font-size: clamp(22px, 2.2vw, 36px); }
+.zc .zc-add .cl-tap { left: 76.6%; top: 80%; width: 56px; height: 56px; margin: -28px 0 0 -28px; background: rgba(118, 53, 224, .26); animation: zc-add 3.4s ease 1s infinite; } @keyframes zc-add { 0%, 10% { opacity: 0; scale: 1.3; } 20% { opacity: 1; scale: .85; } 34%, 100% { opacity: 0; scale: 1.3; } }
+.eq:not(.is-still) .zc-add { transition: opacity 460ms ease, translate 720ms cubic-bezier(.23, 1, .32, 1); } .eq:not(.is-still) .zc-add:not(.in) { opacity: 0; translate: 0 60px; } .is-still .zc-add .cl-tap { animation: none; }
+
+@media (max-width: 760px) {
+  .eq.zc .eq-lines > div:first-child h2 { font-size: min(8.4vw, 46px); } .zc .eq-lines > div:last-child h2 { font-size: min(9.4vw, 60px); }
+  .zc .cl .cl-tile :is(.zc-over, .zc-dim) { animation-delay: 0s; } .zc .cl li:not(.seen) .cl-tile :is(.zc-over, .zc-dim) { animation-name: none; opacity: 0; }
+  .zc .zc-ask .us-2 { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+.zc-head .zc-phone { width: 74%; } .zc-head__stage > i { scale: 1.35; } .zc-head__stage > i:nth-of-type(1) { left: -7% !important; top: 38% !important; } .zc-head__stage > i:nth-of-type(2) { left: 89% !important; top: 1% !important; } .zc-head__stage > i:nth-of-type(3) { left: 84% !important; } .zc-head__stage > i:nth-of-type(4) { left: -3% !important; top: 72% !important; } .zc-head__stage > i:nth-of-type(5) { left: -4% !important; top: 12% !important; }
+  .zc-bts .zc-phone { width: 32vh; } .zc-bts__stage { height: 64vh; }
+  .zc-store { --w: min(43vw, 20vh); --gap: 10px; --col: -.5; --row: -.5; top: 42%; --x: calc(var(--col) * (var(--w) + var(--gap))); --y: calc(var(--row) * (var(--w) * 1.3333 + var(--gap))); } .zc-store:nth-child(2n) { --col: .5; } .zc-store:nth-child(n + 3) { --row: .5; }
+  .zc-bts[data-beat="0"] .zc-store { --x: calc(var(--col) * (var(--w) + 26vw)); --y: calc(var(--row) * (var(--w) * 1.3333 + 24vh) - 12vh); }
+  .zc-bts[data-beat="2"] .zc-store { --s: .6; --x: calc(var(--col) * 88vw); --y: calc(var(--row) * (var(--w) * .8 + var(--gap))); }
+  .zc-who { left: 4%; top: -10%; }
+  .eq.zc .eq-lines > div:nth-child(3) p { max-width: 9em; } .eq.zc .eq-lines > div:nth-child(3) h2 { font-size: min(6.6vw, 36px); }
+  .zc-ba__stage { height: 81vh; } .zc-ba .zc-phone { width: min(74vw, 40vh); margin-top: 118px; } .eq:not(.is-still) .zc-ba__note { left: 24px !important; right: 24px !important; width: auto; text-align: center; transition: opacity 260ms ease; } .zc-ba__note span { margin-top: 6px; font-size: 16px; }
+  .zc .zc-add { margin: 0 4px 50px; }
+}
+
+/* the end: two reasons people ordered, the card as a component, and the numbers */
+.zc .ch { height: 340vh; } .zc.is-still .ch { height: auto; }
+.zc .zc-two ul { grid-template-columns: repeat(2, minmax(0, 400px)); justify-content: center; gap: clamp(40px, 9vw, 150px); } .zc .zc-two .zc-phone { max-width: 300px; } .eq.zc .zc-two b { max-width: 10em; text-wrap: balance; font-size: clamp(22px, 2.1vw, 36px); line-height: 1.1; } .eq.zc .zc-two span { max-width: 24em; margin-top: 14px; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.42; }
+.zc-tapmenu { position: relative; } .zc-tapmenu img + img { position: absolute; inset: 0; animation: zc-open 6s ease infinite; } .is-still .zc-tapmenu img + img { animation: none; } @keyframes zc-open { 0%, 30% { opacity: 0; } 35%, 88% { opacity: 1; } 93%, to { opacity: 0; } }
+.zc .zc-ask h2 + p { max-width: 34em; margin: clamp(14px, 1.5vw, 24px) auto 0; text-align: center; font-size: clamp(17px, 1.6vw, 23px); line-height: 1.42; letter-spacing: -.02em; color: var(--grey); text-wrap: balance; }
+.zc-kit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 40px); margin: clamp(56px, 9vh, 96px) 0 0; padding: 0; list-style: none; } .zc-kit img { display: block; width: 100%; height: auto; border-radius: clamp(14px, 1.4vw, 22px); box-shadow: 0 0 0 1px rgba(17, 18, 20, .07), 0 8px 22px rgba(17, 18, 20, .07); } .zc-kit span { display: block; margin-top: 16px; text-align: center; font-size: clamp(14px, 1.15vw, 18px); letter-spacing: -.015em; color: var(--grey); }
+.zc-nums { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 4vw, 64px); margin: clamp(56px, 10vh, 110px) 0 0; padding: 0; list-style: none; } .zc-nums b { display: block; font-size: clamp(40px, 5vw, 96px); font-weight: 600; line-height: 1; letter-spacing: -.05em; color: var(--violet); } .zc-nums span { display: block; max-width: 15em; margin-top: 14px; font-size: clamp(16px, 1.45vw, 21px); line-height: 1.35; letter-spacing: -.02em; color: var(--grey); text-wrap: balance; }
+@media (max-width: 760px) { .zc .zc-two ul, .zc-kit, .zc-nums { grid-template-columns: minmax(0, 1fr); } .zc .zc-two ul { gap: 64px; } .zc .zc-two .zc-phone { max-width: 250px; } .zc-kit { gap: 26px; } .zc-kit span { margin-top: 12px; } .zc-nums { gap: 30px; margin-top: 90px; } }

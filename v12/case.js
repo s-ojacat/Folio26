@@ -1,22 +1,29 @@
-// V12 · the INDmoney case study, opened from its card. The case study itself is V6's (../v6/equity.js), loaded from there, so there's only one of it.
+// V12 · the case studies, each opened from its card. INDmoney's is V6's (../v6/equity.js), loaded from there, so there's only one of it. Zepto Cafe's is ../zepto-cafe/cafe.js
 // The card becomes the page: its surface grows from where it lies until it fills the screen, what's on it scales up and dissolves,
 // and then the case study's own opening plays. The cross, Escape and the browser's Back put it back into the card.
-// It has an address (#case-indmoney), so it can be linked to; opened that way there's no card yet, and it's simply there.
+// Each has an address (#case-indmoney), so it can be linked to; opened that way there's no card yet, and it's simply there.
 import { equity, mountEquity } from '../v6/equity.js';
+import { cafe, mountCafe } from '../zepto-cafe/cafe.js';
 
-const HASH = '#case-indmoney', GROW = 820, SHRINK = 640, MOVE = 'cubic-bezier(.45, 0, .1, 1)', OUT = 'cubic-bezier(.23, 1, .32, 1)';
-const END = `<footer class="cs-end"><h2>Thanks for reading</h2><button type="button" class="cs-next" data-close><span>Back to the cards</span><i aria-hidden="true">←</i></button>
-  <div class="cs-end__links"><a class="cs-link" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a></div></footer>`;
+// by the card's data-case
+const CASES = {
+  wealth: { hash: '#case-indmoney', name: 'INDmoney', page: equity, mount: mountEquity, links: '<a class="cs-link" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a>' },
+  cafe: { hash: '#case-zepto-cafe', name: 'Zepto Cafe', page: cafe, mount: mountCafe, links: '' },
+};
+const linked = () => Object.values(CASES).find((c) => c.hash === location.hash);
+const GROW = 820, SHRINK = 640, MOVE = 'cubic-bezier(.45, 0, .1, 1)', OUT = 'cubic-bezier(.23, 1, .32, 1)';
+const end = (c) => `<footer class="cs-end"><h2>Thanks for reading</h2><button type="button" class="cs-next" data-close><span>Back to the cards</span><i aria-hidden="true">←</i></button>
+  <div class="cs-end__links">${c.links}</div></footer>`;
 const frames = (n) => new Promise((r) => { const go = () => (n-- ? requestAnimationFrame(go) : r()); go(); });
 
 export function caseView({ reduce, aside }) {
   const el = document.querySelector('.drawer'), sheet = el.querySelector('.drawer__sheet'), scroller = el.querySelector('.drawer__scroll'), cs = el.querySelector('.cs'), cross = el.querySelector('.drawer__close');
   const root = document.documentElement, behind = [...document.body.children].filter((n) => n !== el && n.tagName !== 'SCRIPT');
-  let cur = null, busy = false, still = false, closing = false, again = false, pushed = false, unmount = null, warm = false;
+  let cur = null, busy = false, still = false, closing = false, again = false, pushed = false, unmount = null; const warm = new Set();
   history.scrollRestoration = 'manual';
 
   // the first screens, fetched before they're needed
-  function ready() { if (warm) return; warm = true; const t = document.createElement('template'); t.innerHTML = equity(); t.content.querySelectorAll('.eq-face img').forEach((n) => { new Image().src = n.src; }); }
+  function ready(card) { const c = CASES[card.dataset.case]; if (warm.has(c)) return; warm.add(c); const t = document.createElement('template'); t.innerHTML = c.page(); t.content.querySelectorAll('.eq-face img').forEach((n) => { new Image().src = n.src; }); }
 
   // the card's rectangle as a hole in the full screen, and what's on the card, moved to the middle and scaled to the screen
   const hole = (r) => `inset(${r.top.toFixed(1)}px ${(innerWidth - r.right).toFixed(1)}px ${(innerHeight - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round ${(r.width * .095).toFixed(1)}px)`, FULL = 'inset(0px 0px 0px 0px round 0px)';
@@ -29,13 +36,13 @@ export function caseView({ reduce, aside }) {
   }
   const others = (card) => [...document.querySelectorAll(aside)].filter((n) => n !== card).concat(card ? card.querySelector('.card__words') : []);
 
-  async function show(card, from, now = false) {
+  async function show(c, card, from, now = false) {
     if (cur || busy) return;
     busy = true; cur = { card, from };
     window.lenis?.stop(); root.style.overflow = 'hidden'; behind.forEach((n) => { n.inert = true; });
-    el.hidden = false; cs.innerHTML = equity() + END; scroller.scrollTop = 0;
+    el.hidden = false; sheet.setAttribute('aria-label', `${c.name} case study`); cs.innerHTML = c.page() + end(c); scroller.scrollTop = 0;
     const r = card && !reduce ? card.querySelector('.card__turn').getBoundingClientRect() : null;
-    unmount = mountEquity(cs, scroller, reduce, r ? GROW * .6 : 120);
+    unmount = c.mount(cs, scroller, reduce, r ? GROW * .6 : 120);
     if (r) {
       const up = lift(card, r); card.classList.add('is-lifted');
       others(card).forEach((n) => n.animate([{ opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards', id: 'case' }));
@@ -73,9 +80,9 @@ export function caseView({ reduce, aside }) {
     cur = null; busy = closing = false; from?.focus({ preventScroll: true });
   }
 
-  const open = (card, from) => { if (cur || busy) return; history.pushState({ case: 1 }, '', HASH); pushed = true; show(card, from); };
+  const open = (card, from) => { if (cur || busy) return; const c = CASES[card.dataset.case]; history.pushState({ case: 1 }, '', c.hash); pushed = true; show(c, card, from); };
   const close = () => { if (!cur) return; if (pushed) { pushed = false; history.back(); } else if (location.hash) history.replaceState(null, '', location.pathname + location.search); hide(); };
-  addEventListener('popstate', () => { if (location.hash === HASH) show(null); else { pushed = false; hide(); } });
+  addEventListener('popstate', () => { const c = linked(); if (c) show(c, null); else { pushed = false; hide(); } });
   el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
   addEventListener('keydown', (e) => {
     if (!cur) return;
@@ -85,6 +92,6 @@ export function caseView({ reduce, aside }) {
       if (e.shiftKey && (a === f[0] || a === scroller)) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
     }
   });
-  if (location.hash === HASH) show(null, null, true);      // the page was opened with its address
+  if (linked()) show(linked(), null, null, true);      // the page was opened with its address
   return { open, ready, busy: () => busy || !!cur, covers: () => still };
 }

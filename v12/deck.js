@@ -144,7 +144,7 @@ export function deck({ reduce, fine, seek }) {
   }
   for (const c of cards) {
     if (!c.hasCase) continue;
-    const link = c.el.querySelector('[data-read]'); ['pointerenter', 'focusin'].forEach((n) => c.el.addEventListener(n, view.ready, { once: true }));
+    const link = c.el.querySelector('[data-read]'); ['pointerenter', 'focusin'].forEach((n) => c.el.addEventListener(n, () => view.ready(c.el), { once: true }));
     link.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (performance.now() - dragged > 250) open(c, link); });
     c.turn.addEventListener('click', () => { if (performance.now() - dragged > 250) open(c, link); });
   }

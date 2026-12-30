@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="../v9/style.css" />
   <link rel="stylesheet" href="../v6/case.css" />
   <link rel="stylesheet" href="../v6/equity.css" />
+  <link rel="stylesheet" href="../zepto-cafe/cafe.css" />
   <link rel="stylesheet" href="style.css" />
   <script type="importmap">
     { "imports": {
@@ -75,7 +76,7 @@
           </div>
           <div class="card__words"><h3><a href="../wealth-tracking/" data-read aria-label="INDmoney case study">INDmoney</a></h3><p>Eight trackers brought into one NetWorth View.</p></div>
         </article>
-        <article class="card card--cafe">
+        <article class="card card--cafe" data-case="cafe">
           <div class="card__turn">
             <div class="card__back" aria-hidden="true"><span>SJ</span></div>
             <div class="card__front">
@@ -98,7 +99,7 @@
                 </figure></div>
             </div>
           </div>
-          <div class="card__words"><h3>Zepto Cafe</h3><p>A revamp built for ten-minute delivery.</p><span class="card__soon">Case study soon</span></div>
+          <div class="card__words"><h3><a href="#case-zepto-cafe" data-read aria-label="Zepto Cafe case study">Zepto Cafe</a></h3><p>A revamp built for ten-minute delivery.</p></div>
         </article>
         <article class="card card--zee">
           <div class="card__turn">
@@ -147,9 +148,9 @@
     </section>
   </div>
 
-  <!-- ───────── the INDmoney case study: its card grows until it's the page (case.js). What's in it is V6's (../v6/equity.js) ───────── -->
+  <!-- ───────── a case study: its card grows until it's the page (case.js). INDmoney's is ../v6/equity.js, Zepto Cafe's ../zepto-cafe/cafe.js ───────── -->
   <div class="drawer drawer--light drawer--card" hidden>
-    <article class="drawer__sheet" role="dialog" aria-modal="true" aria-label="INDmoney case study">
+    <article class="drawer__sheet" role="dialog" aria-modal="true" aria-label="Case study">
       <div class="drawer__scroll" data-lenis-prevent tabindex="-1"><div class="cs cs--page"></div></div>
       <button type="button" class="drawer__close" data-close aria-label="Close the case study"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     </article>
