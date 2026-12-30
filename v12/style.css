@@ -33,6 +33,13 @@
 .alt__now { position: absolute; right: 0; top: calc((1 - var(--a)) * 100%); margin: 0 26px 0 0; padding: 7px 12px 8px; border-radius: 12px; background: rgba(24, 58, 112, .42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); translate: 0 -50%; text-align: right; white-space: nowrap; font: 500 clamp(12px, .95vw, 16px)/1.2 var(--sans); font-stretch: 118%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .alt__now::before { content: ""; position: absolute; right: -26px; top: 50%; width: 18px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: #fff; }
 .alt__now b { display: block; font-weight: 600; } .alt__now span { display: block; font-size: .86em; opacity: .8; }
+/* what lives at each height (life.js): one canvas behind the cards and one in front */
+.life { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+/* over a card that opens, the cursor says so (cursor.js) */
+.read-cursor { position: fixed; z-index: 45; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.read-cursor span { display: flex; align-items: center; gap: .5em; padding: .82em 1.25em .88em; border-radius: 99px; background: #fff; color: #111214; font: 500 clamp(14px, 1.1vw, 19px)/1 var(--sans); font-stretch: 118%; letter-spacing: -.03em; white-space: nowrap; opacity: 0; scale: .5; transition: scale 160ms ease-in, opacity 120ms ease; } .read-cursor i { font-style: normal; }
+.read-cursor.is-on span { opacity: 1; scale: 1; transition: scale 380ms cubic-bezier(.3, 1.5, .5, 1), opacity 120ms ease; } .read-cursor.is-on.is-down span { scale: .92; transition-duration: 120ms; }
+@media (hover: hover) and (pointer: fine) { .deck.is-ready:not(.is-held) .card[data-case] :is(.card__turn, .card__turn *, h3, h3 *) { cursor: none; } }
 .deck__head { z-index: 9; } .deck__nav[hidden] { display: none; }
 
 /* clouds going past, near us */

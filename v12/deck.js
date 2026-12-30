@@ -18,6 +18,8 @@ import { photos } from './photos.js';
 import { desk } from './desk.js';
 import { resume } from './resume.js';
 import { tips } from './tips.js';
+import { life } from './life.js';
+import { readCursor } from './cursor.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -93,6 +95,7 @@ export function deck({ reduce, fine, seek }) {
   }
   if (!reduce) { addEventListener('touchstart', () => { held = true; }, { passive: true }); ['touchend', 'touchcancel'].forEach((n) => addEventListener(n, (e) => { held = e.touches.length > 0; still = Math.min(still, 0); }, { passive: true })); }
 
+  const alive = reduce ? null : life(sec, box);      // what lives at each height (life.js)
   let W = 1, H = 1, P = 0, air = null, grass = null, k = 1, rest = { x: 0, y: 0 }; const S = () => P * SCREENS;
   const row = { w: 1, h: 1, gap: 1, x: 0, y: 0, run: 0, pan: 0 };
   function layout() {
@@ -112,7 +115,7 @@ export function deck({ reduce, fine, seek }) {
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${more ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
     air?.resize(W, H); k = Math.min(W / 1920, H / 1080); rest = { x: W / 2 + 10 * k, y: H / 2 + 116 * k };      // (where the egg sits in the composition, style.css)
-    grass?.resize(W, H); if (hello) hello.resize(); bye?.resize();
+    alive?.resize(W, H); grass?.resize(W, H); if (hello) hello.resize(); bye?.resize();
   }
 
   /* ───────── the row: drag, swipe, sideways wheel, arrows. All of them just move the scroll ───────── */
@@ -140,6 +143,7 @@ export function deck({ reduce, fine, seek }) {
   box.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !row.run || !settled()) return; e.preventDefault(); e.stopPropagation(); seek(pOf(row.pan + e.deltaX / row.run), { immediate: true }); }, { passive: false });
 
   /* ───────── a card with a case study opens it ───────── */
+  readCursor(box, { reduce });
   function open(c, from) {
     if (view.busy() || !settled()) return;
     view.open(c.el, from);
@@ -211,7 +215,7 @@ export function deck({ reduce, fine, seek }) {
     }
     box.classList.toggle('is-ready', settled());
     bar();
-    flight(dt, s);
+    flight(dt, s); alive?.render(dt, clock, s, { ROW, DROP }, row.y);
   }
   /* ───────── up, and down: the climb, how high we are, and the landing ───────── */
   const alt = sec.querySelector('.alt'), now = alt.querySelector('.alt__now'), num = now.querySelector('b'), what = now.querySelector('span'), sky = () => sec.querySelector('.ride__sky');
