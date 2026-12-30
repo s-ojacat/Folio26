@@ -122,27 +122,14 @@
 .cl-tile { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: clamp(22px, 2.2vw, 34px); background: linear-gradient(#f6f6f7, #e6e6e9); }
 /* smooth corners, as on iOS, where the browser can draw them */
 @supports (corner-shape: squircle) { .cl-tile { border-radius: clamp(38px, 3.8vw, 58px); corner-shape: squircle; } }
-.cl-phone { position: absolute; left: 12%; top: 9%; width: 76%; container-type: inline-size; } .cl-phone > img { display: block; width: 100%; height: auto; } .cl-list .cl-phone { top: -45%; } .cl-hid .cl-phone { top: -45%; }
+.cl-phone { position: absolute; left: 12%; top: 9%; width: 76%; container-type: inline-size; } .cl-phone > img { display: block; width: 100%; height: auto; }
 .cl-lift { position: absolute; z-index: 2; overflow: hidden; border-radius: 3.6cqw; opacity: 0; } .cl-lift img { position: absolute; max-width: none; height: auto; }
 .cl-slide { position: absolute; left: 3.7%; top: 12.2%; width: 92.6%; height: 86.3%; overflow: hidden; border-radius: 0 0 13cqw 13cqw; } .cl-slide > div { position: absolute; inset: 0; } .cl-slide img { position: absolute; width: 107.99%; max-width: none; height: auto; left: -4%; top: -14.14%; clip-path: inset(12.2% 3.7% 1.5% 3.7%); } .cl-slide img + img { left: 96%; }
 .cl-tap, .ch-tap { position: absolute; z-index: 5; width: 13cqw; height: 13cqw; margin: -6.5cqw 0 0 -6.5cqw; border-radius: 50%; background: rgba(255, 255, 255, .36); opacity: 0; } .cl-tap { left: 81.5%; top: 14.1%; }
 .cl-chip { position: absolute; z-index: 6; left: 50%; bottom: 7%; translate: -50% 0; padding: .62em 1.05em; border-radius: 99px; background: #fff; color: #111214; font-size: clamp(14px, 1.2vw, 18px); letter-spacing: -.015em; white-space: nowrap; box-shadow: 0 0 0 1px rgba(17, 18, 20, .05), 0 10px 26px rgba(17, 18, 20, .16); opacity: 0; }
 .cl-empty { position: absolute; z-index: 2; left: 7.7%; top: 60.8%; width: 84.6%; height: 27%; display: grid; place-items: center; border: 1.5px dashed rgba(255, 255, 255, .5); border-radius: 4.4cqw; background: #101314; font: 400 5cqw/1.2 var(--sans); letter-spacing: -.02em; color: rgba(255, 255, 255, .86); opacity: 0; }
-.cl-behind .eq-screen img { transform: translateY(-46.4%); }
 .cl :is(.cl-lift, .cl-chip, .cl-tap, .cl-empty, .cl-slide > div, .cl-phone) { animation: 12s linear infinite both paused; } .cl.play :is(.cl-lift, .cl-chip, .cl-tap, .cl-empty, .cl-slide > div, .cl-phone) { animation-play-state: running; }
 .cl .cl-lift { animation-timing-function: cubic-bezier(.23, 1, .32, 1); } .cl .cl-chip { animation-timing-function: cubic-bezier(.23, 1, .32, 1); }
-.cl-two .cl-lift.a { animation-name: cl-a; } .cl-two .cl-chip.a { animation-name: cl-ca; } .cl-two .cl-lift.b { animation-name: cl-b; } .cl-two .cl-chip.b { animation-name: cl-cb; } .cl .cl-two .cl-tap { animation-name: cl-tap; } .cl-two .cl-slide > div { animation-name: cl-slide; animation-timing-function: cubic-bezier(.65, 0, .2, 1); }
-.cl-list .cl-lift.a { animation-name: cl-a; animation-delay: 4s; } .cl-list .cl-lift.b { animation-name: cl-b; animation-delay: 4s; } .cl-list .cl-chip.a { animation-name: cl-ca; animation-delay: 4s; } .cl-list .cl-chip.b { animation-name: cl-cb; animation-delay: 4s; }
-.cl .cl-hid .cl-empty { animation-name: cl-empty; animation-delay: 8s; } .cl-hid .cl-chip.a { animation-name: cl-cb; animation-delay: 8s; } .cl .cl-hid .cl-phone { animation-delay: 8s; animation-timing-function: cubic-bezier(.65, 0, .2, 1); animation-name: cl-aside; } .cl .cl-hid .cl-behind { animation-name: cl-peek; }
-@keyframes cl-a { 0%, 2% { opacity: 0; transform: none; box-shadow: none; } 3% { opacity: 1; transform: none; } 6%, 13% { opacity: 1; transform: scale(1.17); box-shadow: 0 0 0 1px rgba(255, 255, 255, .28), 0 22px 44px -8px rgba(0, 0, 0, .7); } 15.4% { opacity: 1; transform: none; box-shadow: none; } 15.5%, 100% { opacity: 0; transform: none; } }
-@keyframes cl-b { 0%, 20.4% { opacity: 0; transform: none; box-shadow: none; } 20.5% { opacity: 1; transform: none; } 23.5%, 30% { opacity: 1; transform: scale(1.13); box-shadow: 0 0 0 1px rgba(255, 255, 255, .28), 0 22px 44px -8px rgba(0, 0, 0, .7); } 32.2% { opacity: 1; transform: none; box-shadow: none; } 32.3%, 100% { opacity: 0; transform: none; } }
-@keyframes cl-ca { 0%, 3.5% { opacity: 0; transform: translateY(14px); } 6.5%, 13% { opacity: 1; transform: none; } 15%, 100% { opacity: 0; transform: none; } }
-@keyframes cl-cb { 0%, 21% { opacity: 0; transform: translateY(14px); } 24%, 30.5% { opacity: 1; transform: none; } 32.5%, 100% { opacity: 0; transform: none; } }
-@keyframes cl-tap { 0%, 14% { opacity: 0; scale: 1.25; } 15.8% { opacity: 1; scale: .9; } 17.8%, 100% { opacity: 0; scale: 1.25; } }
-@keyframes cl-slide { 0%, 16.4% { transform: none; } 20%, 92% { transform: translateX(-100%); } 95.5%, 100% { transform: none; } }
-@keyframes cl-empty { 0%, 2.5% { opacity: 0; } 5%, 30.5% { opacity: 1; } 32.8%, 100% { opacity: 0; } }
-@keyframes cl-aside { 0%, 15% { transform: none; } 20%, 29.5% { transform: translateX(-27%); } 33%, 100% { transform: none; } }
-@keyframes cl-peek { 0%, 15% { transform: scale(.94); } 20%, 29.5% { transform: translateX(44%) scale(.94); } 33%, 100% { transform: scale(.94); } }
 .is-still .cl :is(.cl-lift, .cl-chip, .cl-tap, .cl-empty, .cl-slide > div, .cl-phone) { animation: none; } .is-still .cl :is(.cl-lift.a, .cl-chip.a, .cl-empty) { opacity: 1; }
 
 /* ═════════ what we changed: the scroll picks the point, the clip plays by itself ═════════ */
@@ -229,6 +216,7 @@
 
 /* ── the other trackers (grew.js): the headline, then one at a time, its old screen beside its new one ── */
 .gr { height: 520vh; } .gr .eq-pin { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 13fr); gap: clamp(24px, 3.4vw, 60px); align-items: center; padding: 78px var(--pad) 26px; }
+/* (the problem has the same kind of headline) */
 .gr-head { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; justify-items: center; padding: 0 20px; text-align: center; pointer-events: none; }
 .eq .gr-head h2 { font-size: clamp(29px, 5.8vw, 112px); } .gr-head h2 + p { margin-top: clamp(14px, 1.5vw, 24px); font-size: clamp(17px, 1.6vw, 23px); line-height: 1.42; letter-spacing: -.02em; color: var(--grey); }
 .gr-say { position: relative; height: clamp(190px, 18vw, 320px); } .gr-say > div { position: absolute; inset: 0 0 auto; }
@@ -248,3 +236,12 @@
 @media (max-width: 760px) {
   .gr .eq-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 84px 20px 76px; } .gr-say { height: 138px; } .gr-stage > div { gap: 14px; --w: min(41vw, 27vh); align-items: flex-start; padding-top: 14px; } .eq:not(.is-still) .gr figure { --side: calc(var(--w) / 2 + 7px); } .gr nav { left: 20px; bottom: 72px; }
 }
+
+/* ── the problem (problem.js): the headline, then one phone and one problem at a time. Its layout is .ch's ── */
+.pb { height: 470vh; } .pb .ch-phone { width: min(38.5vh, 62%); }
+.pb :is(.cl-slide, .cl-slide img + img) { opacity: 1; } .pb-dim { position: absolute; inset: 1.6% 3.8%; z-index: 1; border-radius: 12cqw; background: #000; opacity: 0; } .pb-dim ~ .pb-dim { z-index: 3; } .pb .ch-phone > .pb-in { z-index: 3; } .pb .cl-lift { z-index: 4; }
+.pb .cl-empty { top: 68.4%; height: 18.6%; background: none; border-color: rgba(255, 255, 255, .42); font-size: 5.2cqw; } .pb .cl-chip { bottom: 8.5%; padding: .72em 1.2em; font-size: clamp(15px, 1.25vw, 19px); }
+.eq:not(.is-still) .pb :is(.gr-head, .ch-say, .ch-stage) { opacity: 0; transition: opacity 240ms ease, filter 240ms ease, translate 0ms 240ms; } .eq:not(.is-still) .pb .gr-head { filter: blur(10px); } .eq:not(.is-still) .pb .ch-stage { translate: 0 70px; }
+.eq:not(.is-still) .pb .gr-head.on { opacity: 1; filter: none; transition: opacity 460ms ease 120ms, filter 460ms ease 120ms; } .eq:not(.is-still) .pb.go :is(.ch-say, .ch-stage) { opacity: 1; translate: none; transition: opacity 420ms ease 160ms, translate 760ms cubic-bezier(.23, 1, .32, 1) 160ms; } .pb:not(.go) nav { pointer-events: none; }
+.is-still .pb .eq-pin { height: auto; } .is-still .pb .gr-head { position: static; grid-column: 1 / -1; padding: 60px 20px; } .is-still .pb .ch-stage { height: 90vh; }
+@media (max-width: 760px) { .pb .ch-phone { width: min(66%, 26.5vh); } }

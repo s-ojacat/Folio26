@@ -4,13 +4,14 @@ import { opening } from './opening.js';
 import { netWorth, hero } from './networth.js';
 import { grew, mountGrew } from './grew.js';
 import { pieces, onSight } from './reveal.js';
-import { problem, changed, mountChanged } from './changed.js';
+import { changed, mountChanged } from './changed.js';
+import { problem, mountProblem } from './problem.js';
 import { used, mountUsed } from './used.js';
 
 // (addresses are from this file, not from the page: V12 shows this case study too)
 const HERE = new URL('./', import.meta.url).href, A = new URL('../wealth-tracking/assets/', HERE).href, N = 'equity/';
 // real sizes, so nothing on the page jumps while the screens load
-const SIZE = { 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [750, 8704], 'equity/holdings-long': [750, 2760], 'equity/family-long': [750, 3610], 'equity/insights': [756, 1564], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone1-dashboard': [756, 1564], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
+const SIZE = { 'equity/old-zerodha': [652, 1348], 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [750, 8704], 'equity/holdings-long': [750, 2760], 'equity/family-long': [750, 3610], 'equity/insights': [756, 1564], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone1-dashboard': [756, 1564], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
 const img = (n, alt, cls = '') => `<img src="${n.startsWith(N) ? `${HERE}${n}.png` : `${A}${n}@2x.png`}" alt="${alt}" width="${SIZE[n][0]}" height="${SIZE[n][1]}" decoding="async"${cls ? ` class="${cls}"` : ''} />`;
 
 // the coins are 3D renders from tools/coins.html. The first one is the hero of the story
@@ -74,7 +75,7 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
 
   if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) story.addEventListener('pointermove', (e) => { eye.tx = e.clientX / vw * 2 - 1; eye.ty = e.clientY / vh * 2 - 1; });
 
-  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]'), unused = mountUsed(root, scroller, reduce), others = mountGrew(root, scroller, reduce), rest = $('[data-grew]');
+  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]'), unused = mountUsed(root, scroller, reduce), others = mountGrew(root, scroller, reduce), rest = $('[data-grew]'), before = mountProblem(root, scroller, reduce), was = $('[data-problem]');
   function setLit(n) {
     if (n === lit) return; lit = n;
     dots.forEach((d, i) => d.classList.toggle('on', i < n)); count.textContent = `${n}K`;
@@ -158,7 +159,7 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
     if (reduce) return; focus();
     r = goal.getBoundingClientRect();
     if (r.bottom > 0 && r.top < vh) { const k = clamp((vh * .82 - r.top) / (vh * .5)) * said.length; said.forEach((w, i) => (w.style.opacity = mix(.16, 1, clamp(k - i)))); }
-    news.tick(ms, pinned(changes)); others.tick(pinned(rest));
+    news.tick(ms, pinned(changes)); others.tick(pinned(rest)); before.tick(ms, pinned(was));
   }
 
   // the count runs from 78 to 268 when you reach the section, and a dot lands for every thousand people. It's reset once it's out of sight
@@ -168,13 +169,13 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   const leave = new IntersectionObserver(([e]) => { if (!e.isIntersecting) { played = false; cancelAnimationFrame(count0); setLit(78); } }, { root: scroller });
   if (!reduce) { arrive.observe(result); leave.observe(result); }
   const seen = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; e.target.classList.add('in'); seen.unobserve(e.target); }), { root: scroller, threshold: .3 });
-  $$('[data-in], .cl li').forEach((n) => seen.observe(n));
+  $$('[data-in]').forEach((n) => seen.observe(n));
 
   // every line of text comes in the same way
   let unsee = () => {};
   if (!reduce) {
     says.forEach((e) => { const over = e.querySelector('.eq-over'); if (over) pieces(over, 0); pieces(e.querySelector('h2'), over ? 70 : 30); e.querySelectorAll('h2 + p').forEach((t) => pieces(t, 220)); });
-    unsee = onSight(['.eq-ways', '.cl', '.eq-result', '.us'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 30], [`${q} h2 + p`, 180]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller);
+    unsee = onSight(['.eq-ways', '.eq-result', '.us'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 30], [`${q} h2 + p`, 180]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller);
   }
   size(); document.fonts?.ready.then(size);
   const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.62, 0); }); ro.observe(scroller);

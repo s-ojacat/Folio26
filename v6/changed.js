@@ -1,5 +1,4 @@
-// "The problem" and "What we changed": short clips made from the real screens. Nothing is dragged along by the scroll.
-// The problem is three clips that take turns. What we changed is five, and scrolling only picks which one plays.
+// "What we changed": five short clips made from the real screens. Nothing is dragged along by the scroll: it only picks which one plays.
 import { pieces } from './reveal.js';
 import { netWorth, mountNet, END, BROKERS_ROW } from './networth.js';
 
@@ -7,13 +6,6 @@ const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a)
 const inOut = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), out = (t) => 1 - (1 - t) ** 4;
 const go = (t, a, b) => inOut(part(t, a, b)), on = (t, a, b, f = 220) => part(t, a, a + f) * (1 - part(t, b, b + f)), press = (t, at) => Math.sin(Math.PI * part(t, at, at + 460));
 
-/* ── the problem ── */
-const TILES = [
-  ['two', 'Stocks lived in two tabs,', 'so you never saw one total'],
-  ['list', 'All Brokers was just a list:', 'a name and an amount, and little reason to open it again'],
-  ['hid', 'The analytics were hidden', 'on a separate screen, away from your stocks'],
-];
-/* ── what we changed ── */
 const POINTS = [
   ['All your trackers<br />live in NetWorth', 'Every mini app, under one total. All your brokers are just a tap away'],
   ['Brokers went from<br />a list to tabs', 'They used to be items in a list. Now each broker is a tab, and INDmoney sits right next to them'],
@@ -53,21 +45,6 @@ const TABS = 1150, FTABS = 2000, HOLD = 2760, INS = 8704, FAM = 3610, LONG = [GR
 // a piece of a screen, cut out so it can rise above the rest
 const lift = (src, [l, t, w, h], c) => `<i class="cl-lift ${c}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%"><img src="${src}" alt="" style="width:${1e4 / w}%;left:${-100 * l / w}%;top:${-100 * t / h}%" /></i>`;
 
-export function problem(img, A) {
-  const S = 's19-phone-indstocks', B = 's19-phone-allbrokers', s = `${A}${S}@2x.png`, b = `${A}${B}@2x.png`;
-  const clip = {
-    two: `<div class="cl-phone">${img(S, 'The old Stocks tab counts only what was bought on INDmoney. Everything else is in another tab, All Brokers')}
-        <div class="cl-slide"><div>${img(S, '')}${img(B, '')}</div></div>${lift(s, [5.500, 17.600, 54, 8.800], 'a')}${lift(b, [6.600, 47.500, 87, 9.700], 'b')}<i class="cl-tap"></i></div>
-      <p class="cl-chip a">Bought on INDmoney</p><p class="cl-chip b">Bought anywhere else</p>`,
-    list: `<div class="cl-phone">${img(B, 'The old All Brokers tab: two rows, each with a name and an amount')}${lift(b, [6.600, 47.500, 87, 9.700], 'a')}${lift(b, [6.600, 57.600, 87, 9.700], 'b')}</div>
-      <p class="cl-chip a">A name and an amount</p><p class="cl-chip b">And that was it</p>`,
-    hid: `<div class="cl-phone cl-behind">${img('equity/insights', '')}<div class="eq-screen">${img('equity/analytics-long', '')}</div></div><div class="cl-phone">${img(S, 'The old Stocks tab, with no analytics on it')}<i class="cl-empty">No analytics here</i></div>
-      <p class="cl-chip a">On another screen</p>`,
-  };
-  return `<section class="cl" data-clips><p class="eq-tag">The problem</p><h2>Your stocks<br class="sm" /> were all over the place</h2>
-    <ul>${TILES.map(([k, h, t]) => `<li><div class="cl-tile cl-${k}">${clip[k]}</div><p><b>${h}</b> ${t}</p></li>`).join('')}</ul></section>`;
-}
-
 // a piece of the All Brokers row, cut from the long list, where it lies once the list has been scrolled. n: 0 its name, 1 its gain, 2 its arrow
 const row = (src, x, w, n) => { const [a, b] = n === 1 ? [BROKERS_ROW[0] + 84, BROKERS_ROW[0] + 128] : [BROKERS_ROW[0] + 8, BROKERS_ROW[1] - 8], [l, t, wide, tall] = pct(x, a - END, w, b - a); return `<i class="cl-lift r" style="left:${l}%;top:${t}%;width:${wide}%;height:${tall}%"><img src="${src}" alt="" style="width:${700 / w * 100}%;left:${-(x - 28) / w * 100}%;top:${-(a - 195) / (b - a) * 100}%" /></i>`; };
 
@@ -90,14 +67,9 @@ export function changed(img, HERE) {
 }
 
 export function mountChanged(root, scroller, reduce) {
-  /* the three problem clips are plain CSS animations. They only run while they can be seen */
-  const say = root.querySelector('.ch-say'), see = new IntersectionObserver(([e]) => say.classList.toggle('in', e.isIntersecting), { root: scroller, threshold: .5 });
-  if (!reduce) { say.querySelectorAll('h2').forEach((h) => pieces(h, 30)); say.querySelectorAll('h2 + p').forEach((t) => pieces(t, 180)); see.observe(say); }
-  const clips = root.querySelector('[data-clips]'), io = new IntersectionObserver(([e]) => clips.classList.toggle('play', e.isIntersecting), { root: scroller, threshold: .15 }); io.observe(clips);
-  // on a phone they're stacked, so each one starts when it scrolls into view
-  const each = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('seen', e.isIntersecting)), { root: scroller, threshold: .5 }); clips.querySelectorAll('li').forEach((l) => each.observe(l));
-
   const sec = root.querySelector('[data-changed]'), $ = (s) => sec.querySelector(s), $$ = (s) => [...sec.querySelectorAll(s)];
+  const say = $('.ch-say'), see = new IntersectionObserver(([e]) => say.classList.toggle('in', e.isIntersecting), { root: scroller, threshold: .5 });
+  if (!reduce) { say.querySelectorAll('h2').forEach((h) => pieces(h, 30)); say.querySelectorAll('h2 + p').forEach((t) => pieces(t, 180)); see.observe(say); }
   const says = $$('.ch-say > div > div'), bars = $$('nav button'), phone = $('.ch-phone'), ind = $('.ch-ind'), fam = $('.ch-fam'), body = $('.ch-body'), stock = $('.ch-stock'), old = $('.ch-old'), rows = $$('.eq-row'), tap = $('.ch-tap'), tog = $('.ch-tog'), pill = tog.firstElementChild, notes = $$('.ch-note'), net = $('.ch-net'), netLive = $('.ch-net-live'), list = mountNet(netLive), grow = $('.ch-grow'), opened = grow.lastElementChild, parts = $$('.ch-grow .r'), loads = $$('.ch-grow .l'), chart = $('.ch-grow .c'), value = $('.ch-grow .v'), apps = $$('.ch-app'), stage = $('.ch-stage');
   let room = 60;      // the space on each side of the phone, in % of the phone
   const fit = () => { room = Math.max(20, (stage.clientWidth / Math.max(1, phone.offsetWidth) - 1) * 50); }, ro = new ResizeObserver(fit); ro.observe(stage);
@@ -178,6 +150,6 @@ export function mountChanged(root, scroller, reduce) {
       pick(Math.min(POINTS.length - 1, Math.floor(q * POINTS.length)));
       t += dt; if (t > LONG[at]) { t = 0; phone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); } pose(at, t);
     },
-    stop() { io.disconnect(); each.disconnect(); see.disconnect(); ro.disconnect(); },
+    stop() { see.disconnect(); ro.disconnect(); },
   };
 }

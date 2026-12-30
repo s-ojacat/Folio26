@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>Old broker page</title>
+<!-- A stand-in for the page that used to open from a broker on All Brokers (v6/equity/old-zerodha.png): only the stocks held, as the deck describes it (slide 20).
+     The phone and its status bar are from s19-phone-allbrokers, the logos from holdings-long. The amounts add up to Zerodha's ₹50,000. Swap in the real screen when there is one -->
+<body style="margin:0;background:#444"><canvas></canvas></body>
+<script type="module">
+const load = async (u) => { const i = new Image(); i.src = u; await i.decode(); return i; };
+for (const f of ['regular', 'medium']) { const x = new FontFace(`basier-${f}`, `url(../wealth-tracking/fonts/basier-${f}.ttf)`); await x.load(); document.fonts.add(x); }
+const [phone, zerodha, long] = await Promise.all(['../wealth-tracking/assets/s19-phone-allbrokers@2x.png', '../v6/equity/logo-zerodha.png', '../v6/equity/holdings-long.png'].map(load));
+const c = document.querySelector('canvas'); c.width = 652; c.height = 1348; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(phone, 0, 0);
+const pick = (x, y) => `rgb(${[...g.getImageData(x, y, 1, 1).data].slice(0, 3)})`, PANEL = pick(330, 480), BG = pick(300, 1050), L = 24, R = 629, TOP = 99, END = 356;
+g.fillStyle = BG; g.fillRect(L, TOP, R - L, 1050 - TOP); g.fillRect(48, 1050, 556, 246);
+g.fillStyle = PANEL; g.beginPath(); g.roundRect(L, TOP, R - L, END - TOP, [0, 0, 34, 34]); g.fill(); g.fillRect(40, 94, 70, 8); g.fillRect(500, 96, 110, 6);
+const text = (s, f, z, x, y, fill, side = 'left') => { g.font = `${z}px basier-${f}`; g.fillStyle = fill; g.textAlign = side; g.fillText(s, x, y); };
+const round = (draw, x, y, r) => { g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); draw(); g.restore(); };
+g.strokeStyle = '#fff'; g.lineWidth = 3; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(63, 125); g.lineTo(52, 137); g.lineTo(63, 149); g.stroke();
+round(() => g.drawImage(zerodha, 85, 113, 48, 48), 109, 137, 22.500); text('Zerodha', 'medium', 26, 146, 146, '#fff');
+text('Current value', 'regular', 21, 51, 224, '#a9acb2'); text('₹50,000', 'medium', 46, 49, 278, '#fff');
+g.fillStyle = '#20d391'; g.beginPath(); g.moveTo(51, 318); g.lineTo(66, 318); g.lineTo(58.5, 305); g.fill(); text('21.14%', 'regular', 19, 72, 318, '#20d391');
+text('4 stocks', 'regular', 21, 51, 424, '#a9acb2');
+[['HDFC Bank Ltd.', 18, '16,423', 1358], ['Infosys Ltd.', 10, '14,872', 1694], ['ICICI Bank Ltd.', 8, '11,092', 2029.500], ['Eternal Ltd.', 27, '7,613', 2365.500]].forEach(([name, qty, value, at], i) => {
+  const y = 500 + i * 116; round(() => g.drawImage(long, 63.500 - 31, at - 31, 62, 62, 51, y - 28, 56, 56), 79, y, 27.500);
+  text(name, 'medium', 24, 126, y - 4, '#e9e9ea'); text(`Qty ${qty}`, 'regular', 19, 126, y + 24, '#8f9297'); text(`₹${value}`, 'medium', 24, 601, y + 8, '#fff', 'right');
+  g.fillStyle = '#212529'; g.fillRect(51, y + 57, 550, 1.5);
+});
+window.save = async (u) => { const b = await new Promise((r) => c.toBlob(r, 'image/png')); await fetch(u, { method: 'POST', body: b }); return b.size; };
+document.title = 'ready';
+</script>
