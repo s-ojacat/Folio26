@@ -1,18 +1,17 @@
-// "We solved the other trackers the same way": the headline, then one tracker at a time. The scroll only picks which; what happens then plays by itself.
-// The first old screen comes up alone, moves aside, and the new one comes out from behind it. After that the two phones stay where they are,
-// and flip over to show the next tracker's screens. The last two trackers are new, so they have no before.
+// "We solved the other trackers the same way". The headline starts in the middle, then moves up to make room, and the first old screen rises into the middle under it.
+// Then the new screen comes out from behind the old one, and the headline's words change to that tracker and how much it grew. For the next trackers the two phones stay put and turn over.
+// The scroll only picks the beat; what happens then plays by itself.
 // [name, how much it grew, people a month before and after, the two screens with what's written over each]
 const TRACKERS = [
   ['Savings accounts', 115, '82K', '177K', ['Before', 's26-phone1'], ['After', 'equity/trackers/phone-savings']],
   ['Bonds', 208.8, '33K', '102K', ['Before', 's27-phone1'], ['After', 'equity/trackers/phone-bonds']],
   ['Deposits', 3, '96K', '99K', ['Before', 's28-phone1'], ['After', 'equity/trackers/phone-deposits']],
-  ['Gold, PPF and more', 30, '76K', '100K', ['New: gold', 'equity/trackers/phone-gold'], ['New: PPF', 'equity/trackers/phone-ppf']],
 ];
-const HEAD = .15, clamp = (v) => Math.min(1, Math.max(0, v)), percent = (n, of) => `+${n.toFixed(of % 1 ? 1 : 0)}%`;
+const HEAD = .13, RISE = .3, clamp = (v) => Math.min(1, Math.max(0, v)), percent = (n, of) => `+${n.toFixed(of % 1 ? 1 : 0)}%`;
 
 export const grew = (img) => `<section class="gr" data-grew><div class="eq-pin">
-    <div class="gr-head on"><p class="eq-tag">What came next</p><h2>We solved the<br class="sm" /> other<br class="lg" /> trackers<br class="sm" /> the same way</h2><p>And more people now use every one of them</p></div>
-    <div class="gr-say">${TRACKERS.map(([name, n, a, b]) => `<div><h3>${name}</h3><b data-grow="${n}">${percent(n, n)}</b><p><s>${a}</s> <i aria-label="to">→</i> ${b} people a month</p></div>`).join('')}</div>
+    <div class="gr-top"><p class="eq-tag">What came next</p><div class="gr-lines"><div class="gr-main on"><h2>We solved the<br class="sm" /> other<br class="lg" /> trackers<br class="sm" /> the same way</h2><p>And more people now use every one of them</p></div>
+      ${TRACKERS.map(([name, n, a, b]) => `<div><h3>${name}<br class="sm" /> <b data-grow="${n}">${percent(n, n)}</b></h3><p>From ${a} to ${b} people a month</p></div>`).join('')}</div></div>
     <div class="gr-stage"><div>${[4, 5].map((side) => `<figure><figcaption>${TRACKERS.map((t) => `<span>${t[side][0]}</span>`).join('')}</figcaption><div class="gr-flip"><div>${TRACKERS.map((t) => img(t[side][1], `${t[0]}, ${t[side][0].toLowerCase()}`)).join('')}</div></div></figure>`).join('')}</div></div>
     <nav aria-label="The other trackers">${TRACKERS.map(([name]) => `<button type="button" aria-label="${name}"><i></i></button>`).join('')}</nav></div></section>`;
 
@@ -27,23 +26,24 @@ function flipper(card, reduce) {
 }
 
 export function mountGrew(root, scroller, reduce) {
-  const sec = root.querySelector('[data-grew]'), $$ = (s) => [...sec.querySelectorAll(s)], head = sec.querySelector('.gr-head'), nav = sec.querySelector('nav'), says = $$('.gr-say > div'), stage = sec.querySelector('.gr-stage > div'), bars = $$('nav button');
-  const phones = $$('.gr figure').map((f) => ({ flip: flipper(f.querySelector('.gr-flip > div'), reduce), shots: [...f.querySelectorAll('img')], names: [...f.querySelectorAll('span')] }));
-  let at = -2, raf = 0, ready = false;
+  const sec = root.querySelector('[data-grew]'), $$ = (s) => [...sec.querySelectorAll(s)], main = sec.querySelector('.gr-main'), says = $$('.gr-lines > div:not(.gr-main)'), bars = $$('nav button');
+  const phones = $$('figure').map((f) => ({ flip: flipper(f.querySelector('.gr-flip > div'), reduce), shots: [...f.querySelectorAll('img')], names: [...f.querySelectorAll('span')] }));
+  let at = -2, on = -1, raf = 0, ready = false;
   function count(e, wait) {
     const n = +e.dataset.grow, t0 = performance.now(); cancelAnimationFrame(raf);
     (function go(t) { const k = clamp((t - t0 - wait) / 900); e.textContent = percent(n * (1 - (1 - k) ** 3), n); if (k < 1) raf = requestAnimationFrame(go); })(t0);
   }
-  // -1 is the headline
+  // -1: the headline alone, 0: it's moved up and the first old screen is here, 1 and on: a tracker, before and after
   function show(i) {
-    if (i === at) return; const from = at; at = i;
+    if (i === at) return; const from = at, t = Math.max(0, i - 1); at = i;
     if (!ready && !reduce) { ready = true; phones.forEach((p) => p.shots.forEach((s) => s.decode?.().catch(() => {}))); }
-    head.classList.toggle('on', i < 0 || reduce); nav.classList.toggle('on', i >= 0); stage.classList.toggle('on', i >= 0); says.forEach((e, n) => e.classList.toggle('on', n === i));
-    bars.forEach((b, n) => { b.classList.toggle('on', n === i); b.setAttribute('aria-current', n === i ? 'step' : 'false'); });
-    if (i >= 0) { phones.forEach(({ flip, names }) => { flip(from, i); names.forEach((s, n) => s.classList.toggle('on', n === i)); }); if (!reduce) count(says[i].querySelector('b'), from >= 0 ? 250 : 500); }
+    sec.classList.toggle('up', i >= 0); sec.classList.toggle('two', i > 0); main.classList.toggle('on', i < 1 || reduce); says.forEach((e, n) => e.classList.toggle('on', n === i - 1));
+    bars.forEach((b, n) => { b.classList.toggle('on', n === i - 1); b.setAttribute('aria-current', n === i - 1 ? 'step' : 'false'); });
+    if (t !== on) { phones.forEach(({ flip, names }) => { flip(from < 0 ? -1 : on, t); names.forEach((s, n) => s.classList.toggle('on', n === t)); }); on = t; }
+    if (i > 0 && !reduce) count(says[t].querySelector('b'), 250);
   }
-  show(reduce ? 0 : -1);
-  const step = (1 - HEAD) / TRACKERS.length;
-  bars.forEach((b, i) => b.addEventListener('click', () => (reduce ? show(i) : scroller.scrollTo({ top: sec.offsetTop + (sec.offsetHeight - scroller.clientHeight) * (HEAD + step * (i + .5)), behavior: 'smooth' }))));
-  return { tick(q) { if (q !== null) show(q < HEAD ? -1 : Math.min(TRACKERS.length - 1, Math.floor((q - HEAD) / step))); }, stop: () => cancelAnimationFrame(raf) };
+  show(reduce ? 1 : -1);
+  const step = (1 - RISE) / TRACKERS.length;
+  bars.forEach((b, i) => b.addEventListener('click', () => (reduce ? show(i + 1) : scroller.scrollTo({ top: sec.offsetTop + (sec.offsetHeight - scroller.clientHeight) * (RISE + step * (i + .5)), behavior: 'smooth' }))));
+  return { tick(q) { if (q !== null) show(q < HEAD ? -1 : q < RISE ? 0 : Math.min(TRACKERS.length, 1 + Math.floor((q - RISE) / step))); }, stop: () => cancelAnimationFrame(raf) };
 }
