@@ -6,7 +6,7 @@ import { opening } from '../v6/opening.js';
 import { pieces, onSight } from '../v6/reveal.js';
 
 const A = new URL('./assets/', import.meta.url).href;
-const SIZE = { frame: [756, 1564], 'home-long': [720, 2780], 'header-food': [1440, 3128], 'home-nav': [720, 158], 'before-long': [720, 4942], 'after-long': [720, 6106], 'store-1': [720, 960], 'store-2': [720, 960], 'store-3': [720, 960], 'store-4': [720, 960], offer: [720, 1564], 'card-plain': [1080, 580], 'card-cart': [1080, 580], 'card-out': [1080, 580], card: [1080, 588] };
+const SIZE = { frame: [756, 1564], 'home-long': [720, 2780], 'header-food': [1440, 3128], 'home-nav': [720, 158], 'before-long': [720, 4942], 'after-long': [720, 6106], 'store-1': [720, 960], 'store-2': [720, 960], 'store-3': [720, 960], 'store-4': [720, 960], offer: [720, 1564], 'card-plain': [1080, 580], 'card-cart': [1080, 580], 'card-out': [1080, 580], card: [1080, 588], 'scene-1': [540, 960], 'scene-2': [540, 960], 'scene-3': [540, 960], 'scene-4': [540, 960] };
 const img = (n, alt = '', cls = '') => { const [w, h] = SIZE[n] || [720, 1624]; return `<img src="${A}${n}.webp" alt="${alt}" width="${w}" height="${h}" decoding="async"${cls ? ` class="${cls}"` : ''} />`; };
 // the exports are bare screens, so each one goes behind the frame INDmoney's phones have
 const phone = (inside) => `<div class="zc-screen">${inside}</div>${img('frame', '', 'zc-frame')}`;
@@ -34,6 +34,8 @@ const KITCHEN = [
 ];
 // photos from the dark store visit
 const STORE = ['Zepto Cafe bowls and boxes stacked above a sign: I am heart of your café, take care of me', 'The oven on the counter, under shelves of cups and boxes', 'Harin in a hairnet, at the chai machine', 'A Zepto Cafe cup in the sealing machine'];
+// the same photos as cards in the app's Behind the scene row (scene-1 to 4 are these, cropped and labelled). CROP: which part of a photo's width its card keeps, 0 left to 1 right
+const CROP = [.65, .8, 1, .7], ROW = { x: 11, y: 1470.5, w: 145.5, h: 258.5, step: 152.75 };      // on the page, 360 wide
 // the card as a component: a part, whether it's fixed or not, and where it is on the card (left, top, width, height in %)
 const PARTS = [
   ['Veg, egg or non-veg', 'Fixed', [2.4, 6.6, 6.6, 12.6]],
@@ -42,7 +44,9 @@ const PARTS = [
   ['Serving size, details', 'Flexible', [2.2, 71.4, 14.6, 9.4]],
 ];
 const KIT = [['card-plain', 'No tags'], ['card-cart', 'In the cart'], ['card-out', 'Out of stock']];
-const RESULTS = [['450+', 'stores, up from 40 in the pilot'], ['~43%', 'more repeat customers'], ['30%', 'more food activation than the previous version']];
+const RESULTS = [['+3.23%', 'conversion from product page to order'], ['~43%', 'more repeat customers'], ['30%', 'more food activation than the previous version'], ['4%', 'faster to add to cart']];
+// a dot for every store: the pilot's 40 in the middle, the rest spread out from them
+const DOTS = (() => { const all = []; for (let y = 0; y < 18; y++) for (let x = 0; x < 25; x++) all.push([x, y, Math.hypot(x - 12, (y - 8.5) * 1.15) + ((x * 7 + y * 13) % 5) * .16]); return all.sort((a, b) => a[2] - b[2]).map(([x, y, d], n) => `<circle cx="${x * 20 + 10}" cy="${y * 20 + 10}" r="6.4"${n < 40 ? ' class="first"' : ` style="--d:${Math.round(d * 85)}ms"`} />`).join(''); })();
 
 // what changed: one phone. The old page scrolls by with its problems, then the phone turns over, and the new one loads and scrolls by with the answers.
 // each note: [how far down the page the thing it's about is (360 wide), side, title, line]
@@ -96,26 +100,25 @@ export const cafe = () => `<div class="eq zc">
 
   <section class="zc-bts" data-kitchen data-beat="0"><div class="eq-pin">
     ${KITCHEN.map(([h, t]) => `<div class="zc-bts__say"><p class="eq-tag">Trust it</p><h2>${h}</h2><p>${t}</p></div>`).join('')}
-    <div class="zc-bts__stage">${STORE.map((alt, n) => `<i class="zc-store" style="--n:${n}">${img(`store-${n + 1}`, alt)}${n === 2 ? '<span class="zc-who"><b>Harin</b>The designer I worked with</span>' : ''}</i>`).join('')}<div class="zc-phone"><div class="zc-bts__phone">${phone(`<div class="zc-page">${img('after-long', 'The Cafe page, stopped at Behind the scene: a hot latte being made and a hazelnut truffle cake')}</div>${img('home-nav', '', 'zc-nav')}`)}</div></div></div>
+    <div class="zc-bts__stage">${STORE.map((alt, n) => `<i class="zc-store" style="--n:${n}">${img(`store-${n + 1}`, alt)}${n === 2 ? '<span class="zc-who"><b>Harin</b>The designer I worked with</span>' : ''}</i>`).join('')}<div class="zc-phone"><div class="zc-bts__phone">${phone(`<div class="zc-page">${img('after-long', 'The Cafe page, stopped at Behind the scene')}<div class="zc-row"><div>${STORE.map((_, n) => `<i>${img(`scene-${n + 1}`)}</i>`).join('')}</div></div></div>${img('home-nav', '', 'zc-nav')}`)}</div></div></div>
   </div></section>
 
   <section class="eq-more zc-two"><p class="eq-tag">What got people ordering</p><h2>Easy to browse.<br /> Easy to try.</h2>
-    <ul><li data-in><div class="zc-phone">${phone(`<div class="zc-tapmenu">${img('menu-list', 'The Cafe menu, with category tabs and a Menu button at the bottom')}${img('menu-open', 'The menu open: every category, and how many dishes are in it')}</div>`)}</div><b>A menu they already knew</b><span>Tabs and a Menu button are the industry standard for food. People knew the pattern, so they browsed without a pause.</span></li>
-      <li data-in><div class="zc-phone">${phone(img('offer', 'The Cafe page with an offer: Pocket-Friendly Eats, starting at ₹9') + img('home-nav', '', 'zc-nav'))}</div><b>₹9 to try it</b><span>We ran offers across different foods, some at just ₹9. People tried things for the first time, and ended up trying a lot.</span></li></ul></section>
+    <ul><li data-in><div class="zc-phone">${phone(`<div class="zc-tapmenu">${img('menu-list', 'The Cafe menu, with category tabs and a Menu button at the bottom')}${img('menu-open', 'The menu open: every category, and how many dishes are in it')}</div>`)}</div><b>A menu they knew</b><span>It’s the industry standard for food, so people browsed without a pause.</span></li>
+      <li data-in><div class="zc-phone">${phone(img('offer', 'The Cafe page with an offer: Pocket-Friendly Eats, starting at ₹9') + img('home-nav', '', 'zc-nav'))}</div><b>₹9 to try it</b><span>People tried dishes for the first time, and ended up trying a lot.</span></li></ul></section>
 
   <section class="us zc-ask" data-ask><p class="eq-tag">The component</p><h2>One card,<br class="sm" /> for every dish.</h2><p>Food mark, name and price, photo and Add never move. Everything else changes with the dish.</p>
     <div class="us-2"><div class="zc-card">${img('card', 'The Cafe product card: veg mark, bestseller, ₹149 or ₹128 with Pass, served hot, serves 4, and a photo with an Add button')}${PARTS.map(([, , at]) => lift('card', at)).join('')}</div>
       <div class="us-list">${PARTS.map(([q, a]) => `<button type="button"><small>${q}</small><b>${a}</b><em></em></button>`).join('')}</div></div>
     <ul class="zc-kit">${KIT.map(([n, t]) => `<li>${img(n, `The card: ${t.toLowerCase()}`)}<span>${t}</span></li>`).join('')}</ul></section>
 
-  <section class="eq-result" data-result><div><p class="eq-tag">Impact</p><h2><span data-count>+3.23%</span> conversion from product page to order.</h2><p>Adding to the cart got 4% faster, and more people tapped through to food.</p></div>
-    <div class="zc-add" data-in aria-hidden="true">${img('card')}<i class="cl-tap"></i><p class="us-note"><b><span>4% faster</span></b><small>to add to cart</small></p></div>
+  <section class="eq-result zc-end" data-result>
+    <div class="zc-grow"><div><p class="eq-tag">Impact</p><h2>40 stores<br />became <em>450+.</em></h2><p><i></i>40 in the pilot</p><p><i></i>450+ after launch</p></div><svg viewBox="0 0 500 360" role="img" aria-label="450 dots, one for each store. 40 of them were the pilot">${DOTS}</svg></div>
     <ul class="zc-nums">${RESULTS.map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join('')}</ul></section>
 </div>`;
 
 const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t, part = (p, a, b) => clamp((p - a) / (b - a));
-const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), out = (t) => 1 - (1 - t) ** 4, soft = (t) => (1 - Math.cos(Math.PI * t)) / 2;
-const go = (t, a, b) => ease(part(t, a, b)), during = (t, a, b, f = 220) => part(t, a, a + f) * (1 - part(t, b, b + f)), press = (t, at) => Math.sin(Math.PI * part(t, at, at + 460));
+const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), soft = (t) => (1 - Math.cos(Math.PI * t)) / 2;
 // long screens are 360 wide in the design, and every place on them below is in those pixels
 const scrollTo = (page, y) => { page.style.transform = `translateY(${(-y * 200 / page.firstElementChild.getAttribute('height')).toFixed(3)}%)`; };
 
@@ -222,10 +225,20 @@ export function mountCafe(root, scroller, reduce, wait = 0) {
     at = ends[i] - .004; scroller.scrollTop += r.top + at * long; return story.getBoundingClientRect();
   }
 
-  /* ── the kitchen: what they pictured, what we saw in the dark store, and then the photos part and the app comes up between them ── */
+  /* ── the kitchen: what they pictured, what we saw in the dark store, and then the app comes up and the photos go into it ── */
   const kitchen = $('[data-kitchen]'), tellsK = $$('.zc-bts__say'), made = $('.zc-bts .zc-page'); let kb = -1;
-  function cook(b) { if (b === kb) return; kb = b; kitchen.dataset.beat = b; scrollTo(made, b === 2 ? 1290 : 560); tellsK.forEach((e, n) => e.classList.toggle('on', reduce || n === b)); }
-  cook(reduce ? 2 : 0);
+  function cook(b) { if (b === kb) return; kb = b; kitchen.dataset.beat = b;  tellsK.forEach((e, n) => e.classList.toggle('on', reduce || n === b)); }
+  scrollTo(made, 1290);
+  // where each photo has to go to be exactly its card. The third's card is cut by the edge of the screen, and the fourth's is past it, so that one slips behind the phone
+  function aim() {
+    const stage = $('.zc-bts__stage'), ph = $('.zc-bts .zc-phone'), u = ph.offsetWidth * .93 / 360, left = ph.offsetLeft + ph.offsetWidth * .035, top = ph.offsetTop + ph.offsetHeight * .015;
+    $$('.zc-store').forEach((e, n) => {
+      const w = e.offsetWidth, h = e.offsetHeight, k = ROW.h * u / h, at = Math.min(n, 2), keep = ROW.w * u / (w * k), l = (1 - keep) * CROP[n], hidden = Math.max(0, ROW.x + ROW.step * at + ROW.w - 360) / ROW.w * keep;
+      const x = left + (ROW.x + ROW.step * at + ROW.w / 2) * u - (l + keep / 2 - .5) * w * k - stage.offsetWidth / 2, y = top + (ROW.y - 1290 + ROW.h / 2) * u - e.offsetTop;
+      const set = { '--tx': `${x.toFixed(1)}px`, '--ty': `${y.toFixed(1)}px`, '--ts': k.toFixed(4), '--cut': `inset(0 ${((1 - l - keep + hidden) * 100).toFixed(2)}% 0 ${(l * 100).toFixed(2)}% round ${(12 * u / k).toFixed(1)}px)` }; for (const q in set) e.style.setProperty(q, set[q]);
+    });
+  }
+  aim(); cook(reduce ? 2 : 0);
 
   /* ── before and after: both screens scroll together, and what's said about them follows ── */
   const ba = $('[data-turn]'), [oldPage, newPage] = $$('.zc-ba .zc-page'), back = $('.zc-ba__new'), hand = $('.zc-ba .zc-phone'), baGlass = $('.zc-ba .zc-screen'), baSays = $$('.zc-ba__say'), baNotes = $$('.zc-ba__note').map((el, i) => { const n = i >= OLD.length ? 1 : 0, [y] = n ? NEW[i - OLD.length] : OLD[i]; return { el, n, y, k: -1 }; });
@@ -272,15 +285,11 @@ export function mountCafe(root, scroller, reduce, wait = 0) {
   watch([$('[data-clips]')], { threshold: .15 }, (e) => e.target.classList.toggle('play', e.isIntersecting));
   watch($$('.cl li'), { threshold: .5 }, (e) => e.target.classList.toggle('seen', e.isIntersecting));      // stacked on a phone, so each starts when it's reached
   const pour = $('.zc-pour'); pour.muted = true; if (!reduce) watch([pour], { threshold: .1 }, (e) => { if (e.isIntersecting) pour.play().catch(() => {}); else pour.pause(); });      // the coffee in the header is only running while you can see it
-  const count = $('[data-count]'); let count0 = 0, counted = false;
   if (!reduce) {
-    watch([$('[data-result]')], { rootMargin: MID }, (e) => {
-      if (!e.isIntersecting || counted) return; counted = true; const t0 = performance.now();
-      (function step(t) { const k = clamp((t - t0) / 1300); count.textContent = `+${(3.23 * (1 - (1 - k) ** 3)).toFixed(2)}%`; if (k < 1) count0 = requestAnimationFrame(step); })(t0);
-    });
+    watch([$('[data-result]')], { rootMargin: MID }, (e, io) => { if (e.isIntersecting) { e.target.classList.add('in'); io.disconnect(); } });
     says.forEach((e) => { const over = e.querySelector('.eq-over'); if (over) pieces(over, 0); pieces(e.querySelector('h2'), over ? 70 : 30); e.querySelectorAll('h2 + p').forEach((t) => pieces(t, 220)); });
     tellsK.forEach((e) => { pieces(e.querySelector('h2'), 60); pieces(e.querySelector('h2 + p'), 260); });
-    off.push(onSight(['.zc-head', '.cl', '.us', '.eq-more', '.eq-result'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 30], [`${q} h2 + p`, 180]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller));
+    off.push(onSight(['.zc-head', '.cl', '.us', '.eq-more'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 30], [`${q} h2 + p`, 180]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller));
   }
 
   /* one section at a time: whatever isn't in the middle of the screen is out of focus (as in V6) */
@@ -298,7 +307,9 @@ export function mountCafe(root, scroller, reduce, wait = 0) {
     const v = pinned(ba.getBoundingClientRect()); if (v !== null) compare(v);
   }
   seat(); document.fonts?.ready.then(seat);
-  const ro = new ResizeObserver(() => { seat(); baAt = -1; if (reduce) place(.6, 0); }); ro.observe(scroller);
+  const ro = new ResizeObserver(() => { seat(); aim(); baAt = -1; if (reduce) place(.6, 0); }); ro.observe(scroller);
   place(reduce ? .6 : 0, 0); raf = requestAnimationFrame(frame);
-  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); clearTimeout(turn); endOpening?.(); live?.stop(); ro.disconnect(); off.forEach((f) => f()); };
+  // with ?type in the address, a panel to try out the type in the before and after notes
+  let gone = false; if (new URLSearchParams(location.search).has('type')) import('./type-panel.js').then(({ typePanel }) => { if (!gone) off.push(typePanel(root, root.closest('.drawer') || document.body)); });
+  return () => { gone = true; cancelAnimationFrame(raf); clearTimeout(turn); endOpening?.(); live?.stop(); ro.disconnect(); off.forEach((f) => f()); };
 }
