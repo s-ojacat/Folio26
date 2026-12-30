@@ -11,9 +11,9 @@
 /* the same box, for what rises out of the screen */ .zc-out { position: absolute; left: 3.5%; top: 1.5%; width: 93%; height: 97%; }
 .zc .zc-screen img { display: block; width: 100%; height: auto; }
 .zc .zc-screen + .zc-frame { position: relative; display: block; width: 100%; height: auto; opacity: 1; pointer-events: none; }
-.zc-page { will-change: transform; } .ch .zc-page ~ .zc-page { position: absolute; left: 0; top: 0; width: 100%; } .zc .zc-screen .zc-nav { position: absolute; left: 0; bottom: 0; }
+.zc-page { will-change: transform; } .zc .zc-screen .zc-nav { position: absolute; left: 0; bottom: 0; }
 .zc-boot { position: absolute; inset: 0; background: #fff; } .zc-boot > div { position: absolute; left: 0; width: 100%; overflow: hidden; } .zc-boot img { position: absolute; left: 0; }
-.zc-over, .zc-dim, .zc-menu { position: absolute; inset: 0; } .zc-menu { opacity: 0; } .zc-menu img + img { position: absolute; inset: 0; opacity: 0; }
+.zc-over, .zc-dim { position: absolute; inset: 0; }
 
 /* the food is bigger in its picture than the coins are, and it's lit from the front, so it needs no flipping */
 .zc .eq-lines > div:last-child h2 { font-size: clamp(38px, 7.4vw, 138px); }
@@ -32,9 +32,6 @@
 @keyframes zc-lift { 0%, 2.4% { opacity: 0; transform: none; box-shadow: none; } 2.5% { opacity: 1; transform: none; } 7%, 29% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 0 1px rgba(17, 18, 20, .06), 0 20px 40px -8px rgba(17, 18, 20, .38); } 32.5% { opacity: 1; transform: none; box-shadow: none; } 32.6%, 100% { opacity: 0; transform: none; } }
 @keyframes zc-chip { 0%, 5% { opacity: 0; transform: translateY(14px); } 9%, 29% { opacity: 1; transform: none; } 32%, 100% { opacity: 0; transform: none; } }
 .is-still .cl :is(.zc-over, .zc-dim) { animation: none; } .is-still .cl .zc-search :is(.cl-lift, .cl-chip) { opacity: 0; }
-
-/* what we designed */
-.zc .ch-tap { left: 81.5%; top: 94.6%; background: rgba(255, 255, 255, .62); } .zc .ch-note.is-high { bottom: auto; top: 33%; } .zc .ch-note.is-mid { bottom: auto; top: 36%; }
 
 /* the product card, and what it answers */
 .zc-ask > .eq-tag { text-align: center; } .zc .zc-ask .us-2 { grid-template-columns: minmax(0, 13fr) minmax(0, 11fr); gap: clamp(36px, 6vw, 96px); margin-top: clamp(30px, 7vh, 76px); }
@@ -78,10 +75,10 @@
 .zc .eq-more { padding-bottom: 60px; } .zc .eq-more .zc-phone { width: 100%; max-width: 270px; } .eq.zc .eq-more b { font-size: clamp(18px, 1.6vw, 28px); letter-spacing: -.04em; } .eq.zc .eq-more span { max-width: 15em; font-size: clamp(14px, 1.15vw, 17px); line-height: 1.35; text-wrap: balance; }
 
 /* before and after: two phones side by side, what's said about each on its outer side */
-.zc-ba { height: 760vh; } .zc-ba__say { position: absolute; z-index: 2; inset: clamp(56px, 7.5vh, 84px) 0 auto; text-align: center; opacity: 0; translate: 0 18px; filter: blur(8px); transition: opacity 260ms ease, translate 0s 260ms, filter 260ms ease; } .zc-ba__say.on { opacity: 1; translate: none; filter: none; transition: opacity 420ms ease 160ms, translate 640ms cubic-bezier(.23, 1, .32, 1) 160ms, filter 420ms ease 160ms; }
+.zc-ba { height: 960vh; } .zc-ba__say { position: absolute; z-index: 2; inset: clamp(56px, 7.5vh, 84px) 0 auto; text-align: center; opacity: 0; translate: 0 18px; filter: blur(8px); transition: opacity 260ms ease, translate 0s 260ms, filter 260ms ease; } .zc-ba__say.on { opacity: 1; translate: none; filter: none; transition: opacity 420ms ease 160ms, translate 640ms cubic-bezier(.23, 1, .32, 1) 160ms, filter 420ms ease 160ms; }
 .eq .zc-ba h2 { margin: 10px auto 0; font-size: clamp(29px, 4.6vw, 90px); } .eq .zc-ba .is-new .eq-tag { color: var(--violet); }
-.zc-ba__stage { position: absolute; inset: auto 0 0; height: 75vh; } .zc-ba .zc-phone { width: min(43vh, 34vw); margin-inline: auto; } .zc-ba__new { position: absolute; inset: 0; background: #fdfdfd; transform: translateY(101%); }
-.zc-ba__note { position: absolute; top: 0; width: min(270px, calc(50vw - min(21.5vh, 17vw) - 60px)); margin: 0; opacity: 0; will-change: transform, opacity; } .zc-ba__note.is-l { right: calc(50% + min(21.5vh, 17vw) + 34px); text-align: right; } .zc-ba__note.is-r { left: calc(50% + min(21.5vh, 17vw) + 34px); }
+.zc-ba__stage { position: absolute; inset: auto 0 0; height: 75vh; } .zc-ba .zc-phone { width: min(43vh, 34vw); margin-inline: auto; } .zc-ba__new { position: absolute; inset: 0; background: #fdfdfd; visibility: hidden; } .zc-ba__new.on { visibility: visible; } .zc-ba .zc-phone { will-change: transform; }
+.zc-ba__note { position: absolute; top: 0; width: min(270px, calc(50vw - min(21.5vh, 17vw) - 60px)); margin: 0; opacity: 0; transition: opacity 240ms ease; will-change: transform, opacity; } .zc-ba__note.is-l { right: calc(50% + min(21.5vh, 17vw) + 34px); text-align: right; } .zc-ba__note.is-r { left: calc(50% + min(21.5vh, 17vw) + 34px); }
 .zc-ba__note b { display: block; font-size: clamp(20px, 2vw, 34px); font-weight: 600; line-height: 1.12; letter-spacing: -.04em; text-wrap: balance; } .zc-ba__note span { display: block; margin-top: 10px; font-size: clamp(14px, 1.2vw, 19px); line-height: 1.38; letter-spacing: -.01em; color: var(--grey); text-wrap: balance; }
 .is-still .zc-ba, .is-still .zc-ba .eq-pin, .is-still .zc-ba__stage { height: auto; } .is-still :is(.zc-ba__say, .zc-ba__stage, .zc-ba__note) { position: relative; inset: auto; } .is-still .zc-ba__say { opacity: 1; translate: none; filter: none; padding-block: 20px; } .is-still .zc-ba__note { width: auto; max-width: 420px; margin: 24px auto 0; padding-inline: 20px; text-align: left; opacity: 1; }
 
@@ -107,7 +104,6 @@
 }
 
 /* the end: two reasons people ordered, the card as a component, and the numbers */
-.zc .ch { height: 340vh; } .zc.is-still .ch { height: auto; }
 .zc .zc-two ul { grid-template-columns: repeat(2, minmax(0, 400px)); justify-content: center; gap: clamp(40px, 9vw, 150px); } .zc .zc-two .zc-phone { max-width: 300px; } .eq.zc .zc-two b { max-width: 10em; text-wrap: balance; font-size: clamp(22px, 2.1vw, 36px); line-height: 1.1; } .eq.zc .zc-two span { max-width: 24em; margin-top: 14px; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.42; }
 .zc-tapmenu { position: relative; } .zc-tapmenu img + img { position: absolute; inset: 0; animation: zc-open 6s ease infinite; } .is-still .zc-tapmenu img + img { animation: none; } @keyframes zc-open { 0%, 30% { opacity: 0; } 35%, 88% { opacity: 1; } 93%, to { opacity: 0; } }
 .zc .zc-ask h2 + p { max-width: 34em; margin: clamp(14px, 1.5vw, 24px) auto 0; text-align: center; font-size: clamp(17px, 1.6vw, 23px); line-height: 1.42; letter-spacing: -.02em; color: var(--grey); text-wrap: balance; }

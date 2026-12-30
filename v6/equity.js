@@ -6,6 +6,7 @@ import { grew, mountGrew } from './grew.js';
 import { more, mountMore } from './more.js';
 import { pieces, onSight } from './reveal.js';
 import { changed, mountChanged } from './changed.js';
+import { insights, mountInsights } from './insights.js';
 import { problem, mountProblem } from './problem.js';
 
 // (addresses are from this file, not from the page: V12 shows this case study too)
@@ -26,7 +27,8 @@ const lines = [
   ['Equity tracking', 'The Indian stocks you own, whichever broker you bought them with', 'Let’s zoom into one'],
 ];
 // a broker's coin, from the same mould as the assets
-const maker = (n) => `<img src="${HERE}equity/coins/broker-${n}.webp" alt="" width="640" height="640" decoding="async" />`;
+// (and the equity coin over it, which it starts out as: they have the same outline, so one melts into the other)
+const maker = (n) => `<i class="eq-mk">${[`broker-${n}.webp?v=2`, 'equity.webp'].map((f) => `<img src="${HERE}equity/coins/${f}" alt="" width="640" height="640" decoding="async" />`).join('')}</i>`;
 const words = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
 
 export const equity = () => `<div class="eq">
@@ -36,16 +38,18 @@ export const equity = () => `<div class="eq">
   <section class="eq-story" data-story><div class="eq-pin">
     <div class="eq-lines">${lines.map(([h, t, over]) => `<div>${over ? `<p class="eq-over">${over}</p>` : ''}<h2>${h}</h2>${t ? `<p>${t}</p>` : ''}</div>`).join('')}</div>
     <div class="eq-coins" aria-hidden="true">${COINS.map(([, f], i) => `<div><i class="eq-coin">${CLOSE.includes(i) ? `<img src="${HERE}equity/coins/${f}.webp" alt="" width="640" height="640" decoding="async" />` : ''}<img src="${HERE}equity/coins/air-${f}.webp" alt="" width="640" height="640" decoding="async" /></i></div>`).join('')}</div>
-  </div></section>
+  </div><img class="eq-drop" src="${HERE}equity/coins/equity.webp" alt="" width="640" height="640" decoding="async" /></section>
 
-  <section class="eq-ways" data-in><h2>There are two ways<br />to own a stock</h2><p>Some people do both</p>
-    <div class="eq-ways__row"><figure>${maker('indmoney')}<figcaption>Buy it on INDmoney</figcaption></figure><figure>${['zerodha', 'groww', 'angel'].map(maker).join('')}<figcaption>Buy it through another broker</figcaption></figure></div></section>
+  <section class="eq-ways"><div class="eq-pin"><h2>There are two ways<br />to own a stock</h2><p>Some people do both</p>
+    <div class="eq-ways__row"><figure>${maker('indmoney')}<figcaption>Buy it on INDmoney</figcaption></figure><figure>${['zerodha', 'groww', 'angel'].map(maker).join('')}<figcaption>Buy it through another broker</figcaption></figure></div></div></section>
 
   ${problem(img, A)}
 
   <section class="eq-goal"><p data-words><em>${words('We didn’t just want people to')}</em><br />${words('see their money')}<br /><em>${words('We wanted them to')}</em><br />${words('understand it')}</p></section>
 
   ${changed(img, HERE)}
+
+  ${insights(img)}
 
   <section class="eq-result" data-result><div><p class="eq-tag">Impact</p><h2><span data-count>268K</span> people now track their stocks here every month</h2><p>That’s up from 78K, more than three times as many</p></div>
     <div class="eq-dots" aria-hidden="true">${Array.from({ length: 268 }, (_, i) => `<i${i < 78 ? ' class="was"' : ''}></i>`).join('')}</div>
@@ -74,12 +78,12 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   const said = $$('[data-words] span'), goal = $('[data-words]'), dots = $$('.eq-dots i'), count = $('[data-count]'), facts = $$('.eq-nums b').map((e) => [e, ...e.dataset.to.split(',')]);
   let vw, vh, raf = 0, count0 = 0, lit = -1, line = -2;
   eq.classList.toggle('is-still', reduce);
-  const size = () => { vw = scroller.clientWidth; vh = scroller.clientHeight; seat(); };
+  const size = () => { vw = scroller.clientWidth; vh = scroller.clientHeight; seat(); land(); };
   const pinned = (el, r = el.getBoundingClientRect()) => (r.bottom < 0 || r.top > vh ? null : clamp(-r.top / Math.max(1, r.height - vh)));
 
   if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) story.addEventListener('pointermove', (e) => { eye.tx = e.clientX / vw * 2 - 1; eye.ty = e.clientY / vh * 2 - 1; });
 
-  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]'), others = mountGrew(root, scroller, reduce), rest = $('[data-grew]'), extra = mountMore(root, scroller, reduce), extras = $('[data-more]'), before = mountProblem(root, scroller, reduce), was = $('[data-problem]');
+  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]'), others = mountGrew(root, scroller, reduce), older = $('[data-grew]'), extra = mountMore(root, scroller, reduce), asks = mountInsights(root, scroller, reduce), asked = $('[data-insights]'), before = mountProblem(root, scroller, reduce), was = $('[data-problem]');
   function setLit(n) {
     if (n === lit) return; lit = n;
     dots.forEach((d, i) => d.classList.toggle('on', i < n)); count.textContent = `${n}K`;
@@ -96,6 +100,19 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
     const line = at.map((a, i) => i).sort((a, b) => at[a] - at[b]), off = line.reduce((t, i, j) => t + at[i] - j * step, 0) / at.length;
     line.forEach((i, j) => (slots[i] = j * step + off));
   }
+  // the equity coin doesn't leave with its page: it stays while the next one comes up, and settles where the brokers go. There it splits into four, and each one turns into a broker on its way out
+  const drop = $('.eq-drop'), ways = $('.eq-ways'), makers = $$('.eq-mk'); let rest = [0, 0];
+  function land() {
+    const at = (e) => { let x = 0, y = 0; for (let n = e; n && n !== ways; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return [x + e.offsetWidth / 2, y + e.offsetHeight / 2]; };
+    const pin = ways.firstElementChild.offsetTop; makers.forEach((m) => { const [x, y] = at(m); m.style.setProperty('--from', `${(vw / 2 - x).toFixed(1)}px`); rest = [y - pin, m.offsetWidth]; });
+  }
+  function dropCoin(r, clock) {
+    const gone = r.bottom / vh, go = gone < 1 && gatherT === 1, split = gone <= .004; ways.classList.toggle('in', split || (gone < .5 && !go));
+    drop.style.visibility = go && gone > -1.2 ? 'visible' : 'hidden'; drop.classList.toggle('split', split); if (!go) return;
+    const k = ease(part(1 - gone, 0, .99)), y = mix(mid + Math.sin(clock * 1.1) * 5 * (1 - k), rest[0], k) + Math.sin(Math.PI * k) * vh * .035;
+    coins[0].style.opacity = 0; drop.style.width = `${wide1 * 1.32}px`;
+    drop.style.translate = `${(vw / 2 - wide1 * .66).toFixed(1)}px ${(y - Math.max(r.top, -1e6) - wide1 * .66).toFixed(1)}px`; drop.style.rotate = `${(Math.sin(Math.PI * k) * -16).toFixed(2)}deg`; drop.style.setProperty('--fit', mix(1, rest[1] / (wide1 * 1.32), k).toFixed(4));
+  }
   function placeCoins(p, clock, enter = 0) {
     const small = vw < 760, map = small ? TALL : WIDE, sharp = SHARP[+small], focal = sharp * vw / 100, unit = coins[0].firstElementChild.offsetWidth, loose = reduce ? 0 : 1;
     // four beats: adrift, EPF, the ring, equity. Scrolling only picks the beat, and each change then plays out by itself, so one scroll is enough
@@ -105,13 +122,14 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
     if (reduce) forgetT = ringT = 1; else { forgetT = run(forgetT, beat > 0, .7); ringT = run(ringT, beat > 1 || gatherT > .1, 1.05); gatherT = run(gatherT, beat > 2 && ringT > .85, 1.45); }
     const forget = ease(forgetT), ring = ease(ringT), focus = ease(part(gatherT, .55, 1)), big = wide1 / unit, drift = loose * (1 - ring);
     const camera = .16 * part(p, 0, .16) - .5 * enter;   // it moves in as you scroll, so near coins pass by faster than far ones
-    // the ring: a circle lying on its back round the headline, seen from slightly above and leaning to one side. It always turns by itself
+    // near coins look bigger and sit further out than far ones, so the ring is lifted (even) to keep the headline in the middle of what you see
+    // the ring: a circle lying on its back round the headline, seen from slightly above. It always turns by itself
     const full = Math.PI * 2, soft = (t) => (1 - Math.cos(Math.PI * t)) / 2, settle = soft(part(gatherT, 0, .5)), lap = soft(part(gatherT, .04, .78));
     // then equity swings to the front, whichever way is nearer, and the rest finish the lap in single file, each slipping behind it
     pace += ((settle ? 0 : .3 * loose) - pace) * Math.min(1, dt * 4); turned = ring ? turned + pace * dt : 0;
     const live = turned;
     if (!settle) stop = null; else if (stop === null) { const on = ((Math.PI / 2 - slots[0] - live) % full + full) % full; stop = live + (on > 3.7 ? on - full : on); }
-    const spin = settle ? mix(live, stop, settle) : live, rx = vw * (small ? .43 : .39), ry = Math.min(vh * (small ? .27 : .285), vw * (small ? .7 : .21)), lean = small ? -.1 : -.2, wide = vw * (small ? .2 : .118) / unit, cos = Math.cos(lean), sin = Math.sin(lean);
+    const spin = settle ? mix(live, stop, settle) : live, rx = vw * (small ? .43 : .41), ry = Math.min(vh * (small ? .27 : .3), vw * (small ? .7 : .21)), lean = -.05, wide = vw * (small ? .2 : .118) / unit, even = .2083 * (ry + wide * unit / 2), cos = Math.cos(lean), sin = Math.sin(lean);
     eye.x += (eye.tx - eye.x) * .06; eye.y += (eye.ty - eye.y) * .06;
     let top = 0;
     coins.forEach((c, i) => {
@@ -121,8 +139,8 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
       if (own) { x = mix(x, vw * map[i][0], forget); y = mix(y, vh * (map[i][1] - .02), forget); s = mix(s, map[i][2] * 1.4 * vw / 100 / unit, forget); blur *= 1 - forget; }   // it stays where it is and comes into focus
       else { o = mix(1, .42, forget); blur += focal * .085 * forget; }
       const gap = hero ? 0 : ((slots[0] - slots[i]) % full + full) % full, left = gap - full * lap, tuck = hero ? 0 : lap && clamp(1 - left / .55);
-      const a = spin + slots[0] - (lap ? Math.max(0, left) : gap), front = Math.sin(a), depth = 1 / (1 - .2 * front), u = Math.cos(a) * rx * depth, v = front * ry * depth;
-      x = mix(x, vw / 2 + u * cos - v * sin - eye.x * 10 * depth * loose, ring); y = mix(y, vh * .485 + u * sin + v * cos - eye.y * 8 * depth * loose, ring);
+      const a = spin + slots[0] - (lap ? Math.max(0, left) : gap), front = Math.sin(a), depth = 1 / (1 - .2 * front), u = Math.cos(a) * rx * depth, v = front * ry * depth - even;
+      x = mix(x, vw / 2 + u * cos - v * sin - eye.x * 10 * depth * loose, ring); y = mix(y, vh * (small ? .48 : .47) + u * sin + v * cos - eye.y * 8 * depth * loose, ring);
       s = mix(s, wide * depth, ring); o = mix(o, 1, ring); blur = mix(blur, Math.max(0, .93 - depth) * focal * .1, ring); turn = mix(turn, Math.sin(a + i) * 12, ring);
       x = mix(x, vw / 2, focus); y = mix(y, mid + Math.sin(clock * 1.1) * 5 * loose, focus);
       if (hero) { s = mix(s, big, focus); turn *= 1 - settle; blur *= 1 - settle; }
@@ -159,11 +177,11 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   }
   function frame(ms) {
     raf = requestAnimationFrame(frame);
-    let r = story.getBoundingClientRect(); if (!reduce) r = hold(r); let p = pinned(story, r); if (p !== null && !reduce) placeCoins(p, ms / 1000, clamp(r.top / vh));
+    let r = story.getBoundingClientRect(); if (!reduce) r = hold(r); let p = pinned(story, r); if (p !== null && !reduce) placeCoins(p, ms / 1000, clamp(r.top / vh)); if (!reduce) dropCoin(r, ms / 1000);
     if (reduce) return; focus();
     r = goal.getBoundingClientRect();
     if (r.bottom > 0 && r.top < vh) { const k = clamp((vh * .82 - r.top) / (vh * .5)) * said.length; said.forEach((w, i) => (w.style.opacity = mix(.16, 1, clamp(k - i)))); }
-    news.tick(ms, pinned(changes)); others.tick(pinned(rest)); extra.tick(pinned(extras)); before.tick(ms, pinned(was));
+    news.tick(ms, pinned(changes)); others.tick(pinned(older)); asks.tick(ms, pinned(asked)); before.tick(ms, pinned(was));
   }
 
   const setFacts = (k) => facts.forEach(([e, a, b, u]) => { e.textContent = `${mix(+a, +b, k).toFixed(1)}${u}`; });

@@ -44,9 +44,13 @@
 .eq-coins > div { position: absolute; left: 0; top: 0; display: grid; justify-items: center; will-change: transform, opacity; }
 .eq-coin { --s: clamp(64px, 6.9vw, 108px); display: block; position: relative; width: var(--s); height: var(--s); } .eq-coin { will-change: transform; transform: scale(.5); } .eq-coin img { position: absolute; left: 50%; top: 50%; width: 264%; max-width: none; height: auto; translate: -50% -50%; }
 
-.eq-ways { padding: 14vh var(--pad) 10vh; text-align: center; } .eq-ways h2 { max-width: 12em; margin-inline: auto; } .eq-ways > p { font-size: clamp(19px, 1.9vw, 28px); letter-spacing: -.03em; }
-.eq-ways__row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(30px, 8vw, 130px); margin-top: 64px; } .eq-ways figure { --s: clamp(118px, 20.5vw, 290px); } .eq .eq-ways figure { white-space: nowrap; } .eq .eq-ways figure img { display: inline-block; vertical-align: top; position: relative; width: var(--s); max-width: none; height: auto; } .eq-ways figure img:nth-of-type(1) { z-index: 3; } .eq-ways figure img:nth-of-type(2) { z-index: 2; } .eq-ways figure img + img { margin-left: calc(var(--s) * -.4); } .eq-ways figcaption { margin-top: 4px; }
-.eq-ways figure img { transition: transform 800ms cubic-bezier(.23, 1, .32, 1), opacity 400ms ease; } .eq:not(.is-still) .eq-ways:not(.in) figure img { opacity: 0; } .eq:not(.is-still) .eq-ways:not(.in) figure:first-child img { transform: translateX(-60%) rotate(-150deg); } .eq:not(.is-still) .eq-ways:not(.in) figure:last-child img { transform: translateX(34%) rotate(24deg); }
+.eq-ways { padding: 14vh var(--pad) 10vh; text-align: center; } .eq-ways h2 { max-width: 12em; margin-inline: auto; }
+.eq-ways .eq-pin > p { font-size: clamp(19px, 1.9vw, 28px); letter-spacing: -.03em; }
+.eq-ways__row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(30px, 8vw, 130px); margin-top: 64px; } .eq-ways figure { --s: clamp(118px, 20.5vw, 290px); } .eq .eq-ways figure { white-space: nowrap; } .eq .eq-ways .eq-mk { display: inline-block; vertical-align: top; position: relative; width: var(--s); } .eq .eq-mk img { display: block; width: 100%; max-width: none; height: auto; } .eq-mk:nth-of-type(1) { z-index: 3; } .eq-mk:nth-of-type(2) { z-index: 2; } .eq-mk + .eq-mk { margin-left: calc(var(--s) * -.4); } .eq-ways figcaption { margin-top: 4px; }
+/* the equity coin comes down and splits: four of it slide apart (--from: the way back to the middle), and each melts into a broker's coin as it goes */
+.eq-drop { position: absolute; left: 0; top: 0; z-index: 40; height: auto; max-width: none; visibility: hidden; pointer-events: none; transform: scale(var(--fit, 1)); transition: opacity 0ms 420ms; } .eq-drop.split { opacity: 0; transition: none; }
+.eq-mk { transition: transform 980ms cubic-bezier(.55, 0, .1, 1), opacity 120ms ease; } .eq-ways figure:first-child .eq-mk { transition-duration: 980ms, 0ms; } .eq-mk img + img { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 440ms ease 300ms; } .eq-ways figcaption { transition: opacity 420ms ease 700ms; }
+.eq:not(.is-still) .eq-ways:not(.in) .eq-mk { opacity: 0; transform: translateX(var(--from, 0)); transition: transform 420ms cubic-bezier(.5, 0, .2, 1), opacity 0ms 420ms; } .eq:not(.is-still) .eq-ways:not(.in) .eq-mk img + img { opacity: 1; transition: opacity 240ms ease; } .eq:not(.is-still) .eq-ways:not(.in) figcaption { opacity: 0; transition: opacity 120ms ease; }
 
 .eq-goal { padding: 26vh var(--pad); } .eq-goal p { max-width: 13em; margin-inline: auto; text-align: center; font-weight: 500; font-size: clamp(38px, 5.6vw, 88px); letter-spacing: -.055em; line-height: 1.03; text-wrap: balance; }
 
@@ -89,8 +93,8 @@
 .eq :is(.eq-lines, .eq-ways, .eq-more) h2 { font-size: clamp(29px, 5.8vw, 112px); }
    /* quieter than the numbers under it */
 .eq :is(.eq-lines, .eq-ways, .eq-more) h2 + p { margin-top: clamp(14px, 1.5vw, 24px); }
-.eq .eq-goal p { font-size: clamp(29px, 5.6vw, 108px); }
-.eq .eq-tag { margin-bottom: 14px; }
+.eq .eq-goal p { font-size: clamp(27px, 4.6vw, 88px); }
+.eq .eq-tag { margin-bottom: 5px; line-height: 1.2; } .eq.eq .eq-tag + h2 { margin-top: 0; }      /* the small label sits close to its headline, the same everywhere */
 .eq br.sm { display: none; } @media (max-width: 760px) { .eq br.sm { display: inline; } .eq br.lg { display: none; } }
 .eq :is(.eq-lines, .eq-ways, .eq-more) h2 { margin-inline: auto; } .eq .eq-goal { padding-inline: 20px; }
 
@@ -106,12 +110,12 @@
 .eq .eq-result h2 { font-size: clamp(27px, 3.35vw, 64px); } .eq .eq-result h2 [data-count] { font-size: 3.5em; }
 
 /* weight: only headlines and numbers are bold. Everything that explains or names something is regular */
-.eq :is(.eq-top .eq-lead, .eq-ways > p, figcaption, .eq-more span) { font-weight: 400; }
+.eq :is(.eq-top .eq-lead, .eq-ways .eq-pin > p, figcaption, .eq-more span) { font-weight: 400; }
 
 /* the first and third lines sit in the middle: the coins are adrift all round one, and circle the other */
 .eq:not(.is-still) .eq-lines > div { top: calc(47vh - clamp(96px, 17vh, 170px)); translate: 0 -50%; } .eq:not(.is-still) .eq-lines > div:last-child { translate: none; }
 .eq .eq-lines .eq-over { margin: 0 auto clamp(14px, 1.5vw, 24px); }
-.eq .eq-lines > div:last-child h2 { white-space: nowrap; font-size: clamp(38px, 8.2vw, 152px); letter-spacing: -.05em; } .eq .eq-lines > div:last-child .eq-over { margin-bottom: clamp(6px, .8vw, 14px); font-size: clamp(20px, 2.1vw, 38px); letter-spacing: -.035em; line-height: 1.2; }
+.eq .eq-lines > div:last-child h2 { white-space: nowrap; font-size: clamp(33px, 5.4vw, 100px); } .eq .eq-lines > div:last-child .eq-over { margin-bottom: clamp(6px, .8vw, 14px); font-size: clamp(18px, 1.7vw, 30px); letter-spacing: -.03em; line-height: 1.2; }
 .eq .eq-lines > div:first-child h2 { max-width: none; white-space: nowrap; font-size: clamp(33px, 4.5vw, 92px); } .eq .eq-lines > div:nth-child(3) h2 { font-size: clamp(28px, 4.2vw, 84px); }
 @media (max-width: 760px) { .eq:not(.is-still) .eq-lines > div { top: calc(48vh - 92px); } .eq .eq-lines > div:first-child h2 { font-size: min(7.8vw, 44px); } .eq .eq-lines > div:nth-child(3) p { max-width: 13em; } .eq .eq-lines > div:first-child p { max-width: 17em; } }
 
@@ -133,13 +137,13 @@
 .is-still .cl :is(.cl-lift, .cl-chip, .cl-tap, .cl-empty, .cl-slide > div, .cl-phone) { animation: none; } .is-still .cl :is(.cl-lift.a, .cl-chip.a, .cl-empty) { opacity: 1; }
 
 /* ═════════ what we changed: the scroll picks the point, the clip plays by itself ═════════ */
-.ch { height: 530vh; } .ch .eq-pin { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 13fr); gap: clamp(24px, 3.4vw, 60px); align-items: center; padding: 78px var(--pad) 26px; }
+.ch { height: 430vh; } .ch .eq-pin { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 13fr); gap: clamp(24px, 3.4vw, 60px); align-items: center; padding: 78px var(--pad) 26px; }
 .ch-say > div { position: relative; height: clamp(210px, 20vw, 340px); } .ch-say > div > div { position: absolute; inset: 0 0 auto; opacity: 0; transition: opacity 220ms ease; } .ch-say > div > .on { opacity: 1; transition: none; }
 .eq .ch-say h2 { font-size: clamp(29px, 3.3vw, 64px); white-space: nowrap; } .ch-say h2 + p { margin-top: clamp(14px, 1.5vw, 24px); max-width: 21em; font-size: clamp(16px, 1.45vw, 23px); line-height: 1.42; letter-spacing: -.015em; color: var(--grey); }
 .ch nav { display: flex; gap: 8px; width: min(100%, 300px); } .drawer .ch nav button { position: relative; flex: 1; padding: 18px 0; } .ch nav button::before { content: ""; position: absolute; inset: 18px 0 auto; height: 3px; border-radius: 3px; background: #dedee1; } .ch nav i { position: relative; display: block; height: 3px; border-radius: 3px; background: #111214; transform: scaleX(0); transform-origin: 0 50%; }
 .ch-stage { position: relative; height: 100%; } .ch-cam { position: absolute; inset: 0; display: grid; place-items: center; }
 .ch-phone { position: relative; width: min(38vh, 62%); container-type: inline-size; transform-origin: 50% 0; will-change: transform; } .ch-phone > img { display: block; width: 100%; height: auto; } .ch-phone > img:not(:first-child) { position: absolute; inset: 0; opacity: 0; }
-.ch-body .eq-pane + .eq-pane + .eq-pane { transform: none; opacity: 0; box-shadow: 0 50cqw #0c0c0c; } .ch .eq-row { opacity: 0; }
+.ch-body .eq-pane + .eq-pane { transform: none; opacity: 0; box-shadow: 0 50cqw #0c0c0c; } .ch .eq-row { opacity: 0; }
 /* the questions float over the phone, one at a time: one line and one line under it */
 .ch-note { position: absolute; z-index: 6; left: 50%; bottom: 8.5%; display: flex; align-items: center; gap: clamp(11px, .95vw, 15px); width: max-content; padding: clamp(10px, .85vw, 13px); padding-right: clamp(20px, 1.8vw, 28px); border-radius: clamp(21px, 1.8vw, 28px); background: #fff; box-shadow: 0 0 0 .5px rgba(17, 18, 20, .08), 0 14px 34px -8px rgba(17, 18, 20, .28); white-space: nowrap; opacity: 0; pointer-events: none; }
 .ch-note:not(:has(svg)) { padding: clamp(12px, 1vw, 16px) clamp(20px, 1.7vw, 26px); text-align: center; }
@@ -218,7 +222,7 @@
 .gr { height: 520vh; } .gr .eq-pin { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 13fr); gap: clamp(24px, 3.4vw, 60px); align-items: center; padding: 78px var(--pad) 26px; }
 /* (the problem has the same kind of headline) */
 .gr-head { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; justify-items: center; padding: 0 20px; text-align: center; pointer-events: none; }
-.eq .gr-head h2 { font-size: clamp(29px, 5.8vw, 112px); } .gr-head h2 + p { margin-top: clamp(14px, 1.5vw, 24px); font-size: clamp(17px, 1.6vw, 23px); line-height: 1.42; letter-spacing: -.02em; color: var(--grey); }
+.eq .gr-head h2 { font-size: clamp(27px, 4.8vw, 92px); } .gr-head h2 + p { margin-top: clamp(14px, 1.5vw, 24px); font-size: clamp(17px, 1.6vw, 23px); line-height: 1.42; letter-spacing: -.02em; color: var(--grey); }
 .gr-say { position: relative; height: clamp(190px, 18vw, 320px); } .gr-say > div { position: absolute; inset: 0 0 auto; }
 .eq .gr-say h3 { font-size: clamp(18px, 1.6vw, 26px); font-weight: 400; letter-spacing: -.025em; line-height: 1.2; color: #111214; } .gr-say b { display: block; margin-top: clamp(8px, .9vw, 16px); font-size: clamp(50px, 6.4vw, 118px); line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; color: #1f8f53; }
 .gr-say p { margin-top: clamp(12px, 1.3vw, 22px); font-size: clamp(16px, 1.45vw, 23px); letter-spacing: -.015em; color: var(--grey); } .gr-say :is(s, i) { font-style: normal; text-decoration: none; }
@@ -256,30 +260,26 @@
 .eq:not(.is-still) .eq-nums li { transition: opacity 460ms ease, translate 720ms cubic-bezier(.23, 1, .32, 1); } .eq:not(.is-still) .eq-nums li:not(.in) { opacity: 0; translate: 0 26px; } .eq:not(.is-still) .eq-nums li:nth-child(2) { transition-delay: 90ms; } .eq:not(.is-still) .eq-nums li:nth-child(3) { transition-delay: 180ms; }
 @media (max-width: 760px) { .eq-nums { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
 
-/* ── the trackers without numbers of their own (more.js), shown one of three ways ── */
-.mo { height: 400vh; } .mo[data-v="3"], .is-still .mo { height: auto; } .is-still .mo .eq-pin { height: 100vh; } .mo-v { height: 100%; } .mo-v[hidden] { display: none; }
-.mo h3 { font-size: clamp(20px, 1.9vw, 30px); font-weight: 500; letter-spacing: -.03em; line-height: 1.2; } .mo img { display: block; width: 100%; height: auto; } .mo :is(figure, .mo-ring button) { margin: 0; }
-/* 1 · the rail: the phone that's on stands next to the text, and the ones to come wait to its right */
-.mo-1 { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 13fr); gap: clamp(24px, 3.4vw, 60px); align-items: center; padding: 60px 0 26px var(--pad); } .mo .mo-text h2 { margin-top: 14px; font-size: clamp(27px, 3vw, 58px); }
-.mo-says { position: relative; height: clamp(110px, 10vw, 170px); margin-top: clamp(30px, 5vh, 56px); } .mo-says > div { position: absolute; inset: 0 0 auto; opacity: 0; filter: blur(8px); transition: opacity 200ms ease, filter 200ms ease; } .mo-says > .on { opacity: 1; filter: none; transition: opacity 420ms ease 200ms, filter 420ms ease 200ms; }
-.mo-says p { max-width: 20em; margin-top: 10px; font-size: clamp(16px, 1.45vw, 21px); line-height: 1.42; letter-spacing: -.02em; color: var(--grey); }
-.mo nav { display: flex; gap: 8px; width: 240px; } .drawer .mo nav button { flex: 1; padding: 14px 0; } .mo nav i { display: block; height: 3px; border-radius: 3px; background: #dedee1; transition: background 300ms ease; } .mo nav .on i { background: #111214; }
-.mo-rail { --w: min(37vh, 26vw); --gap: clamp(20px, 3.4vw, 56px); } .mo-rail > div { display: flex; gap: var(--gap); padding-left: 3vw; transform: translateX(calc(var(--i, 0) * -1 * (var(--w) + var(--gap)))); transition: transform 760ms cubic-bezier(.5, 0, .1, 1); }
-.mo-rail figure { flex: none; width: var(--w); opacity: .32; scale: .92; transition: opacity 420ms ease, scale 760ms cubic-bezier(.5, 0, .1, 1); } .mo-rail .on { opacity: 1; scale: 1; } .mo-rail .gone { opacity: 0; } .mo-rail img { filter: drop-shadow(0 22px 30px rgba(17, 18, 20, .18)); }
-/* 2 · one phone, and a coin for each tracker */
-.mo-2, .mo-3 { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 70px var(--pad) 60px; text-align: center; } .mo :is(.mo-2, .mo-3) h2 { margin-top: 12px; font-size: clamp(27px, 3.4vw, 64px); }
-.mo-ring { display: grid; grid-template-columns: minmax(0, 1fr) min(31vh, 60vw) minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: clamp(30px, 5vw, 90px); width: 100%; margin-top: 4vh; } .mo-ring .gr-flip { grid-area: 1 / 2 / 3 / 3; }
-.drawer .mo-ring button { display: flex; align-items: center; justify-content: flex-end; gap: clamp(10px, 1.4vw, 24px); text-align: right; opacity: .34; transition: opacity 360ms ease; } .drawer .mo-ring button.on, .drawer .mo-ring button:hover { opacity: 1; }
-.mo-ring button > img { flex: none; order: 2; width: clamp(84px, 11vw, 190px); scale: .74; transition: scale 620ms cubic-bezier(.23, 1, .32, 1); } .mo-ring .on > img { scale: 1; } .mo-ring button:nth-of-type(even) { grid-column: 3; flex-direction: row; justify-content: flex-start; text-align: left; } .mo-ring button:nth-of-type(even) > img { order: 0; } .mo-ring button:nth-of-type(odd) { grid-column: 1; }
-.mo-ring button:nth-of-type(-n + 2) { grid-row: 1; } .mo-ring button:nth-of-type(n + 3) { grid-row: 2; }
-.mo-ring b { display: block; font-size: clamp(18px, 1.7vw, 27px); font-weight: 500; letter-spacing: -.03em; color: #111214; } .mo-ring small { display: block; max-width: 13em; margin-top: 6px; font-size: clamp(15px, 1.25vw, 19px); line-height: 1.36; letter-spacing: -.015em; color: var(--grey); opacity: 0; transition: opacity 260ms ease; } .mo-ring .on small { opacity: 1; }
-/* 3 · all of them side by side, under the number they moved. The last four share one */
-.mo-row { --gap: clamp(10px, 1.3vw, 24px); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: var(--gap); width: 100%; margin-top: 6vh; } .mo-row b { display: block; height: 1.7em; font-size: clamp(20px, 2.1vw, 38px); font-weight: 600; letter-spacing: -.045em; line-height: 1.2; color: #1f8f53; }
-.mo-new { position: relative; grid-column: span 4; display: grid; grid-template-columns: subgrid; grid-template-rows: auto 1fr; } .mo-new b { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: .4em; height: 1.2em; margin-bottom: .5em; } .mo-new b::before, .mo-new b::after { content: ""; flex: 1; height: 1px; background: #d9d9dd; } .mo-new small { font-size: clamp(14px, 1.15vw, 18px); font-weight: 400; letter-spacing: -.015em; color: var(--grey); }
-.mo figcaption { margin-top: 14px; font-size: clamp(14px, 1.15vw, 18px); letter-spacing: -.015em; color: #111214; } .mo-row img { filter: drop-shadow(0 14px 18px rgba(17, 18, 20, .16)); } .mo-note { margin-top: 3.4vh; font-size: clamp(15px, 1.25vw, 19px); letter-spacing: -.015em; color: var(--quiet); }
-.eq:not(.is-still) .mo-row figure { transition: opacity 460ms ease, translate 720ms cubic-bezier(.23, 1, .32, 1); } .eq:not(.is-still) .mo-row figure:not(.in) { opacity: 0; translate: 0 50px; } .mo-row > figure:nth-child(2) { transition-delay: 60ms !important; } .mo-row > figure:nth-child(3) { transition-delay: 120ms !important; } .mo-new figure:nth-of-type(1) { transition-delay: 180ms !important; } .mo-new figure:nth-of-type(2) { transition-delay: 240ms !important; } .mo-new figure:nth-of-type(3) { transition-delay: 300ms !important; } .mo-new figure:nth-of-type(4) { transition-delay: 360ms !important; }
+/* ── the trackers that aren't live yet (more.js): four phones that slide in from the right ── */
+.mo { overflow: clip; } .mo .eq-pin { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px var(--pad) 40px; text-align: center; } .is-still .mo .eq-pin { height: auto; }
+.mo h2 { margin-top: 12px; font-size: clamp(27px, 3.4vw, 64px); } .mo .mo-lead { margin-top: clamp(10px, 1vw, 18px); font-size: clamp(16px, 1.45vw, 21px); line-height: 1.42; letter-spacing: -.02em; color: var(--grey); }
+.mo-row { display: flex; justify-content: center; gap: clamp(18px, 3vw, 56px); margin-top: 5vh; } .mo figure { flex: none; width: min(27vh, 19vw); margin: 0; } .mo img { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 22px rgba(17, 18, 20, .16)); } .mo figcaption { margin-top: 16px; font-size: clamp(15px, 1.25vw, 20px); letter-spacing: -.015em; color: #111214; }
+.eq:not(.is-still) .mo figure { transition: transform 1100ms cubic-bezier(.2, .9, .25, 1) calc(var(--n) * 110ms); will-change: transform; } .eq:not(.is-still) .mo:not(.in) figure { transform: translateX(100vw); transition: none; }
+@media (max-width: 760px) { .mo .eq-pin { padding-inline: 20px; } .mo-row { justify-content: flex-start; align-self: stretch; gap: 16px; margin: calc(5vh - 24px) -20px 0; padding: 24px 20px 40px; overflow-x: auto; scrollbar-width: none; } .mo figure { width: min(58vw, 25vh); } }
+
+/* ── the Insights page (insights.js): one phone in the middle, and a note beside whichever part is lit ── */
+.is { --w: min(37vh, 40vw); height: 640vh; } .is .eq-pin { display: flex; flex-direction: column; align-items: center; padding-top: max(52px, 7.5vh); }
+.is-head { position: relative; text-align: center; } .eq .is-head h2 { font-size: clamp(30px, 4.2vw, 80px); white-space: nowrap; }
+.is .eq-tabs img { transform: translateY(-13.212%); } .is-phone { position: relative; z-index: 1; flex: none; width: var(--w); margin-top: clamp(-8px, -.35vw, -3px); container-type: inline-size; } .is-phone > img { display: block; width: 100%; height: auto; }
+.is-lit { position: absolute; left: 0; right: 0; box-shadow: 0 0 0 300cqw rgba(12, 12, 12, .66); opacity: 0; }
+.drawer .is-notes button { --side: clamp(22px, 3.4vw, 60px); position: absolute; top: 0; left: calc(100% + var(--side)); width: min(20em, calc(50vw - var(--w) / 2 - var(--side) - 20px)); font-size: clamp(15px, 1.2vw, 20px); text-align: left; transform: translateY(calc(var(--y, 0) * 1cqw)) translateY(-50%); } .drawer .is-notes button:nth-child(even) { left: auto; right: calc(100% + var(--side)); text-align: right; }
+.is-notes :is(small, b, span) { display: block; } .is-notes small { font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); } .is-notes b { margin-top: 12px; font-size: 1.5em; font-weight: 500; line-height: 1.15; letter-spacing: -.035em; color: #111214; } .is-notes span { margin-top: 8px; line-height: 1.4; letter-spacing: -.015em; color: var(--grey); }
+.is-still .is { height: auto; } .is-still .is .eq-pin { height: auto; padding-bottom: 40px; } .drawer .is-still .is-notes button { top: calc(16% + 30% * var(--row)); transform: none; opacity: .5; } .drawer .is-still .is-notes button[aria-pressed="true"] { opacity: 1; } .is-notes button:nth-child(-n + 2) { --row: 0; } .is-notes button:nth-child(n + 3) { --row: 1; } .is-notes button:nth-child(n + 5) { --row: 2; }
 @media (max-width: 760px) {
-  .mo-1 { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 16px; align-items: start; padding: 84px 0 20px 20px; } .mo-says { height: 84px; margin-top: 18px; } .mo-says p { margin-top: 4px; padding-right: 20px; } .mo nav { margin-top: 8px; } .mo-rail { --w: min(58vw, 25vh); --gap: 18px; } .mo-rail > div { padding-left: 0; }
-  .mo :is(.mo-2, .mo-3) { padding-inline: 20px; } .mo-ring { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 10px 4px; position: relative; margin-top: 74px; padding-bottom: 100px; } .mo-ring .gr-flip { grid-area: 1 / 1 / 2 / -1; width: 21vh; margin-inline: auto; } .drawer .mo-ring button:nth-of-type(n) { grid-area: auto; flex-direction: column; justify-content: flex-start; gap: 0; text-align: center; } .mo-ring button > img { width: 76px; } .mo-ring button > img:nth-child(1) { order: 0; } .mo-ring b { font-size: 15px; } .mo-ring small { position: absolute; left: 0; right: 0; bottom: calc(100% + 18px); max-width: none; margin: 0; } .mo .mo-3 { padding-bottom: 120px; }
-  .mo-row { display: flex; width: auto; align-self: stretch; margin-inline: -20px; padding: 0 20px 26px; overflow-x: auto; } .mo-row figure { flex: none; width: 46vw; } .mo-new { display: grid; grid-template-columns: repeat(4, 46vw); column-gap: var(--gap); }
+  .is { --w: min(68vw, 27vh); } .is .eq-pin { padding-top: 84px; } .is-phone { margin-top: 124px; }
+  .drawer .is-notes button:nth-child(n) { inset: auto auto calc(100% + 16px) 50%; width: calc(100vw - 40px); translate: -50% 0; transform: none; text-align: center; } .is-notes b { margin-top: 8px; } .is-notes span { margin-top: 5px; }
+  .is-still .is-phone { margin-top: 24px; } .is-still .is-notes { width: calc(100vw - 40px); margin-left: calc((var(--w) - 100vw + 40px) / 2); } .drawer .is-still .is-notes button:nth-child(n) { position: static; width: 100%; translate: none; padding: 14px 0; }
 }
+
+/* the two ways to own a stock stay put for a moment, so there's time to see the coin split */
+.eq-story { position: relative; } .eq.eq .eq-ways.eq-ways { display: block; padding: 0; } .eq:not(.is-still) .eq-ways { height: 175vh; } .eq .eq-ways .eq-pin h2 { font-size: clamp(27px, 4.8vw, 92px); } .eq-ways .eq-pin { display: flex; flex-direction: column; justify-content: center; padding: 96px var(--pad) 64px; }

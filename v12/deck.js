@@ -12,7 +12,7 @@
 //   Stop halfway, and the page glides on by itself to the finished row (or back to the words, if you were going up).
 import { caseView } from './case.js';
 import { clouds } from './clouds.js';
-import { hey } from './hey.js';
+import { hey, TALK } from './hey.js';
 import { photos } from './photos.js';
 import { desk } from './desk.js';
 import { resume } from './resume.js';
@@ -110,7 +110,7 @@ export function deck({ reduce, fine, seek }) {
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${more ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
     air?.resize(W, H); k = Math.min(W / 1920, H / 1080); rest = { x: W / 2 + 10 * k, y: H / 2 + 69 * k };      // (where the egg sits in the composition, style.css)
-    grass?.resize(W, H); if (hello) hello.resize();
+    grass?.resize(W, H); if (hello) hello.resize(); bye?.resize();
   }
 
   /* ───────── the row: drag, swipe, sideways wheel, arrows. All of them just move the scroll ───────── */
@@ -222,7 +222,7 @@ export function deck({ reduce, fine, seek }) {
   // the cloud in front of him: how wide (as a share of the height), where its middle is, seconds to cross, where it starts, how solid
   const PASS = [[.48, .72, 9, .55, .8]], passing = [...sec.querySelectorAll('.pass')];
   let travel = 0, pace = 1;
-  let hello = null, said = reduce ? 1 : 0, flown = reduce ? 1 : 0, ready = false, there = false, shown = '', called = '', bank = 0, was = null;
+  let bye = null, told = 0, hello = null, said = reduce ? 1 : 0, flown = reduce ? 1 : 0, ready = false, there = false, shown = '', called = '', bank = 0, was = null;
   // where the egg is (its middle, in px), how big, and how it tips
   function path(s) {
     const t = 1 - (1 - flown) ** 2.1, left = 1 - t, wave = Math.sin(t * Math.PI * 2.6 + .5) * left ** .8 * H * .21;      // in from the left, in waves that die down
@@ -243,7 +243,7 @@ export function deck({ reduce, fine, seek }) {
     // in from the left, by itself; a scroll hurries it along
     if (ready && flown < 1) flown = Math.min(1, flown + dt * (s > .01 ? 2.4 : 1) / FLY_IN);
     if (flown > .2 && said < 1) said = hello === false ? 1 : hello ? Math.min(1, said + dt * (s > .01 ? 2.4 : 1) / HEY) : 0;      // the greeting gathers while he's still on his way
-    if (flown === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce ? 0 : 700); }
+    if (flown === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); hey(end.querySelector('.ground__title canvas'), TALK).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce ? 0 : 700); }
     const fell = span(s, DROP, SCREENS), feet = FEET(P) * (1 - fell);
 
     // the line
@@ -284,6 +284,8 @@ export function deck({ reduce, fine, seek }) {
     box.style.transform = fell ? `translateY(${px(-fell * H)}px)` : ''; if (fell === 1) box.style.visibility = 'hidden';
     const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); } else { album.close(); cv.close(); }
     const down = fell > .12; if (down !== there) { there = down; end.classList.toggle('is-there', down); } end.style.visibility = down ? 'visible' : 'hidden';
+    // "Let's talk" gathers out of the air once we're nearly down
+    if (bye && down) { told = reduce ? 1 : clamp(told + dt / (fell > .45 ? 1.7 : -.6)); bye.draw(smooth(told), clock, ptr); } else told = 0;
   }
   // the button, until we land
   function bar() {

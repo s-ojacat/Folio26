@@ -49,6 +49,8 @@
 .field.is-plain .field__land::after { content: ""; position: absolute; left: 50%; bottom: 33%; height: 21%; aspect-ratio: 569 / 724; translate: -50% 0; background: url("assets/man.webp") 0 0 / 100% 100%; }
 .ground { position: absolute; inset: 0; z-index: 7; display: block; padding: 0; pointer-events: none; overflow: hidden; background: none; } .ground:not(.is-there) :is(a, button) { visibility: hidden; } .ground :is(a, button) { pointer-events: auto; }
 .ground__title { position: absolute; left: 0; right: 0; top: 11%; margin: 0; text-align: center; color: #fff; white-space: nowrap; font: 500 min(13vw, 25vh)/1.1 var(--sans); font-stretch: 125%; letter-spacing: -.075em; }
+/* the same words in cloud (hey.js), once they're ready. The text stays for screen readers */
+.ground__title canvas { position: absolute; left: 50%; top: 50%; width: min(74vw, 142vh); aspect-ratio: 1600 / 460; translate: -50% -50%; opacity: 0; } .ground.is-cloud .ground__title canvas { opacity: 1; } .ground.is-cloud .ground__title span { opacity: 0; }
 /* the other ways to reach Saksham: small and quiet, under the title */
 .ground__links { position: absolute; left: 0; right: 0; top: calc(11% + min(13vw, 25vh) * 1.1 + .6vh); display: flex; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ground__links a { position: relative; display: block; padding: .55em 1em .6em; border-radius: 99px; background: rgba(20, 70, 150, .40); color: #fff; font: 500 clamp(11.5px, .85vw, 14px)/1.1 var(--sans); font-stretch: 118%; letter-spacing: -.02em; transition: background-color 180ms ease; }
@@ -88,7 +90,7 @@
   .alt__now { right: auto; left: calc((1 - var(--a)) * 100%); top: auto; bottom: 0; margin: 0; padding: 0 0 16px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; translate: calc((var(--a) - 1) * 100%) 0; text-align: left; display: flex; gap: .5em; font-size: 12px; } .alt__now::before { right: auto; left: calc((1 - var(--a)) * (100% - 3px)); top: auto; bottom: 0; width: 3px; height: 12px; } .alt__now span { font-size: 1em; }
   .ride:has(.ground.is-there) .alt { opacity: 0; visibility: hidden; }
   .ride .hero__ride { bottom: 24%; font-size: 26px; } .ride .stage__hey { left: -20px; top: -310px; width: 1960px; height: 563.5px; }
-  .ground__title { font-size: 19vw; }
+  .ground__title { font-size: 19vw; } .ground__title canvas { width: 104vw; }
   .ground__links { top: calc(11% + 19vw * 1.1 + 1.6vh); } .desk__photos { --l: 27%; --t: 28.5%; } .desk__resume { --l: 73%; --t: 28.5%; }
   .xp__grid { grid-template-columns: repeat(2, 1fr); }
   .ground .foot__base { flex-direction: row; justify-content: space-between; gap: 8px; padding: 0 var(--pad) 66px; font-size: 9.6px; white-space: nowrap; }

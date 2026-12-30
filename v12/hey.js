@@ -1,12 +1,14 @@
-// V12 · "HEY THERE", made of cloud, over the egg. The letters are drawn once and turned into a map of how far every point is from
+// V12 · words made of cloud: "HEY THERE" over the egg, and "LET'S TALK" on the ground. The letters are drawn once and turned into a map of how far every point is from
 // an edge; the shader heaps soft puffs on that, lights them from the same sun as the sky (clouds.js), and frays the edges.
 // draw(k): 0 there's nothing, then wisps gather into the letters, 1 it's all there.
 const W = 1600, H = 460, HALF = 2, REACH = 72;
 // the letters are single fat strokes, with room inside them, so they stay readable once they're puffed up: [path, width], 100 tall
-const PATHS = { H: ['M0 0V100M62 0V100M0 50H62', 62], E: ['M54 0H0V100H54M0 50H46', 54], Y: ['M0 0L33 48L66 0M33 48V100', 66], T: ['M0 0H68M34 0V100', 68], R: ['M0 100V0H30A27 27 0 0 1 30 54H0M28 54L58 100', 58] };
-const WIDE = 1.74, TALL = 2.3, FAT = 72, GAP = 77, SPACE = 62;
-// how far each one leans (degrees), and how much it's lowered
-const LETTERS = [['H', -8, -6], ['E', 5, 10], ['Y', -4, -8], [' '], ['T', 6, 4], ['H', -4, -10], ['E', 6, 8], ['R', -5, -6], ['E', 7, 10]];
+const PATHS = { H: ['M0 0V100M62 0V100M0 50H62', 62], E: ['M54 0H0V100H54M0 50H46', 54], Y: ['M0 0L33 48L66 0M33 48V100', 66], T: ['M0 0H68M34 0V100', 68], R: ['M0 100V0H30A27 27 0 0 1 30 54H0M28 54L58 100', 58],
+  L: ['M0 0V100H50', 50], S: ['M55 15C47 -3 5 -7 4 25C3 55 56 45 56 75C56 107 8 105 0 84', 56], A: ['M0 100L35 0L70 100M15 68H55', 70], K: ['M0 0V100M58 0L4 56M24 38L60 100', 60], '’': ['M3 0L-2 20', 0] };
+const TALL = 2.3, FAT = 72, GAP = 77, SPACE = 62;
+// how far each one leans (degrees), how much it's lowered, and how much closer the next one comes. Then how wide the letters are drawn
+const HEY = { wide: 1.74, letters: [['H', -8, -6], ['E', 5, 10], ['Y', -4, -8], [' '], ['T', 6, 4], ['H', -4, -10], ['E', 6, 8], ['R', -5, -6], ['E', 7, 10]] };
+export const TALK = { wide: 1.6, letters: [['L', -6, -4, 26], ['E', 4, 8], ['T', -4, -8, 34], ['’', 4, -4, 14], ['S', 5, 6], [' '], ['T', -5, 6, 40], ['A', 3, -6], ['L', -4, 8, 18], ['K', 6, -4]] };
 
 // how far each pixel is from the nearest one of the others, squared (Felzenszwalb)
 function far(inside, w, h) {
@@ -20,14 +22,14 @@ function far(inside, w, h) {
   for (let x = 0; x < w; x++) line(x, w, h); for (let y = 0; y < h; y++) line(y * w, 1, w);
   return f;
 }
-function map() {
+function map({ wide: WIDE, letters }) {
   const w = W / HALF, h = H / HALF, c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d', { willReadFrequently: true });
   g.scale(1 / HALF, 1 / HALF); g.lineJoin = g.lineCap = 'round'; g.lineWidth = FAT;
-  const all = LETTERS.reduce((n, [ch]) => n + (ch === ' ' ? SPACE : PATHS[ch][1] * WIDE + GAP), -GAP); let x = (W - all) / 2;
-  for (const [ch, lean, low] of LETTERS) {
+  const all = letters.reduce((n, [ch, , , near = 0]) => n + (ch === ' ' ? SPACE : PATHS[ch][1] * WIDE + GAP - near), -GAP); let x = (W - all) / 2;
+  for (const [ch, lean, low, near = 0] of letters) {
     if (ch === ' ') { x += SPACE; continue; }
     const [d, wide] = PATHS[ch], w = wide * WIDE, u = (x + w / 2) / W - .5, p = new Path2D(); p.addPath(new Path2D(d), new DOMMatrix([WIDE, 0, 0, TALL, -w / 2, -50 * TALL]));
-    g.save(); g.translate(x + w / 2, H * .5 + low + u * u * 80 - 8); g.rotate((lean + u * 8) * Math.PI / 180); g.stroke(p); g.restore(); x += w + GAP;
+    g.save(); g.translate(x + w / 2, H * .5 + low + u * u * 80 - 8); g.rotate((lean + u * 8) * Math.PI / 180); g.stroke(p); g.restore(); x += w + GAP - near;
   }
   const a = g.getImageData(0, 0, w, h).data, on = new Uint8Array(w * h).map((_, i) => +(a[i * 4 + 3] > 127)), into = far(on, w, h), out = far(on.map((v) => 1 - v), w, h);
   return { w, h, px: new Uint8Array(w * h).map((_, i) => Math.max(0, Math.min(255, 127.5 + (Math.sqrt(into[i]) - Math.sqrt(out[i])) * HALF / REACH * 127.5))) };
@@ -54,12 +56,12 @@ const FRAG = `
     float o = max(a, mist)*smoothstep(0., .12, k); gl_FragColor = vec4(mix(vec3(1.), c, a)*o, o);
   }`;
 
-export async function hey(canvas) {
+export async function hey(canvas, text = HEY) {
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) throw new Error('no webgl');
   const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const pr = gl.createProgram(); gl.attachShader(pr, make(gl.VERTEX_SHADER, 'attribute vec2 a; varying vec2 uv; void main(){ uv = a*.5+.5; gl_Position = vec4(a,0.,1.); }')); gl.attachShader(pr, make(gl.FRAGMENT_SHADER, FRAG)); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const { w, h, px } = map(); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, w, h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, px);
+  const { w, h, px } = map(text); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, w, h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, px);
   for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
   const at = (n) => gl.getUniformLocation(pr, n), uT = at('T'), uk = at('k'), ul = at('look');
   return {

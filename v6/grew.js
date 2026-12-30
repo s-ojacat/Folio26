@@ -17,7 +17,7 @@ export const grew = (img) => `<section class="gr" data-grew><div class="eq-pin">
     <nav aria-label="The other trackers">${TRACKERS.map(([name]) => `<button type="button" aria-label="${name}"><i></i></button>`).join('')}</nav></div></section>`;
 
 // a phone that turns over: the next screen goes on its back, and then it turns. The one you were looking at stays on until it's out of sight. (from is -1 when there was none)
-export function flipper(card, reduce) {
+function flipper(card, reduce) {
   const shots = [...card.querySelectorAll('img')]; let turns = 0;
   return (from, to) => {
     const flip = from >= 0 && !reduce; turns = flip ? turns + (to > from ? 1 : -1) : 0;
