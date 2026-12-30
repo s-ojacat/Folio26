@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Groww value</title>
+<!-- The old All Brokers screen (s19-phone-allbrokers) with an amount for Groww where it said Retry. Its amount and gain are set in the app's own type; the arrow is Zerodha's.
+     Kept as the record of how the picture was changed: it only draws the row again, so it's safe to run on the changed picture -->
+<body style="margin:0;background:#444"><canvas></canvas></body>
+<script type="module">
+for (const f of ['regular', 'medium']) { const x = new FontFace(`basier-${f}`, `url(../wealth-tracking/fonts/basier-${f}.ttf)`); await x.load(); document.fonts.add(x); }
+const i = new Image(); i.src = '../wealth-tracking/assets/s19-phone-allbrokers@2x.png'; await i.decode();
+const c = document.querySelector('canvas'), W = c.width = i.naturalWidth, H = c.height = i.naturalHeight, g = c.getContext('2d', { willReadFrequently: true }), DOWN = 135; g.drawImage(i, 0, 0);
+g.fillStyle = `rgb(${[...g.getImageData(480, 842, 1, 1).data].slice(0, 3)})`; g.fillRect(420, 808, 170, 70);      // Retry comes off
+const copy = (x, y, w, h) => g.drawImage(i, x, y, w, h, x, y + DOWN, w, h);
+copy(546, 690, 24, 34); copy(441, 716, 18, 18);      // Zerodha's arrow and its green triangle
+// a little heavier than regular, as the screen's own numbers are
+const right = (s, f, z, x, y, fill, w) => { g.font = `${z}px basier-${f}`; g.fillStyle = g.strokeStyle = fill; g.lineWidth = w; const l = x - g.measureText(s).width; g.fillText(s, l, y); if (w) g.strokeText(s, l, y); };
+window.AMOUNT = '35,400';
+{ // the rupee sign is Zerodha's too, so that it's the same drawing
+  const z = 23; g.font = `${z}px basier-regular`; const w = g.measureText(AMOUNT).width; right(AMOUNT, 'regular', z, 522, 700 + DOWN, '#fff', .55); g.drawImage(i, 434, 682, 13, 20, 522 - w - 14, 682 + DOWN, 13, 20); }
+right('18.62%', 'regular', 17.2, 518, 731 + DOWN, '#20d391', 0);
+{ // its name was greyed out, as it hadn't loaded: as white as Zerodha's
+  const x = 156, y = 810, d = g.getImageData(x, y, 92, 32), v = d.data, bg = v[0]; let top = 0; for (let n = 0; n < v.length; n += 4) top = Math.max(top, v[n]);
+  for (let n = 0; n < v.length; n += 4) for (let k = 0; k < 3; k++) v[n + k] = Math.min(255, v[n + k] + (255 - top) * Math.max(0, v[n] - bg) / (top - bg)); g.putImageData(d, x, y); }
+window.save = async (u) => { const b = await new Promise((r) => c.toBlob(r, 'image/png')); await fetch(u, { method: 'POST', body: b }); return b.size; };
+document.title = 'ready';
+</script>

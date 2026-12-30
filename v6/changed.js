@@ -38,7 +38,7 @@ const LOAD = [[28, 22, 700, 95], [28, 117, 700, 72], [28, 222, 700, 76], [28, 33
 // each broker as a row, then as a tab: left, top, width, height in % of the phone
 const BROKERS = [
   ['INDmoney', 'indmoney', '', [7.7, 38.1, 84.6, 8.6], [28.9, 14.85, 28.9, 3.6]],
-  ['Groww', 'groww', 'Retry', [7.7, 58.2, 84.6, 8.6], [59.75, 14.85, 23, 3.6]],
+  ['Groww', 'groww', '₹35,400', [7.7, 58.2, 84.6, 8.6], [59.75, 14.85, 23, 3.6]],
   ['Zerodha', 'zerodha', '₹50,000', [7.7, 48.15, 84.6, 8.6], [84.7, 14.85, 11.6, 3.6]],
 ];
 // the questions the analytics answer, when each one is up (ms), and where its widget sits in the long screen, and its symbol
@@ -60,7 +60,7 @@ export function problem(img, A) {
         <div class="cl-slide"><div>${img(S, '')}${img(B, '')}</div></div>${lift(s, [5.500, 17.600, 54, 8.800], 'a')}${lift(b, [6.600, 47.500, 87, 9.700], 'b')}<i class="cl-tap"></i></div>
       <p class="cl-chip a">Bought on INDmoney</p><p class="cl-chip b">Bought anywhere else</p>`,
     list: `<div class="cl-phone">${img(B, 'The old All Brokers tab: two rows, each with a name and an amount')}${lift(b, [6.600, 47.500, 87, 9.700], 'a')}${lift(b, [6.600, 57.600, 87, 9.700], 'b')}</div>
-      <p class="cl-chip a">A name and an amount</p><p class="cl-chip b">Or just “Retry”</p>`,
+      <p class="cl-chip a">A name and an amount</p><p class="cl-chip b">And that was it</p>`,
     hid: `<div class="cl-phone cl-behind">${img('equity/insights', '')}<div class="eq-screen">${img('equity/analytics-long', '')}</div></div><div class="cl-phone">${img(S, 'The old Stocks tab, with no analytics on it')}<i class="cl-empty">No analytics here</i></div>
       <p class="cl-chip a">On another screen</p>`,
   };
