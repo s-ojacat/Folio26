@@ -226,9 +226,11 @@ export function deck({ reduce, fine, seek }) {
   let travel = 0, pace = 1;
   let bye = null, told = 0, hello = null, said = reduce ? 1 : 0, flown = reduce ? 1 : 0, ready = false, there = false, shown = '', called = '', bank = 0, was = null;
   // the six poses, and how long each is held (in seconds): she stands, sinks into it, throws an arm up, and finds her feet again.
-  // Only while the egg's really going somewhere: once it's parked she finishes the move she's in, and stands
-  const HOLD = [.52, .17, .17, .40, .30, .21], LAP = HOLD.reduce((a, b) => a + b), poses = [...egg.children]; let pose = 0, posed = false, surf = 0, moved = 9;
+  // Only while the egg's really going somewhere: once it's parked she finishes the move she's in, and stands, with just the ends of her hair
+  // and the cat's tail in the wind: three small pictures of that corner, put into the first pose
+  const HOLD = [.52, .17, .17, .40, .30, .21], LAP = HOLD.reduce((a, b) => a + b), poses = [...egg.children], wind = [poses[0]], BREEZE = .24; let frame = poses[0], idle = 0, posed = false, surf = 0, moved = 9;
   Promise.all(poses.map((p) => p.decode())).then(() => { posed = true; }).catch((e) => console.warn('V12: she stands still', e));
+  if (!reduce) Promise.all([1, 2, 3].map(async (n) => { const m = new Image(); m.src = `assets/idle-${n}.webp`; await Promise.all([m.decode(), poses[0].decode()]); const c = Object.assign(document.createElement('canvas'), { width: 1368, height: 988 }), g = c.getContext('2d'); g.drawImage(poses[0], 0, 0); g.clearRect(474, 48, 200, 260); g.drawImage(m, 474, 48); return c; })).then((all) => { egg.append(...all); wind.push(...all); }).catch((e) => console.warn('V12: no wind', e));
   // where the egg is (its middle, in px), how big, and how it tips
   function path(s) {
     const t = 1 - (1 - flown) ** 2.1, left = 1 - t, wave = Math.sin(t * Math.PI * 2.6 + .5) * left ** .8 * H * .21;      // in from the left, in waves that die down
@@ -280,7 +282,8 @@ export function deck({ reduce, fine, seek }) {
       if (posed && !reduce) {
         moved = Math.hypot(vx, vy) > W * .035 ? 0 : moved + dt; const going = moved < .2;
         if (going && !surf) surf = HOLD[0]; else if (surf) { surf += dt; if (surf >= LAP) surf = going ? surf - LAP + .001 : 0; }
-        let t = surf, i = 0; while (i < 5 && t >= HOLD[i]) t -= HOLD[i++]; if (i !== pose) { poses[pose].classList.remove('is-on'); poses[pose = i].classList.add('is-on'); } }
+        let t = surf, i = 0; while (i < 5 && t >= HOLD[i]) t -= HOLD[i++]; idle = surf ? 0 : idle + dt;
+        const now = surf ? poses[i] : wind[Math.floor(idle / BREEZE) % wind.length]; if (now !== frame) { frame.classList.remove('is-on'); now.classList.add('is-on'); frame = now; } }
       const go = s < 1.1 ? Math.max(0, s) : 1.1;
       LAYERS.forEach(([el, v, side], i) => { el.style.transform = go ? `translate(${px((side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; if (i < 3) { const off = go && said >= .78; el.style.transition = off ? 'none' : ''; el.style.opacity = off ? (1 - span(go, .01, .1)).toFixed(3) : ''; } });      // the name is gone as soon as you leave
       ride.style.transform = go ? `translateY(${px(-go * 1.62 * H)}px)` : ''; ride.style.opacity = go ? (1 - span(go, .01, .1)).toFixed(3) : '';
