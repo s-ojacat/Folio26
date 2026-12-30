@@ -285,7 +285,8 @@ export function deck({ reduce, fine, seek }) {
         let t = surf, i = 0; while (i < 5 && t >= HOLD[i]) t -= HOLD[i++]; idle = surf ? 0 : idle + dt;
         const now = surf ? poses[i] : wind[Math.floor(idle / BREEZE) % wind.length]; if (now !== frame) { frame.classList.remove('is-on'); now.classList.add('is-on'); frame = now; } }
       const go = s < 1.1 ? Math.max(0, s) : 1.1;
-      LAYERS.forEach(([el, v, side], i) => { el.style.transform = go ? `translate(${px((side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; if (i < 2) { const off = go && said >= .78; el.style.transition = off ? 'none' : ''; el.style.opacity = off ? (1 - span(go, .01, .1)).toFixed(3) : ''; } });      // the name is gone as soon as you leave
+      const sway = ptr.x * 16 + (reduce ? 0 : Math.sin(clock * .43) * 22 * calm);      // the name drifts with her, so she stays in the middle of it
+      LAYERS.forEach(([el, v, side], i) => { el.style.transform = go || i < 2 ? `translate(${px(i < 2 ? sway : (side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; if (i < 2) { const off = go && said >= .78; el.style.transition = off ? 'none' : ''; el.style.opacity = off ? (1 - span(go, .01, .1)).toFixed(3) : ''; } });      // the name is gone as soon as you leave
       if (hello && s < 1.05) hello.draw(smooth(said) * (1 - smooth(span(s, .04, .7))), clock, ptr);      // scrolling blows it away
       stage.classList.toggle('is-gone', s > 1.05);
     } else was = null;
