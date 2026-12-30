@@ -67,7 +67,8 @@ export function deck({ reduce, fine, seek }) {
   // the three icons in the sentence
   // (after the climb, so making them doesn't make it stutter)
   const makePuffs = () => import('../v8/puffs.js').then(({ puffs }) => { puffy = puffs(marks.map((m) => m.puff), { one: true }); marks.forEach((m, i) => puffy.draw(i, 0, { x: 0, y: 0 })); }).catch(() => marks.forEach((m) => m.puff.remove()));
-  const view = caseView({ reduce, aside: '.card, .deck__head, .alt, .story, .talk' });
+  const view = caseView({ reduce, aside: '.card, .deck__head, .alt, .story, .talk',
+    reach: (el) => { if (row.run) seek(pOf(stop(cards.findIndex((c) => c.el === el) * step())), { immediate: true, force: true }); } });      // (the row runs sideways: bring that card in, for when it's closed)
 
   // the middle of each icon, with the text at rest: where the cards come out
   let from = null;

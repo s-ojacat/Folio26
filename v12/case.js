@@ -7,16 +7,18 @@ import { cafe, mountCafe } from '../zepto-cafe/cafe.js';
 
 // by the card's data-case
 const CASES = {
-  wealth: { hash: '#case-indmoney', name: 'INDmoney', page: equity, mount: mountEquity, links: '<a class="cs-link" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a>' },
+  wealth: { hash: '#case-indmoney', name: 'INDmoney', next: 'cafe', page: equity, mount: mountEquity, links: '<a class="cs-link" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a>' },
   cafe: { hash: '#case-zepto-cafe', name: 'Zepto Cafe', page: cafe, mount: mountCafe, links: '' },
 };
 const linked = () => Object.values(CASES).find((c) => c.hash === location.hash);
 const GROW = 820, SHRINK = 640, MOVE = 'cubic-bezier(.45, 0, .1, 1)', OUT = 'cubic-bezier(.23, 1, .32, 1)';
-const end = (c) => `<footer class="cs-end"><h2>Thanks for reading</h2><button type="button" class="cs-next" data-close><span>Back to the cards</span><i aria-hidden="true">←</i></button>
+// it ends with the way on to the next one, if there is one
+const end = (c) => c.next ? `<footer class="cs-end"><p class="cs-end__tag">Next case study</p><h2>${CASES[c.next].name}</h2><button type="button" class="cs-next" data-next="${c.next}"><span>Read next</span><i aria-hidden="true">→</i></button>
+  <div class="cs-end__links"><button type="button" class="cs-link" data-close>Back to the cards</button>${c.links}</div></footer>` : `<footer class="cs-end"><h2>Thanks for reading</h2><button type="button" class="cs-next" data-close><span>Back to the cards</span><i aria-hidden="true">←</i></button>
   <div class="cs-end__links">${c.links}</div></footer>`;
 const frames = (n) => new Promise((r) => { const go = () => (n-- ? requestAnimationFrame(go) : r()); go(); });
 
-export function caseView({ reduce, aside }) {
+export function caseView({ reduce, aside, reach }) {
   const el = document.querySelector('.drawer'), sheet = el.querySelector('.drawer__sheet'), scroller = el.querySelector('.drawer__scroll'), cs = el.querySelector('.cs'), cross = el.querySelector('.drawer__close');
   const root = document.documentElement, behind = [...document.body.children].filter((n) => n !== el && n.tagName !== 'SCRIPT');
   let cur = null, busy = false, still = false, closing = false, again = false, pushed = false, unmount = null; const warm = new Set();
@@ -81,10 +83,25 @@ export function caseView({ reduce, aside }) {
     cur = null; busy = closing = false; from?.focus({ preventScroll: true });
   }
 
+  // from the end of one straight into the next: the page fades, and the next one plays its opening. Closing then goes into the next one's card
+  async function next(id) {
+    if (!cur || busy) return; busy = true; still = false; const c = CASES[id], { card } = cur, fresh = card && document.querySelector(`.card[data-case="${id}"]`);
+    if (!reduce) await scroller.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards', id: 'case' }).finished;
+    unmount?.(); history.replaceState(history.state, '', c.hash);
+    if (fresh) {
+      card.classList.remove('is-lifted'); others(card).forEach((n) => n.getAnimations().forEach((a) => a.id === 'case' && a.cancel()));
+      reach?.(fresh); fresh.classList.add('is-lifted'); if (!reduce) others(fresh).forEach((n) => n.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards', id: 'case' }));
+      cur = { card: fresh, from: fresh.querySelector('[data-read]') };
+    }
+    sheet.setAttribute('aria-label', `${c.name} case study`); cs.innerHTML = c.page() + end(c); scroller.scrollTop = 0; unmount = c.mount(cs, scroller, reduce, 120);
+    scroller.getAnimations().forEach((a) => a.id === 'case' && a.cancel()); if (!reduce) await scroller.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }).finished;
+    busy = false; still = true; scroller.focus({ preventScroll: true }); if (again) { again = false; hide(); }
+  }
+
   const open = (card, from) => { if (cur || busy) return; const c = CASES[card.dataset.case]; history.pushState({ case: 1 }, '', c.hash); pushed = true; show(c, card, from); };
   const close = () => { if (!cur) return; if (pushed) { pushed = false; history.back(); } else if (location.hash) history.replaceState(null, '', location.pathname + location.search); hide(); };
   addEventListener('popstate', () => { const c = linked(); if (c) show(c, null); else { pushed = false; hide(); } });
-  el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
+  el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); const on = e.target.closest('[data-next]'); if (on) next(on.dataset.next); });
   addEventListener('keydown', (e) => {
     if (!cur) return;
     if (e.key === 'Escape') close();
