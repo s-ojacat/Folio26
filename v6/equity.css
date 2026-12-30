@@ -141,7 +141,7 @@
 .is-still .cl :is(.cl-lift, .cl-chip, .cl-tap, .cl-empty, .cl-slide > div, .cl-phone) { animation: none; } .is-still .cl :is(.cl-lift.a, .cl-chip.a, .cl-empty) { opacity: 1; }
 
 /* ═════════ what we changed: the scroll picks the point, the clip plays by itself ═════════ */
-.ch { height: 430vh; } .ch .eq-pin { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 13fr); gap: clamp(24px, 3.4vw, 60px); align-items: center; padding: 78px var(--pad) 26px; }
+.ch { height: 530vh; } .ch .eq-pin { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 13fr); gap: clamp(24px, 3.4vw, 60px); align-items: center; padding: 78px var(--pad) 26px; }
 .ch-say > div { position: relative; height: clamp(210px, 20vw, 340px); } .ch-say > div > div { position: absolute; inset: 0 0 auto; opacity: 0; transition: opacity 220ms ease; } .ch-say > div > .on { opacity: 1; transition: none; }
 .eq .ch-say h2 { font-size: clamp(29px, 3.3vw, 64px); white-space: nowrap; } .ch-say h2 + p { margin-top: clamp(14px, 1.5vw, 24px); max-width: 21em; font-size: clamp(16px, 1.45vw, 23px); line-height: 1.42; letter-spacing: -.015em; color: var(--grey); }
 .ch nav { display: flex; gap: 8px; width: min(100%, 300px); } .drawer .ch nav button { position: relative; flex: 1; padding: 18px 0; } .ch nav button::before { content: ""; position: absolute; inset: 18px 0 auto; height: 3px; border-radius: 3px; background: #dedee1; } .ch nav i { position: relative; display: block; height: 3px; border-radius: 3px; background: #111214; transform: scaleX(0); transform-origin: 0 50%; }
@@ -150,6 +150,10 @@
 .ch-body .eq-pane + .eq-pane + .eq-pane { transform: none; opacity: 0; box-shadow: 0 50cqw #0c0c0c; } .ch .eq-row { opacity: 0; }
 /* the questions float over the phone, one at a time: one line and one line under it */
 .ch-note { position: absolute; z-index: 6; left: 50%; bottom: 9%; width: max-content; min-width: 116%; padding: 15px 24px 16px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px rgba(17, 18, 20, .05), 0 6px 14px rgba(17, 18, 20, .14), 0 26px 54px rgba(17, 18, 20, .3); text-align: center; white-space: nowrap; opacity: 0; pointer-events: none; } .ch-note b { display: block; font-weight: 500; font-size: clamp(18px, 1.6vw, 25px); line-height: 1.18; letter-spacing: -.03em; color: #111214; } .ch-note span { display: block; margin-top: 4px; font-size: clamp(14px, 1.1vw, 17px); line-height: 1.35; letter-spacing: -.01em; color: var(--grey); }
+/* the mini apps, waiting beside the phone, and the pieces of NetWorth that light up as they land */
+.ch-lit { position: absolute; inset: 0; } .ch-lit .cl-lift { z-index: 1; border-radius: 4cqw; box-shadow: none; }
+.ch-app { position: absolute; z-index: 5; display: grid; justify-items: center; gap: 2cqw; opacity: 0; will-change: transform; } .ch-app i { display: grid; place-items: center; width: 20cqw; height: 20cqw; border-radius: 5.4cqw; background: #fff; box-shadow: 0 0 0 1px rgba(17, 18, 20, .05), 0 5px 14px rgba(17, 18, 20, .10), 0 16px 34px rgba(17, 18, 20, .12); }
+.ch-app img { display: block; width: 88%; height: auto; } .ch-app span { font-size: max(11px, 4cqw); line-height: 1; letter-spacing: -.01em; white-space: nowrap; color: var(--grey); }
 .is-still .ch { height: auto; } .is-still .ch .eq-pin { height: 100vh; }
 @media (max-width: 760px) {
   .eq .cl h2 { font-size: min(6.2vw, 40px); }
