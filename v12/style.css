@@ -5,10 +5,10 @@
 
 /* HEY THERE in cloud, just behind her head, and the name, small, on either side of her */
 .stage__name { top: 480px; font: 500 48px/1 var(--sans); font-stretch: 125%; letter-spacing: -.06em; color: #fff; }
-.stage__name--first { left: auto; right: 1130px; } .stage__name--last { left: 1088px; right: auto; }
-.stage__hi { left: auto; right: 1381px; top: 480px; font: 500 48px/1 var(--sans); font-stretch: 125%; letter-spacing: -.06em; color: #fff; }
+.stage__name--first { left: auto; right: 1210px; } .stage__name--last { left: 1222px; right: auto; }
+.stage__hi { left: auto; right: 1461px; top: 480px; font: 500 48px/1 var(--sans); font-stretch: 125%; letter-spacing: -.06em; color: #fff; }
 .ride .stage__hey { left: 102px; top: -116px; width: 1716px; height: 585px; will-change: transform; }
-.stage__egg { left: 540px; top: 247px; width: 860px; height: auto; will-change: transform; }
+.stage__egg { position: absolute; left: 536px; top: 243px; width: 868px; height: 627px; will-change: transform; } .stage__egg img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .stage__egg img.is-on { opacity: 1; }
 .ride .hero__ride { top: auto; bottom: 8%; white-space: nowrap; color: #fff; font-stretch: 125%; letter-spacing: -.06em; }
 /* on the way up there's only the egg. The words slide out from it once it's up there */
 .stage__hi, .stage__name, .hero__ride { transition: opacity 600ms ease-out 120ms, translate 900ms cubic-bezier(.23, 1, .32, 1) 120ms; } .hero__ride { transition-delay: 320ms; }
@@ -51,11 +51,26 @@
 .ground__title { position: absolute; left: 0; right: 0; top: 11%; margin: 0; text-align: center; color: #fff; white-space: nowrap; font: 500 min(13vw, 25vh)/1.1 var(--sans); font-stretch: 125%; letter-spacing: -.075em; }
 /* the same words in cloud (hey.js), once they're ready. The text stays for screen readers */
 .ground__title canvas { position: absolute; left: 50%; top: 50%; width: min(74vw, 142vh); aspect-ratio: 1600 / 460; translate: -50% -50%; opacity: 0; } .ground.is-cloud .ground__title canvas { opacity: 1; } .ground.is-cloud .ground__title span { opacity: 0; }
-/* the other ways to reach Saksham: small and quiet, under the title */
-.ground__links { position: absolute; left: 0; right: 0; top: calc(11% + min(13vw, 25vh) * 1.1 + .6vh); display: flex; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.ground__links a { position: relative; display: block; padding: .55em 1em .6em; border-radius: 99px; background: rgba(20, 70, 150, .40); color: #fff; font: 500 clamp(11.5px, .85vw, 14px)/1.1 var(--sans); font-stretch: 118%; letter-spacing: -.02em; transition: background-color 180ms ease; }
-.ground__links a::before { content: ""; position: absolute; inset: -8px -3px; } .ground__links a:active { background: rgba(20, 70, 150, .6); } .ground__links a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .ground__links a:hover { background: rgba(20, 70, 150, .55); } }
+/* the other ways to reach Saksham: three pieces of clear glass under the title. They give a little when they're touched (deck.js adds is-jiggling) */
+.ground__links { position: absolute; left: 0; right: 0; top: calc(11% + min(13vw, 25vh) * 1.1 + .6vh); display: flex; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ground__links a { position: relative; isolation: isolate; display: block; padding: .92em 1.55em .98em; border-radius: 1.7em / 50%; color: #fff; font: 500 clamp(12px, .92vw, 15px)/1.1 var(--sans); font-stretch: 118%; letter-spacing: -.02em; text-shadow: 0 1px 3px rgba(12, 50, 120, .45);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .08) 48%, rgba(255, 255, 255, .15)); -webkit-backdrop-filter: blur(9px) saturate(1.5) brightness(.93); backdrop-filter: blur(9px) saturate(1.5) brightness(.93);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .45), inset 0 -.5em .8em -.5em rgba(255, 255, 255, .35), 0 .35em 1em rgba(18, 60, 130, .16); transition: scale 320ms cubic-bezier(.23, 1, .32, 1); }
+/* the light catches its rim, at the top left and the bottom right */
+.ground__links a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none; background: linear-gradient(135deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .28) 32%, rgba(255, 255, 255, .16) 62%, rgba(255, 255, 255, .8)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.ground__links a::before { content: ""; position: absolute; inset: -8px -4px; } .ground__links a:active { scale: .95; transition-duration: 120ms; } .ground__links a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .ground__links a:hover:not(:active) { scale: 1.035; } }
+.ground__links a.is-jiggling { animation: jiggle 760ms linear; }
+/* pressed a touch flat, and it settles */
+@keyframes jiggle {
+  0% { transform: none; border-radius: 1.7em / 50%; animation-timing-function: ease-out; }
+  16% { transform: scale(1.055, .925); border-radius: 1.9em 1.6em 1.85em 1.65em / 54% 47% 53% 46%; animation-timing-function: ease-in-out; }
+  38% { transform: scale(.97, 1.05); border-radius: 1.6em 1.8em 1.62em 1.82em / 48% 53% 48% 53%; animation-timing-function: ease-in-out; }
+  62% { transform: scale(1.018, .977); border-radius: 1.75em 1.66em 1.74em 1.67em / 51% 49% 51% 49%; animation-timing-function: ease-in-out; }
+  82% { transform: scale(.994, 1.008); border-radius: 1.7em / 50%; animation-timing-function: ease-in-out; }
+  100% { transform: none; border-radius: 1.7em / 50%; }
+}
+@media (prefers-reduced-motion: reduce) { .ground__links a.is-jiggling { animation: none; } }
 
 /* the desktop: two folders on the hill */
 .desk { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
@@ -90,7 +105,7 @@
   .alt__now { right: auto; left: calc((1 - var(--a)) * 100%); top: auto; bottom: 0; margin: 0; padding: 0 0 16px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; translate: calc((var(--a) - 1) * 100%) 0; text-align: left; display: flex; gap: .5em; font-size: 12px; } .alt__now::before { right: auto; left: calc((1 - var(--a)) * (100% - 3px)); top: auto; bottom: 0; width: 3px; height: 12px; } .alt__now span { font-size: 1em; }
   .ride:has(.ground.is-there) .alt { opacity: 0; visibility: hidden; }
   .ride .hero__ride { bottom: 24%; font-size: 26px; } .ride .stage__hey { left: -118px; top: -280px; width: 2156px; height: 735px; }
-  .stage__name, .stage__hi { top: 450px; font-size: 84px; } .stage__hi { right: 1569px; }
+  .stage__name, .stage__hi { top: 450px; font-size: 84px; } .stage__hi { right: 1649px; }
   .ground__title { font-size: 19vw; } .ground__title canvas { width: 104vw; }
   .ground__links { top: calc(11% + 19vw * 1.1 + 1.6vh); } .desk__photos { --l: 27%; --t: 28.5%; } .desk__resume { --l: 73%; --t: 28.5%; }
   .xp__grid { grid-template-columns: repeat(2, 1fr); }

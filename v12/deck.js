@@ -224,16 +224,22 @@ export function deck({ reduce, fine, seek }) {
   const PASS = [[.48, .72, 9, .55, .8]], passing = [...sec.querySelectorAll('.pass')];
   let travel = 0, pace = 1;
   let bye = null, told = 0, hello = null, said = reduce ? 1 : 0, flown = reduce ? 1 : 0, ready = false, there = false, shown = '', called = '', bank = 0, was = null;
+  // the six poses, and how long each is held (in seconds): she stands, sinks into it, throws an arm up, and finds her feet again.
+  // Only while the egg's really going somewhere: once it's parked she finishes the move she's in, and stands
+  const HOLD = [.52, .17, .17, .40, .30, .21], LAP = HOLD.reduce((a, b) => a + b), poses = [...egg.children]; let pose = 0, posed = false, surf = 0, moved = 9;
+  Promise.all(poses.map((p) => p.decode())).then(() => { posed = true; }).catch((e) => console.warn('V12: she stands still', e));
   // where the egg is (its middle, in px), how big, and how it tips
   function path(s) {
     const t = 1 - (1 - flown) ** 2.1, left = 1 - t, wave = Math.sin(t * Math.PI * 2.6 + .5) * left ** .8 * H * .21;      // in from the left, in waves that die down
     let x = rest.x - left * (W * .5 + 620 * k), y = rest.y + wave, z = 1 - left * .22;
     // down with us, in one long curve, to its place over the intro
-    const e = smooth(span(s, .06, 1.02)), over = Math.min(.8, H * .148 / (618 * k)); if (e) { x = mix(x, W * .5, e) + Math.sin(e * Math.PI) * W * .23; y = mix(y, H * (W < 761 ? .155 : .160), e) + Math.sin(e * Math.PI) * H * .17; z = mix(z, over, 1 - (1 - e) ** 1.5); }
+    const e = smooth(span(s, .06, 1.02)), over = Math.min(.8, H * .148 / (627 * k)); if (e) { x = mix(x, W * .5, e) + Math.sin(e * Math.PI) * W * .23; y = mix(y, H * (W < 761 ? .155 : .160), e) + Math.sin(e * Math.PI) * H * .17; z = mix(z, over, 1 - (1 - e) ** 1.5); }
     // and away, up to the right
     const o = span(s, PILE - .12, PILE + .62); if (o) { x += o ** 1.6 * (W * .55 + 500 * k); y += Math.sin(o * Math.PI * 1.5) * H * .05 - o ** 2 * H * .10; z *= 1 + o * .5; }
     return { x, y, z };
   }
+  // the links on the ground are glass, but soft: touch one and it gives a little, to the end, even if you've left
+  if (!reduce) end.querySelectorAll('.ground__links a').forEach((a) => { a.addEventListener('pointerenter', () => a.classList.add('is-jiggling')); a.addEventListener('animationend', () => a.classList.remove('is-jiggling')); });
   // hover over the egg, or the computer
   tips([
     { say: 'I could eat eggs all day.', at() { if (flown < 1 || S() > PILE || !was) return null; const r = 430 * k * was.z; return { x: was.x, y: was.y, rx: r * .92, ry: r * .62, tx: was.x + r * .12, ty: was.y - r * .60 }; } },
@@ -270,6 +276,10 @@ export function deck({ reduce, fine, seek }) {
       const a = path(s), b = was ?? a, vx = (a.x - b.x) / Math.max(dt, .004), vy = (a.y - b.y) / Math.max(dt, .004); was = a;
       bank = mix(bank, clamp(vy / W * 26, -13, 13) + clamp(vx / W * 5, -4, 6), .12);      // it leans into its flight
       egg.style.transform = `translate(${px((a.x - rest.x) / k + ptr.x * 16 + (reduce ? 0 : Math.sin(clock * .43) * 22 * calm))}px, ${px((a.y - rest.y) / k + ptr.y * 10 + (reduce ? 0 : Math.sin(clock * .9) * 12 + Math.sin(clock * 2.3) * 2.5))}px) scale(${a.z.toFixed(4)}) rotate(${(reduce ? 0 : Math.sin(clock * .6) * 1.1 + 1.6 * calm + bank).toFixed(2)}deg)`;
+      if (posed && !reduce) {
+        moved = Math.hypot(vx, vy) > W * .035 ? 0 : moved + dt; const going = moved < .2;
+        if (going && !surf) surf = HOLD[0]; else if (surf) { surf += dt; if (surf >= LAP) surf = going ? surf - LAP + .001 : 0; }
+        let t = surf, i = 0; while (i < 5 && t >= HOLD[i]) t -= HOLD[i++]; if (i !== pose) { poses[pose].classList.remove('is-on'); poses[pose = i].classList.add('is-on'); } }
       const go = s < 1.1 ? Math.max(0, s) : 1.1;
       LAYERS.forEach(([el, v, side], i) => { el.style.transform = go ? `translate(${px((side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; if (i < 3) { const off = go && said >= .78; el.style.transition = off ? 'none' : ''; el.style.opacity = off ? (1 - span(go, .01, .1)).toFixed(3) : ''; } });      // the name is gone as soon as you leave
       ride.style.transform = go ? `translateY(${px(-go * 1.62 * H)}px)` : ''; ride.style.opacity = go ? (1 - span(go, .01, .1)).toFixed(3) : '';
@@ -302,7 +312,7 @@ export function deck({ reduce, fine, seek }) {
   const lift = () => { delete document.documentElement.dataset.wait;
     const t0 = performance.now(); let was = t0, calm = 0;
     const look = (t) => { calm = t - was < 24 ? calm + 1 : 0; was = t; if (calm > 5 || t - t0 > 700) ready = true; else requestAnimationFrame(look); }; requestAnimationFrame(look); };
-  Promise.all([egg.decode().catch(() => {}), hey(part('.stage__hey')).then((h) => { hello = h; }).catch((e) => { hello = false; console.warn('V12: no greeting', e); }), running(sec).then((a) => { air = a; layout(); }).catch((e) => console.warn('V12: no clouds', e))]).then(() => { last = 0; requestAnimationFrame(() => requestAnimationFrame(lift)); });
+  Promise.all([poses[0].decode().catch(() => {}), hey(part('.stage__hey')).then((h) => { hello = h; }).catch((e) => { hello = false; console.warn('V12: no greeting', e); }), running(sec).then((a) => { air = a; layout(); }).catch((e) => console.warn('V12: no clouds', e))]).then(() => { last = 0; requestAnimationFrame(() => requestAnimationFrame(lift)); });
   return { progress(p) { P = p; } };
 }
 
