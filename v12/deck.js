@@ -5,11 +5,11 @@
 //   .1    15,000 ft: the names leave at their own speeds, clouds go past, and the egg flies down with us, to sit over the intro,
 //         which lights up letter by letter from .95
 //   1.75  the egg flies off; the words dim, and each company's icon lets a card out, onto a pile
-//   2.2   10,000 ft: the pile slides apart into a row (on a phone it runs sideways with the scroll)
+//   DEAL  10,000 ft: the pile slides apart into a row, complete by ROW; it then holds still (on a phone it runs sideways with the scroll)
 //   DROP  one screen down to the ground, and it goes exactly as fast as you scroll, like any page
 //
-//   The scroll only starts the pile and the row; they then play at their own pace, so stopping never leaves them halfway.
-//   Scrolling back plays them backwards.
+//   The pile and the row are tied to the scroll, so however fast you go, the cards are open before the page moves on.
+//   Stop halfway, and the page glides on by itself to the finished row (or back to the words, if you were going up).
 import { caseView } from './case.js';
 import { clouds } from './clouds.js';
 import { hey } from './hey.js';
@@ -23,7 +23,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t), ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), span = (t, a, b) => clamp((t - a) / (b - a));
 const settle = (t) => 1 - (1 - t ** 1.6) ** 4;      // leaves gently, and takes most of its time arriving
 
-const PILE = 1.75, NEXT = .1, FAN = 2.05, DEAL = 2.2, ROW = 2.6, PAN = innerWidth < 960 ? .7 : .3, DROP = ROW + PAN, SCREENS = DROP + 1;      // when each part starts, and how long the row takes to go by
+const PILE = 1.7, NEXT = .1, FAN = 2.12, DEAL = 2.2, ROW = 2.95, PAN = innerWidth < 960 ? .9 : .65, DROP = ROW + PAN, SCREENS = DROP + 1;      // when each part starts, and how long the row takes to go by
 const at = (s) => s / SCREENS, FLY_IN = 2.9, HEY = 1.5;
 export const RIDE = { screens: SCREENS, first: at(ROW), about: at(1.62) };
 // how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN: the order on the pile, bottom first.
@@ -75,17 +75,21 @@ export function deck({ reduce, fine, seek }) {
     const a = sec.getBoundingClientRect(), lift = TEXT(P) * H;
     from = marks.map(({ puff }) => { const r = puff.getBoundingClientRect(); return { x: r.left + r.width / 2 - a.left, y: r.top + r.height / 2 - a.top - lift }; });
   }
-  // what plays by itself, in seconds or 0–1: each card leaving its icon, the pile fanning, the row being dealt
-  const play = { out: marks.map(() => (reduce ? 1 : 0)), fan: reduce ? 1 : 0, deal: reduce ? 9 : 0 }, FLY = .85, OPEN = 1.5, GAP = .05, DEALT = OPEN + GAP * 2;
+  // how far along things are, 0–1 (deal: 0–DEALT): each card leaving its icon, the pile fanning, the row being dealt.
+  // They follow the scroll, a touch behind it, which takes the steps out of a mouse wheel
+  const play = { out: marks.map(() => (reduce ? 1 : 0)), fan: reduce ? 1 : 0, deal: reduce ? 9 : 0 }, FLY = .3, OPEN = 1.5, GAP = .05, DEALT = OPEN + GAP * 2;
+  let q = 0, still = 0, s0 = 0, way = 1, held = false;
   function advance(dt, s) {
     if (reduce) return;
-    if (s < 1.3) { play.out.fill(0); play.fan = play.deal = 0; return; }
-    const { out } = play, last = out.length - 1, hurry = s > DEAL || s < PILE ? 2.2 : 1, go = (v, up, time, top = 1) => clamp(v + (up ? dt : -dt) * hurry / time, 0, top);
-    const dealt = play.deal > 0;
-    out.forEach((v, i) => { const up = s > PILE + i * NEXT; out[i] = go(v, up ? i === 0 || out[i - 1] > .72 || v > 0 : !(play.fan === 0 && (i === last || out[i + 1] < .28)), FLY); });
-    play.fan = go(play.fan, out[last] === 1 && (s > FAN || dealt), .5);
-    play.deal = clamp(play.deal + (s > DEAL && play.fan > .5 ? dt : -dt * 1.5), 0, DEALT);      // (never hurried: it's the part you watch)
+    q = Math.abs(s - q) > 2 ? s : q + (s - q) * (1 - Math.exp(-dt * 14));
+    play.out.forEach((_, i) => { play.out[i] = span(q, PILE + i * NEXT, PILE + i * NEXT + FLY); });
+    play.fan = smooth(span(q, FAN, FAN + .14)); play.deal = span(q, DEAL, ROW - .06) * DEALT;
+    // stopped halfway: carry on the way you were going
+    if (Math.abs(s - s0) > .0004) { way = s > s0 ? 1 : -1; still = 0; } else still += dt;
+    s0 = s;
+    if (still > .16 && !held && s > PILE + .03 && s < ROW - .02) { still = -1; seek(at(way > 0 ? ROW : 1.62), { duration: way > 0 ? mix(.5, 1.1, span(ROW - s, 0, 1)) : .8 }); }
   }
+  if (!reduce) { addEventListener('touchstart', () => { held = true; }, { passive: true }); ['touchend', 'touchcancel'].forEach((n) => addEventListener(n, (e) => { held = e.touches.length > 0; still = Math.min(still, 0); }, { passive: true })); }
 
   let W = 1, H = 1, P = 0, air = null, grass = null, k = 1, rest = { x: 0, y: 0 }; const S = () => P * SCREENS;
   const row = { w: 1, h: 1, gap: 1, x: 0, y: 0, run: 0, pan: 0 };
