@@ -16,10 +16,10 @@ const img = (n, alt, cls = '') => `<img src="${n.startsWith(N) ? `${HERE}${n}.pn
 const COINS = [['Equity', 'equity'], ['US stocks', 'us-stocks'], ['Mutual funds', 'mutual-funds'], ['Banks', 'banks'], ['Bonds', 'bonds'], ['Deposits', 'deposits'], ['EPF', 'epf'], ['NPS', 'nps'], ['PPF', 'ppf'], ['Gold', 'gold'], ['Loans', 'loans'], ['PMS', 'pms']];
 // line breaks are set by hand: 'lg' only breaks on wide screens, 'sm' only on phones
 const lines = [
-  ['The more you have,<br />the easier it is<br class="sm" /> to lose track.', '', 'There’s a lot you can own'],
-  ['I forgot about my<br />own EPF.', 'It’s my retirement fund, and I’d lost sight of it until I tracked it on INDmoney.'],
-  ['Wealth tracking<br class="sm" /> puts it all<br />in one place.', 'INDmoney now tracks ₹5,00,000&nbsp;Cr, for about 2.9M people a month.'],
-  ['Equity tracking', 'The Indian stocks you own, whichever broker you bought them with.', 'Let’s zoom into one'],
+  ['The more you have,<br />the easier it is<br class="sm" /> to lose track', '', 'There’s a lot you can own'],
+  ['I forgot about my<br />own EPF', 'It’s my retirement fund, and I’d lost sight of it until I tracked it on INDmoney'],
+  ['Wealth tracking<br class="sm" /> puts it all<br />in one place', 'INDmoney now tracks ₹5,00,000&nbsp;Cr, for about 2.9M people a month'],
+  ['Equity tracking', 'The Indian stocks you own, whichever broker you bought them with', 'Let’s zoom into one'],
 ];
 // a broker's coin, from the same mould as the assets
 const maker = (n) => `<img src="${HERE}equity/coins/broker-${n}.webp" alt="" width="640" height="640" decoding="async" />`;
@@ -36,20 +36,20 @@ export const equity = () => `<div class="eq">
     <div class="eq-coins" aria-hidden="true">${COINS.map(([, f], i) => `<div><i class="eq-coin">${CLOSE.includes(i) ? `<img src="${HERE}equity/coins/${f}.webp" alt="" width="640" height="640" decoding="async" />` : ''}<img src="${HERE}equity/coins/air-${f}.webp" alt="" width="640" height="640" decoding="async" /></i></div>`).join('')}</div>
   </div></section>
 
-  <section class="eq-ways" data-in><h2>There are two ways<br />to own a stock.</h2><p>Some people do both.</p>
+  <section class="eq-ways" data-in><h2>There are two ways<br />to own a stock</h2><p>Some people do both</p>
     <div class="eq-ways__row"><figure>${maker('indmoney')}<figcaption>Buy it on INDmoney</figcaption></figure><figure>${['zerodha', 'groww', 'angel'].map(maker).join('')}<figcaption>Buy it through another broker</figcaption></figure></div></section>
 
   ${problem(img, A)}
 
-  <section class="eq-goal"><p data-words><em>${words('We didn’t just want people to')}</em><br />${words('see their money.')}<br /><em>${words('We wanted them to')}</em><br />${words('understand it.')}</p></section>
+  <section class="eq-goal"><p data-words><em>${words('We didn’t just want people to')}</em><br />${words('see their money')}<br /><em>${words('We wanted them to')}</em><br />${words('understand it')}</p></section>
 
   ${changed(img)}
 
-  <section class="eq-result" data-result><div><p class="eq-tag">Impact</p><h2><span data-count>268K</span> people now track their stocks here every month.</h2><p>That’s up from 78K, more than three times as many.</p></div>
+  <section class="eq-result" data-result><div><p class="eq-tag">Impact</p><h2><span data-count>268K</span> people now track their stocks here every month</h2><p>That’s up from 78K, more than three times as many</p></div>
     <div class="eq-dots" aria-hidden="true">${Array.from({ length: 268 }, (_, i) => `<i${i < 78 ? ' class="was"' : ''}></i>`).join('')}</div></section>
   ${used(img)}
 
-  <section class="eq-more"><p class="eq-tag">What came next</p><h2>The other trackers<br class="lg" /> got the same design.</h2><p>Here’s how many more people use each one every month.</p><ul>${grew('+115%', 'Savings accounts', '82K → 177K', 's26-phone1', 's26-phone2')}${grew('+208.8%', 'Bonds', '33K → 102K', 's27-phone1', 's27-phone2')}${grew('+3%', 'Deposits', '96K → 99K', 's28-phone1', 's28-phone2')}${grew('+30%', 'New: gold, PPF, PMS and more', '76K → 100K', 'equity/ppf', 'equity/gold')}</ul></section>
+  <section class="eq-more"><p class="eq-tag">What came next</p><h2>The other trackers<br class="lg" /> got the same design</h2><p>Here’s how many more people use each one every month</p><ul>${grew('+115%', 'Savings accounts', '82K → 177K', 's26-phone1', 's26-phone2')}${grew('+208.8%', 'Bonds', '33K → 102K', 's27-phone1', 's27-phone2')}${grew('+3%', 'Deposits', '96K → 99K', 's28-phone1', 's28-phone2')}${grew('+30%', 'New: gold, PPF, PMS and more', '76K → 100K', 'equity/ppf', 'equity/gold')}</ul></section>
 </div>`;
 
 const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t;

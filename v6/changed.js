@@ -8,16 +8,16 @@ const go = (t, a, b) => inOut(part(t, a, b)), on = (t, a, b, f = 220) => part(t,
 
 /* ── the problem ── */
 const TILES = [
-  ['two', 'Stocks lived in two tabs,', 'so you never saw one total.'],
-  ['list', 'All Brokers was just a list:', 'a name and an amount, and little reason to open it again.'],
-  ['hid', 'The analytics were hidden', 'on a separate screen, away from your stocks.'],
+  ['two', 'Stocks lived in two tabs,', 'so you never saw one total'],
+  ['list', 'All Brokers was just a list:', 'a name and an amount, and little reason to open it again'],
+  ['hid', 'The analytics were hidden', 'on a separate screen, away from your stocks'],
 ];
 /* ── what we changed ── */
 const POINTS = [
-  ['Brokers went from<br />a list to tabs.', 'They used to be items in a list. Now each broker is a tab, and INDmoney sits right next to them.'],
-  ['Overall adds<br />them all up.', 'Your whole portfolio in one number. Tap a broker, and it gets a page of its own.'],
-  ['Go deeper,<br />or go wider.', 'Down to a single stock, or out to your whole family. The same tabs follow you everywhere.'],
-  ['A reason to keep<br />coming back.', 'The analytics sit right below your total, and answer what people ask next.'],
+  ['Brokers went from<br />a list to tabs', 'They used to be items in a list. Now each broker is a tab, and INDmoney sits right next to them'],
+  ['Overall adds<br />them all up', 'Your whole portfolio in one number. Tap a broker, and it gets a page of its own'],
+  ['Go deeper,<br />or go wider', 'Down to a single stock, or out to your whole family. The same tabs follow you everywhere'],
+  ['A reason to keep<br />coming back', 'The analytics sit right below your total, and answer what people ask next'],
 ];
 // each broker as a row, then as a tab: left, top, width, height in % of the phone
 const BROKERS = [
@@ -48,7 +48,7 @@ export function problem(img, A) {
     hid: `<div class="cl-phone cl-behind">${img('equity/insights', '')}<div class="eq-screen">${img('equity/analytics-long', '')}</div></div><div class="cl-phone">${img(S, 'The old Stocks tab, with no analytics on it')}<i class="cl-empty">No analytics here</i></div>
       <p class="cl-chip a">On another screen</p>`,
   };
-  return `<section class="cl" data-clips><p class="eq-tag">The problem</p><h2>Your stocks<br class="sm" /> were all over the place.</h2>
+  return `<section class="cl" data-clips><p class="eq-tag">The problem</p><h2>Your stocks<br class="sm" /> were all over the place</h2>
     <ul>${TILES.map(([k, h, t]) => `<li><div class="cl-tile cl-${k}">${clip[k]}</div><p><b>${h}</b> ${t}</p></li>`).join('')}</ul></section>`;
 }
 
