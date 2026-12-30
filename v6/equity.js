@@ -3,6 +3,7 @@
 import { opening } from './opening.js';
 import { netWorth, hero } from './networth.js';
 import { grew, mountGrew } from './grew.js';
+import { more, mountMore } from './more.js';
 import { pieces, onSight } from './reveal.js';
 import { changed, mountChanged } from './changed.js';
 import { problem, mountProblem } from './problem.js';
@@ -10,12 +11,12 @@ import { problem, mountProblem } from './problem.js';
 // (addresses are from this file, not from the page: V12 shows this case study too)
 const HERE = new URL('./', import.meta.url).href, A = new URL('../wealth-tracking/assets/', HERE).href, N = 'equity/';
 // real sizes, so nothing on the page jumps while the screens load
-const SIZE = { 'equity/old-zerodha': [652, 1348], 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [750, 8704], 'equity/holdings-long': [750, 2760], 'equity/family-long': [750, 3610], 'equity/insights': [756, 1564], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone1-dashboard': [756, 1564], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
+const SIZE = { 'equity/trackers/phone-savings': [756, 1564], 'equity/trackers/phone-bonds': [756, 1564], 'equity/trackers/phone-deposits': [756, 1564], 'equity/trackers/phone-gold': [756, 1564], 'equity/trackers/phone-us-stocks': [756, 1564], 'equity/trackers/phone-ppf': [756, 1564], 'equity/trackers/phone-pms': [756, 1564], 'equity/old-zerodha': [652, 1348], 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [750, 8704], 'equity/holdings-long': [750, 2760], 'equity/family-long': [750, 3610], 'equity/insights': [756, 1564], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone1-dashboard': [756, 1564], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
 const img = (n, alt, cls = '') => `<img src="${n.startsWith(N) ? `${HERE}${n}.png` : `${A}${n}@2x.png`}" alt="${alt}" width="${SIZE[n][0]}" height="${SIZE[n][1]}" decoding="async"${cls ? ` class="${cls}"` : ''} />`;
 
-// the coins are 3D renders from tools/coins.html. The first one is the hero of the story
 // the smaller numbers under the big one: before, after, unit, and what it is
 const FACTS = [[6.4, 9.8, '', 'visits per person a month,<br /> up from 6.4'], [15.7, 18.9, '%', 'opened a broker’s page,<br /> up from 15.7%'], [1.6, .5, '%', 'stopped tracking,<br /> down from 1.6%']];
+// the coins are 3D renders from tools/coins.html. The first one is the hero of the story
 const COINS = [['Equity', 'equity'], ['US stocks', 'us-stocks'], ['Mutual funds', 'mutual-funds'], ['Banks', 'banks'], ['Bonds', 'bonds'], ['Deposits', 'deposits'], ['EPF', 'epf'], ['NPS', 'nps'], ['PPF', 'ppf'], ['Gold', 'gold'], ['Loans', 'loans'], ['PMS', 'pms']];
 // line breaks are set by hand: 'lg' only breaks on wide screens, 'sm' only on phones
 const lines = [
@@ -51,6 +52,8 @@ export const equity = () => `<div class="eq">
     <ul class="eq-nums">${FACTS.map(([a, b, u, t]) => `<li data-in><b data-to="${a},${b},${u}">${b}${u}</b><span>${t}</span></li>`).join('')}</ul></section>
 
   ${grew(img)}
+
+  ${more(img, HERE)}
 </div>`;
 
 const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t;
@@ -76,7 +79,7 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
 
   if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) story.addEventListener('pointermove', (e) => { eye.tx = e.clientX / vw * 2 - 1; eye.ty = e.clientY / vh * 2 - 1; });
 
-  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]'), others = mountGrew(root, scroller, reduce), rest = $('[data-grew]'), before = mountProblem(root, scroller, reduce), was = $('[data-problem]');
+  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]'), others = mountGrew(root, scroller, reduce), rest = $('[data-grew]'), extra = mountMore(root, scroller, reduce), extras = $('[data-more]'), before = mountProblem(root, scroller, reduce), was = $('[data-problem]');
   function setLit(n) {
     if (n === lit) return; lit = n;
     dots.forEach((d, i) => d.classList.toggle('on', i < n)); count.textContent = `${n}K`;
@@ -160,7 +163,7 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
     if (reduce) return; focus();
     r = goal.getBoundingClientRect();
     if (r.bottom > 0 && r.top < vh) { const k = clamp((vh * .82 - r.top) / (vh * .5)) * said.length; said.forEach((w, i) => (w.style.opacity = mix(.16, 1, clamp(k - i)))); }
-    news.tick(ms, pinned(changes)); others.tick(pinned(rest)); before.tick(ms, pinned(was));
+    news.tick(ms, pinned(changes)); others.tick(pinned(rest)); extra.tick(pinned(extras)); before.tick(ms, pinned(was));
   }
 
   const setFacts = (k) => facts.forEach(([e, a, b, u]) => { e.textContent = `${mix(+a, +b, k).toFixed(1)}${u}`; });
@@ -182,5 +185,5 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   size(); document.fonts?.ready.then(size);
   const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.62, 0); }); ro.observe(scroller);
   setLit(reduce ? 268 : 78); placeCoins(reduce ? .62 : 0, 0); raf = requestAnimationFrame(frame);
-  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); news.stop(); others.stop(); ro.disconnect(); seen.disconnect(); unsee(); arrive.disconnect(); leave.disconnect(); };
+  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); news.stop(); others.stop(); extra.stop(); ro.disconnect(); seen.disconnect(); unsee(); arrive.disconnect(); leave.disconnect(); };
 }

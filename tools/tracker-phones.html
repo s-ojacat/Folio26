@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Tracker phones</title>
+<!-- Puts the tracker screens (v6/equity/trackers/*.png, exported from Figma) in the phone the case study uses, and saves the phones next to them as phone-*.png -->
+<body style="margin:0;background:#fff;display:flex;gap:10px"></body>
+<script type="module">
+const load = async (u) => { const i = new Image(); i.src = u; await i.decode(); return i; };
+const NAMES = ['savings', 'bonds', 'deposits', 'gold', 'us-stocks', 'ppf', 'pms'], phone = await load('../v6/equity/one-broker.png'), done = {};
+for (const n of NAMES) {
+  const shot = await load(`../v6/equity/trackers/${n}.png`), c = Object.assign(document.createElement('canvas'), { width: 756, height: 1564 }), g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+  g.drawImage(phone, 0, 0); g.save(); g.beginPath(); g.roundRect(28, 13, 700, 1538, 98); g.clip(); g.fillStyle = '#0c0c0c'; g.fillRect(0, 0, 756, 1564); g.drawImage(shot, 28, 13, 700, shot.naturalHeight * 700 / 750); g.restore();
+  g.save(); g.beginPath(); g.roundRect(270, 49, 217, 64, 32); g.clip(); g.drawImage(phone, 0, 0); g.restore();
+  c.style.cssText = 'height:700px;width:auto'; document.body.append(c); done[n] = c;
+}
+window.save = async (u) => { for (const n of NAMES) await fetch(`${u}phone-${n}.png`, { method: 'POST', body: await new Promise((r) => done[n].toBlob(r, 'image/png')) }); return 'saved'; };
+document.title = 'ready';
+</script>
