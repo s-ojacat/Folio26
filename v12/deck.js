@@ -110,7 +110,7 @@ export function deck({ reduce, fine, seek }) {
     box.style.setProperty('--cw', `${row.w}px`);      // the words are sized to the card
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${more ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
-    air?.resize(W, H); k = Math.min(W / 1920, H / 1080); rest = { x: W / 2 + 10 * k, y: H / 2 + 16 * k };      // (where the egg sits in the composition, style.css)
+    air?.resize(W, H); k = Math.min(W / 1920, H / 1080); rest = { x: W / 2 + 10 * k, y: H / 2 + 116 * k };      // (where the egg sits in the composition, style.css)
     grass?.resize(W, H); if (hello) hello.resize(); bye?.resize();
   }
 
