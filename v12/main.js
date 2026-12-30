@@ -41,11 +41,6 @@ function frame(t) {
 
 const seek = (p, o = {}) => { const y = PIN * p; if (lenis) lenis.scrollTo(y, { duration: .9, ...o }); else scrollTo(0, y); };
 const flight = deck({ reduce, seek, fine });
-// the line under the name: it takes you to the cards
-document.querySelector('.hero__ride').addEventListener('click', () => {
-  const y = yFor(plane);
-  if (lenis) lenis.scrollTo(y, { duration: 4.4, easing: (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) }); else scrollTo(0, y);
-});
 
 measure();
 scrollTo(0, 0);

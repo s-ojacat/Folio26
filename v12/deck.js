@@ -220,7 +220,7 @@ export function deck({ reduce, fine, seek }) {
   const album = photos(sec, end.querySelector('.desk__photos button')), cv = resume(sec, end.querySelector('.desk__resume button'));
   const stage = hero.querySelector('.stage'), part = (q) => hero.querySelector(q), puffs = [...sec.querySelectorAll('.drift')];
   // how much faster than the scroll each part of the first screen goes up: near things faster, far things slower
-  const LAYERS = [[part('.stage__name--first'), .56, 0], [part('.stage__name--last'), .56, 0], [part('.stage__hi'), .56, 0], [part('.stage__hey'), .62, 0]], ride = part('.hero__ride');
+  const LAYERS = [[part('.stage__name--first'), .56, 0], [part('.stage__name--last'), .56, 0], [part('.stage__hey'), .62, 0]];
   // the cloud in front of him: how wide (as a share of the height), where its middle is, seconds to cross, where it starts, how solid
   const PASS = [[.48, .72, 9, .55, .8]], passing = [...sec.querySelectorAll('.pass')];
   let travel = 0, pace = 1;
@@ -285,10 +285,9 @@ export function deck({ reduce, fine, seek }) {
         let t = surf, i = 0; while (i < 5 && t >= HOLD[i]) t -= HOLD[i++]; idle = surf ? 0 : idle + dt;
         const now = surf ? poses[i] : wind[Math.floor(idle / BREEZE) % wind.length]; if (now !== frame) { frame.classList.remove('is-on'); now.classList.add('is-on'); frame = now; } }
       const go = s < 1.1 ? Math.max(0, s) : 1.1;
-      LAYERS.forEach(([el, v, side], i) => { el.style.transform = go ? `translate(${px((side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; if (i < 3) { const off = go && said >= .78; el.style.transition = off ? 'none' : ''; el.style.opacity = off ? (1 - span(go, .01, .1)).toFixed(3) : ''; } });      // the name is gone as soon as you leave
-      ride.style.transform = go ? `translateY(${px(-go * 1.62 * H)}px)` : ''; ride.style.opacity = go ? (1 - span(go, .01, .1)).toFixed(3) : '';
+      LAYERS.forEach(([el, v, side], i) => { el.style.transform = go ? `translate(${px((side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; if (i < 2) { const off = go && said >= .78; el.style.transition = off ? 'none' : ''; el.style.opacity = off ? (1 - span(go, .01, .1)).toFixed(3) : ''; } });      // the name is gone as soon as you leave
       if (hello && s < 1.05) hello.draw(smooth(said) * (1 - smooth(span(s, .04, .7))), clock, ptr);      // scrolling blows it away
-      stage.classList.toggle('is-gone', s > 1.05); ride.style.visibility = s > .8 ? 'hidden' : '';
+      stage.classList.toggle('is-gone', s > 1.05);
     } else was = null;
     // clouds go past on the way down to the intro, closer than everything else
     puffs.forEach((el, i) => { const u = span(s, [.02, .16, .10][i], [.86, 1.12, .98][i]), on = u > 0 && u < 1 && !reduce; el.style.visibility = on ? 'visible' : 'hidden'; if (on) el.style.transform = `translate3d(${px((ptr.x * -14 + (u - .5) * [-90, 70, 50][i]))}px, ${px(H * mix(1.05, -1.25, u))}px, 0)`; });
