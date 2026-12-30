@@ -134,32 +134,5 @@ document.querySelectorAll('[data-odometer]').forEach((el) => {
   }, { threshold: 0.5 }).observe(el);
 });
 
-document.querySelectorAll('.cafe').forEach((cafe) => {
-  const list = cafe.querySelector('.cafe__list');
-  list.append(...[...list.children].map((n) => n.cloneNode(true)));   // seamless drift loop
-  if (reduce) { cafe.classList.add('has-cart'); return; }
-  const cart = cafe.querySelector('.cafe__cart span');
-  let count = 0, total = 0, timer = 0;
-  const add = () => {
-    const items = [...list.children].filter((it) => {
-      const r = it.getBoundingClientRect(), box = cafe.getBoundingClientRect();
-      return r.top > box.top + box.height * 0.2 && r.bottom < box.top + box.height * 0.7;
-    });
-    const it = items[Math.floor(Math.random() * items.length)];
-    if (!it) return;
-    it.classList.add('is-added');
-    it.querySelector('em').textContent = '1 +';
-    setTimeout(() => { it.classList.remove('is-added'); it.querySelector('em').textContent = 'ADD'; }, 1600);
-    count = count >= 4 ? 1 : count + 1;
-    total = count === 1 ? 0 : total;
-    total += parseInt(it.querySelector('span').textContent.replace(/\D/g, ''), 10);
-    cart.textContent = `${count} item${count > 1 ? 's' : ''} · ₹${total}`;
-    cafe.classList.add('has-cart');
-  };
-  new IntersectionObserver(([e]) => {
-    cafe.querySelector('.cafe__list').style.animationPlayState = e.isIntersecting ? 'running' : 'paused';
-    if (e.isIntersecting && !timer) { setTimeout(add, 900); timer = setInterval(add, 2600); }
-    else if (!e.isIntersecting && timer) { clearInterval(timer); timer = 0; }
-  }, { threshold: 0.4 }).observe(cafe);
-});
-
+// the Zepto Cafe card: the new page scrolls by itself, only while you can see it (style.css)
+document.querySelectorAll('.cafe-now').forEach((el) => new IntersectionObserver(([e]) => el.classList.toggle('is-seen', e.isIntersecting), { threshold: .3 }).observe(el));

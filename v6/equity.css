@@ -22,7 +22,7 @@
 .eq-fan { position: relative; width: clamp(210px, 25vw, 370px); margin: clamp(36px, 6vh, 64px) auto 0; container-type: inline-size; } .eq-fan img { display: block; width: 100%; height: auto; }
 .eq-face { position: relative; backface-visibility: hidden; }
 /* the live NetWorth screen (networth.js): a list that scrolls under the phone's own header, behind its tab bar */
-.nw { position: absolute; z-index: 1; left: 3.704%; top: 12.468%; width: 92.593%; height: 86.06%; overflow: hidden; border-radius: 0 0 13cqw 13cqw; background: #0c0c0c; }
+div.nw { position: absolute; z-index: 1; left: 3.704%; top: 12.468%; width: 92.593%; height: 86.06%; overflow: hidden; border-radius: 0 0 13cqw 13cqw; background: #0c0c0c; }
 .nw-page { position: absolute; inset: 0 0 auto; will-change: transform; } .nw-page img { display: block; width: 100%; height: auto; } .nw.is-down { -webkit-mask: linear-gradient(transparent, #000 5cqw); mask: linear-gradient(transparent, #000 5cqw); }
 .nw-num { position: absolute; display: flex; height: 1.2em; line-height: 1.2; white-space: nowrap; -webkit-mask: linear-gradient(transparent 4%, #000 20%, #000 82%, transparent 98%); mask: linear-gradient(transparent 4%, #000 20%, #000 82%, transparent 98%); } .nw-num > span { flex: none; height: 1.2em; background-size: .8em 15.6em; background-repeat: no-repeat; }
 .nw-part { position: absolute; left: 0; width: 100%; background: #0c0c0c; opacity: 0; }

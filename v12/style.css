@@ -123,3 +123,11 @@
 .lift { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .lifted { position: absolute; container-type: inline-size; pointer-events: none; transform-origin: 50% 50%; will-change: transform, opacity; }
 .lifted .card__metric { --sans: "GT America Extended", Archivo, "Helvetica Neue", Arial, sans-serif; }
+
+/* INDmoney's card: the number that rolls sits exactly on the one in the picture */
+.card--ind .nw__value { left: 11.1%; top: 19.75%; width: 47%; height: 4.1%; padding-left: .7cqw; background: #151515; font-size: 7.9cqw; letter-spacing: -.02em; }
+/* Zepto Cafe's card: the new page in a phone. It stops at the picks for you, the morning shelf and behind the scene, then goes back up */
+.cafe-now__screen { position: absolute; left: 3.5%; top: 1.5%; width: 93%; height: 97%; overflow: hidden; border-radius: 13.4cqw; background: #fdfdfd; } .cafe-now img { display: block; width: 100%; height: auto; } .cafe-now > img { position: relative; }
+.cafe-now__screen img { animation: cafe-now 13s cubic-bezier(.5, 0, .1, 1) infinite paused; } .is-seen > .cafe-now__screen img { animation-play-state: running; }
+@keyframes cafe-now { 0%, 14% { transform: none; } 22%, 36% { transform: translateY(-7.9%); } 44%, 58% { transform: translateY(-21.9%); } 67%, 84% { transform: translateY(-45%); } 95%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cafe-now__screen img { animation: none; } }

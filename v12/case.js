@@ -31,6 +31,7 @@ export function caseView({ reduce, aside }) {
   function lift(card, r) {
     const n = document.createElement('div'); n.className = 'lifted'; n.setAttribute('aria-hidden', 'true');
     n.append(...[...card.querySelector('.card__front').children].map((c) => c.cloneNode(true)));
+    const page = '.cafe-now__screen img', live = card.querySelector(page); if (live) Object.assign(n.querySelector(page).style, { animation: 'none', transform: getComputedStyle(live).transform });      // the copy stays where the page had scrolled to
     Object.assign(n.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
     const box = document.createElement('div'); box.className = 'lift'; box.append(n); el.append(box); return n;      // (the box is cut to the card's edge as that grows)
   }
