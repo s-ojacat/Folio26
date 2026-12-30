@@ -27,7 +27,7 @@ const words = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
 const grew = (n, name, from, was, now) => `<li data-in><div class="eq-pair">${was ? img(was, '') : ''}${img(now, `${name}: the new screen`)}</div><b>${n}</b><span>${name}</span><small>${from} people a month</small></li>`;
 
 export const equity = () => `<div class="eq">
-  <header class="cs-top eq-top"><h1>Wealth tracking</h1><p class="eq-lead">Everything you own, in one place on INDmoney</p>
+  <header class="cs-top eq-top"><div class="eq-co"><img src="${HERE}equity/mark-indmoney.svg" alt="" width="64" height="64" />INDmoney</div><h1>Wealth tracking</h1><p class="eq-lead">Everything you own, in one place on INDmoney</p>
     <div class="eq-fan"><div class="eq-turn"><div class="eq-face">${img('s23-phone2-indstocks', 'Equity tracking on INDmoney, scrolling from the portfolio value to the holdings, then through the Insights tab')}
       <div class="eq-screen eq-live" aria-hidden="true">${img('equity/holdings-long', '', 'eq-pane')}${img('equity/analytics-long', '', 'eq-pane')}<div class="eq-tabs">${img('equity/holdings-long', '')}${img('equity/analytics-long', '')}<i></i></div></div></div></div></div></header>
 

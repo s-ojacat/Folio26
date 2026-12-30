@@ -38,6 +38,7 @@ const dissolve = (el, by, blur, delay, step, duration) => {
 
 export function opening(head, wait, done) {
   let gone = false; const fan = head.querySelector('.eq-fan'), phone = fan.querySelector('.eq-turn'), face = phone.querySelector('.eq-face'), t0 = performance.now();
+  head.querySelector('.eq-co').animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 420, delay: wait, easing: 'cubic-bezier(.3, 0, .3, 1)', fill: 'backwards' });
   dissolve(head.querySelector('h1'), /\S/g, .22, wait, 18, 520);
   dissolve(head.querySelector('.eq-lead'), /\S+/g, .5, wait + 260, 20, 420);
   fan.style.opacity = 0; const load = boot(face);

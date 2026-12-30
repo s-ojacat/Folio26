@@ -15,7 +15,10 @@
 .eq-tag { font-size: 15px; font-weight: 500; letter-spacing: -.01em; color: #1f7f4c; }
 .eq figcaption { font-size: clamp(15px, 1.35vw, 19px); font-weight: 500; letter-spacing: -.02em; color: var(--grey); text-align: center; }
 
-.eq-top { padding-bottom: 0; } .eq-top .eq-lead { margin-top: clamp(12px, 1.3vw, 20px); padding-inline: 20px; font-size: clamp(19px, 1.9vw, 28px); letter-spacing: -.03em; color: #111214; text-wrap: balance; }
+.eq-top { padding-block: clamp(84px, 12.5vh, 122px) 0; }
+/* whose product it is */
+.eq-co { display: flex; align-items: center; justify-content: center; gap: .5em; margin-bottom: clamp(14px, 1.5vw, 22px); font-size: clamp(16px, 1.4vw, 20px); line-height: 1; letter-spacing: -.02em; color: #111214; } .eq-co img { width: 1.7em; height: 1.7em; }
+ .eq-top .eq-lead { margin-top: clamp(12px, 1.3vw, 20px); padding-inline: 20px; font-size: clamp(19px, 1.9vw, 28px); letter-spacing: -.03em; color: #111214; text-wrap: balance; }
 .eq-fan { position: relative; width: clamp(210px, 25vw, 370px); margin: clamp(36px, 6vh, 64px) auto 0; container-type: inline-size; } .eq-fan img { display: block; width: 100%; height: auto; }
 .eq-face { position: relative; backface-visibility: hidden; }
 /* the live screen (tour.js): two long screens side by side, and their tabs, which stick to the top */
