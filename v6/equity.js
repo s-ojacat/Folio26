@@ -6,7 +6,6 @@ import { grew, mountGrew } from './grew.js';
 import { pieces, onSight } from './reveal.js';
 import { changed, mountChanged } from './changed.js';
 import { problem, mountProblem } from './problem.js';
-import { used, mountUsed } from './used.js';
 
 // (addresses are from this file, not from the page: V12 shows this case study too)
 const HERE = new URL('./', import.meta.url).href, A = new URL('../wealth-tracking/assets/', HERE).href, N = 'equity/';
@@ -15,6 +14,8 @@ const SIZE = { 'equity/old-zerodha': [652, 1348], 'equity/logo-zerodha': [98, 98
 const img = (n, alt, cls = '') => `<img src="${n.startsWith(N) ? `${HERE}${n}.png` : `${A}${n}@2x.png`}" alt="${alt}" width="${SIZE[n][0]}" height="${SIZE[n][1]}" decoding="async"${cls ? ` class="${cls}"` : ''} />`;
 
 // the coins are 3D renders from tools/coins.html. The first one is the hero of the story
+// the smaller numbers under the big one: before, after, unit, and what it is
+const FACTS = [[6.4, 9.8, '', 'visits per person a month,<br /> up from 6.4'], [15.7, 18.9, '%', 'opened a broker’s page,<br /> up from 15.7%'], [1.6, .5, '%', 'stopped tracking,<br /> down from 1.6%']];
 const COINS = [['Equity', 'equity'], ['US stocks', 'us-stocks'], ['Mutual funds', 'mutual-funds'], ['Banks', 'banks'], ['Bonds', 'bonds'], ['Deposits', 'deposits'], ['EPF', 'epf'], ['NPS', 'nps'], ['PPF', 'ppf'], ['Gold', 'gold'], ['Loans', 'loans'], ['PMS', 'pms']];
 // line breaks are set by hand: 'lg' only breaks on wide screens, 'sm' only on phones
 const lines = [
@@ -46,8 +47,8 @@ export const equity = () => `<div class="eq">
   ${changed(img, HERE)}
 
   <section class="eq-result" data-result><div><p class="eq-tag">Impact</p><h2><span data-count>268K</span> people now track their stocks here every month</h2><p>That’s up from 78K, more than three times as many</p></div>
-    <div class="eq-dots" aria-hidden="true">${Array.from({ length: 268 }, (_, i) => `<i${i < 78 ? ' class="was"' : ''}></i>`).join('')}</div></section>
-  ${used(img)}
+    <div class="eq-dots" aria-hidden="true">${Array.from({ length: 268 }, (_, i) => `<i${i < 78 ? ' class="was"' : ''}></i>`).join('')}</div>
+    <ul class="eq-nums">${FACTS.map(([a, b, u, t]) => `<li data-in><b data-to="${a},${b},${u}">${b}${u}</b><span>${t}</span></li>`).join('')}</ul></section>
 
   ${grew(img)}
 </div>`;
@@ -67,7 +68,7 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
   const eq = $('.eq'), story = $('[data-story]'), result = $('[data-result]');
   const says = $$('.eq-lines > div'), coins = $$('.eq-coins > div');
-  const said = $$('[data-words] span'), goal = $('[data-words]'), dots = $$('.eq-dots i'), count = $('[data-count]');
+  const said = $$('[data-words] span'), goal = $('[data-words]'), dots = $$('.eq-dots i'), count = $('[data-count]'), facts = $$('.eq-nums b').map((e) => [e, ...e.dataset.to.split(',')]);
   let vw, vh, raf = 0, count0 = 0, lit = -1, line = -2;
   eq.classList.toggle('is-still', reduce);
   const size = () => { vw = scroller.clientWidth; vh = scroller.clientHeight; seat(); };
@@ -75,7 +76,7 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
 
   if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) story.addEventListener('pointermove', (e) => { eye.tx = e.clientX / vw * 2 - 1; eye.ty = e.clientY / vh * 2 - 1; });
 
-  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]'), unused = mountUsed(root, scroller, reduce), others = mountGrew(root, scroller, reduce), rest = $('[data-grew]'), before = mountProblem(root, scroller, reduce), was = $('[data-problem]');
+  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]'), others = mountGrew(root, scroller, reduce), rest = $('[data-grew]'), before = mountProblem(root, scroller, reduce), was = $('[data-problem]');
   function setLit(n) {
     if (n === lit) return; lit = n;
     dots.forEach((d, i) => d.classList.toggle('on', i < n)); count.textContent = `${n}K`;
@@ -162,11 +163,12 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
     news.tick(ms, pinned(changes)); others.tick(pinned(rest)); before.tick(ms, pinned(was));
   }
 
+  const setFacts = (k) => facts.forEach(([e, a, b, u]) => { e.textContent = `${mix(+a, +b, k).toFixed(1)}${u}`; });
   // the count runs from 78 to 268 when you reach the section, and a dot lands for every thousand people. It's reset once it's out of sight
-  const play = () => { cancelAnimationFrame(count0); setLit(78); const t0 = performance.now(); (function go(t) { const k = clamp((t - t0) / 1500); setLit(Math.round(mix(78, 268, 1 - (1 - k) ** 2))); if (k < 1) count0 = requestAnimationFrame(go); })(t0); };
+  const play = () => { cancelAnimationFrame(count0); setLit(78); setFacts(0); const t0 = performance.now(); (function go(t) { const k = clamp((t - t0) / 1500); setLit(Math.round(mix(78, 268, 1 - (1 - k) ** 2))); setFacts(1 - (1 - clamp((t - t0 - 500) / 1000)) ** 3); if (k < 1) count0 = requestAnimationFrame(go); })(t0); };
   let played = false;
   const arrive = new IntersectionObserver(([e]) => { if (e.isIntersecting && !played) { played = true; play(); } }, { root: scroller, rootMargin: '-55% 0px -44% 0px' });
-  const leave = new IntersectionObserver(([e]) => { if (!e.isIntersecting) { played = false; cancelAnimationFrame(count0); setLit(78); } }, { root: scroller });
+  const leave = new IntersectionObserver(([e]) => { if (!e.isIntersecting) { played = false; cancelAnimationFrame(count0); setLit(78); setFacts(0); } }, { root: scroller });
   if (!reduce) { arrive.observe(result); leave.observe(result); }
   const seen = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; e.target.classList.add('in'); seen.unobserve(e.target); }), { root: scroller, threshold: .3 });
   $$('[data-in]').forEach((n) => seen.observe(n));
@@ -175,10 +177,10 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   let unsee = () => {};
   if (!reduce) {
     says.forEach((e) => { const over = e.querySelector('.eq-over'); if (over) pieces(over, 0); pieces(e.querySelector('h2'), over ? 70 : 30); e.querySelectorAll('h2 + p').forEach((t) => pieces(t, 220)); });
-    unsee = onSight(['.eq-ways', '.eq-result', '.us'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 30], [`${q} h2 + p`, 180]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller);
+    unsee = onSight(['.eq-ways', '.eq-result'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 30], [`${q} h2 + p`, 180]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller);
   }
   size(); document.fonts?.ready.then(size);
   const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.62, 0); }); ro.observe(scroller);
   setLit(reduce ? 268 : 78); placeCoins(reduce ? .62 : 0, 0); raf = requestAnimationFrame(frame);
-  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); news.stop(); unused(); others.stop(); ro.disconnect(); seen.disconnect(); unsee(); arrive.disconnect(); leave.disconnect(); };
+  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); news.stop(); others.stop(); ro.disconnect(); seen.disconnect(); unsee(); arrive.disconnect(); leave.disconnect(); };
 }
