@@ -8,7 +8,7 @@
 .stage__name--first { left: 129px; } .stage__name--last { left: auto; right: 129px; }
 .stage__hi { left: 136px; top: 440px; font: 500 42px/normal var(--sans); font-stretch: 125%; letter-spacing: -.06em; color: #fff; }
 .ride .stage__hey { left: 180px; top: -48px; width: 1560px; height: 448.5px; will-change: transform; }
-.stage__egg { left: 540px; top: 318px; width: 860px; height: auto; will-change: transform; }
+.stage__egg { left: 540px; top: 292px; width: 860px; height: auto; will-change: transform; }
 .ride .hero__ride { top: auto; bottom: 8%; white-space: nowrap; color: #fff; font-stretch: 125%; letter-spacing: -.06em; }
 /* on the way up there's only the egg. The words slide out from it once it's up there */
 .stage__hi, .stage__name, .hero__ride { transition: opacity 600ms ease-out 120ms, translate 900ms cubic-bezier(.23, 1, .32, 1) 120ms; } .hero__ride { transition-delay: 320ms; }

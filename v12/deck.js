@@ -110,7 +110,7 @@ export function deck({ reduce, fine, seek }) {
     box.style.setProperty('--cw', `${row.w}px`);      // the words are sized to the card
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${more ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
-    air?.resize(W, H); k = Math.min(W / 1920, H / 1080); rest = { x: W / 2 + 10 * k, y: H / 2 + 69 * k };      // (where the egg sits in the composition, style.css)
+    air?.resize(W, H); k = Math.min(W / 1920, H / 1080); rest = { x: W / 2 + 10 * k, y: H / 2 + 61 * k };      // (where the egg sits in the composition, style.css)
     grass?.resize(W, H); if (hello) hello.resize(); bye?.resize();
   }
 
@@ -229,7 +229,7 @@ export function deck({ reduce, fine, seek }) {
     const t = 1 - (1 - flown) ** 2.1, left = 1 - t, wave = Math.sin(t * Math.PI * 2.6 + .5) * left ** .8 * H * .21;      // in from the left, in waves that die down
     let x = rest.x - left * (W * .5 + 620 * k), y = rest.y + wave, z = 1 - left * .22;
     // down with us, in one long curve, to its place over the intro
-    const e = smooth(span(s, .06, 1.02)), over = Math.min(.8, H * .148 / (581 * k)); if (e) { x = mix(x, W * .5, e) + Math.sin(e * Math.PI) * W * .23; y = mix(y, H * (W < 761 ? .155 : .160), e) + Math.sin(e * Math.PI) * H * .17; z = mix(z, over, 1 - (1 - e) ** 1.5); }
+    const e = smooth(span(s, .06, 1.02)), over = Math.min(.8, H * .148 / (618 * k)); if (e) { x = mix(x, W * .5, e) + Math.sin(e * Math.PI) * W * .23; y = mix(y, H * (W < 761 ? .155 : .160), e) + Math.sin(e * Math.PI) * H * .17; z = mix(z, over, 1 - (1 - e) ** 1.5); }
     // and away, up to the right
     const o = span(s, PILE - .12, PILE + .62); if (o) { x += o ** 1.6 * (W * .55 + 500 * k); y += Math.sin(o * Math.PI * 1.5) * H * .05 - o ** 2 * H * .10; z *= 1 + o * .5; }
     return { x, y, z };
