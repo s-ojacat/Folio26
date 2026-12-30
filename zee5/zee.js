@@ -1,0 +1,146 @@
+// Zee5, told the way the other two are (../v6/equity.js, ../zepto-cafe/cafe.js): white, one idea per screen, and the scroll sets the pace.
+// The story: you like what they're wearing → the shop goes inside the show → 16 people liked it, and misread it → what we changed → rewind the looks → what it was expected to make.
+// Words and figures are from Saksham's own case study (jamwall.framer.website/CLC-Case-Study). The first version is shown as it was; the final app is
+// redrawn here from its screens, so it stays sharp and can move. The clip, stills and product photos are from the same page.
+import { opening } from '../v6/opening.js';
+import { pieces, onSight } from '../v6/reveal.js';
+
+const A = new URL('./assets/', import.meta.url).href, FRAME = new URL('../zepto-cafe/assets/frame.webp', import.meta.url).href;
+const pic = (n, alt = '', w = 235, h = w) => `<img src="${A}${n}.jpg" alt="${alt}" width="${w}" height="${h}" decoding="async" />`;
+const phone = (inside) => `<div class="zc-screen">${inside}</div><img class="zc-frame" src="${FRAME}" alt="" width="756" height="1564" decoding="async" />`;
+const icon = (d, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"${extra}>${d}</svg>`;
+const I = {
+  bag: icon('<path d="M4.5 8h15l1.2 12.5H3.3z"/><path d="M8.3 8a3.7 3.7 0 0 1 7.4 0"/><path d="M12 17.6c-2-1.4-3.2-2.4-3.2-3.8a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8c0 1.4-1.2 2.4-3.2 3.8z"/>'),
+  heart: icon('<path d="M12 20C6.5 16 3.5 13 3.5 9.2A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2.2C20.5 13 17.5 16 12 20z"/>'),
+  close: icon('<path d="M5 5l14 14M19 5L5 19"/>'), out: icon('<path d="M10 5H5v14h14v-5M13 4h7v7M20 4l-9 9"/>'), info: icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>'),
+  like: icon('<path d="M7 11v9H3.5v-9zM7 11l4-7.5c1.7 0 2.5 1 2.2 2.7L12.7 9h6c1.3 0 2 1 1.7 2.2l-1.6 7c-.3 1.1-1 1.8-2.2 1.8H7"/>'), share: icon('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.8l7.4-4.5M8.3 13.2l7.4 4.5"/>'),
+  add: icon('<path d="M4 7h12M4 12h12M4 17h7M18 13v8M14 17h8"/>'), get: icon('<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>'), tick: icon('<path d="M4.5 12.5l5 5 10-11"/>'),
+};
+const SUIT = 'Pink Slim Fit Suit', RED = 'Red Net Embroidered Lehenga';
+const item = (n, t, cls = '') => `<div class="za-item ${cls}">${pic(n)}<div><p><i>Ad</i>Flipkart</p><b>${t}</b><p class="za-price"><strong>₹6,600</strong><s>₹8,400</s></p><span class="za-buy">Buy now${I.out}</span></div><span class="za-heart">${I.heart}</span></div>`;
+const show = `<div class="za-video">${pic('scene-1', '', 704, 384)}<video src="${A}show.mp4" muted loop playsinline preload="metadata" aria-hidden="true"></video></div>`;
+const bar = '<div class="za-bar"><b>9:41</b><span><svg viewBox="0 0 60 16" aria-hidden="true"><path d="M1 11h2.5v4H1zM5.5 8.5H8V15H5.5zM10 5.5h2.5V15H10zM14.5 2H17v13h-2.5z"/><path d="M27.5 15l3-3.5a4.5 4.5 0 0 0-6 0zM22.5 9a7.5 7.5 0 0 1 10 0l1.5-1.7a10 10 0 0 0-13 0zM19.5 5.5a12 12 0 0 1 16 0L37 4a14 14 0 0 0-19 0z"/><rect x="40.7" y="2.7" width="15.6" height="10.6" rx="3" fill="none" stroke="#fff" opacity=".5"/><rect x="42.2" y="4.2" width="12.6" height="7.6" rx="1.7"/></svg></span></div>';
+const tabs = `<div class="za-tabs"><span>${I.bag}Explore Looks</span><span>${I.heart}Wishlist</span><em></em></div>`;
+const banner = `<div class="za-banner">${pic('scene-1', '', 704, 384)}<p>Watch, shop and dress as<br />your favourite character!</p><span class="za-cta">${I.bag}Explore Looks</span><span class="za-line">${I.heart}Wishlist</span></div>`;
+// the final app: the player, and the looks that come up under it. data-at says what it's doing: watch, tap, shop, down, saved, wish
+const app = `<div class="za" data-at="watch">${bar}${show}
+  <div class="za-page"><h4>Kundali Bhagya</h4><p>E1211 • 06 Nov 2023 • 23m • Hindi <em>more</em></p><div class="za-acts"><span>${I.like}12k Likes</span><span>${I.share}Share</span></div><div class="za-btns"><span>${I.add}Watchlist</span><span>${I.get}Download</span></div>${banner}
+    <h5>Up next</h5><div class="za-next">${pic('scene-2', '', 704, 384)}${pic('scene-3', '', 360, 200)}${pic('scene-1', '', 704, 384)}</div></div>
+  <div class="za-sheet"><span class="za-x">${I.close}</span>${tabs}
+    <div class="za-looks"><div><p class="za-note">${I.info}Products will be cleared at the end of this episode.</p><h5>On-screen right now (10)</h5><div class="za-now">${item('suit-5', SUIT, 'is-card is-first')}${item('suit-1', SUIT, 'is-card')}</div><h5 class="za-was">Previously seen in the episode</h5>${item('lehenga-1', RED)}${item('lehenga-2', RED)}${item('suit-4', SUIT)}${item('suit-3', SUIT)}</div></div>
+    <div class="za-wish"><p class="za-note">${I.info}Your wishlist will be cleared at the end of this episode.</p>${item('suit-5', SUIT, 'is-saved')}</div>
+    <p class="za-toast">${I.tick}Added to your wishlist</p></div><i class="za-tap"></i></div>`;
+
+const TILES = [['suit-5', -.60, -.16, -7], ['lehenga-2', .58, -.27, 6], ['suit-1', -.47, .34, 5], ['suit-3', .66, .23, -5], ['lehenga-1', -.79, .20, -3], ['suit-4', .43, .45, 4], ['suit-2', .86, -.02, 9]];      // where the looks drift to: from the middle of the player, in its widths
+const STORY = [
+  ['You love what<br class="sm" /> they’re wearing', 'And the episode is still playing'],
+  ['So you pause, search<br />and lose the plot', 'By the time you find the jacket, you’ve stopped watching'],
+  ['We put the shop<br />inside the show', 'With one rule: the video never stops'],
+];
+// what people made of the first version. [screen, the part that's lit (left, top, width, height in %), side, where, what they thought, more]
+const READ = [
+  [0, [44, 18.9, 52, 7.7], 'r', 'The nudge', '“Buy” meant a plan', 'People thought we were selling a subscription, not the jacket'],
+  [0, [3.5, 56.2, 93, 18], 'l', 'The banner', 'It looked like an ad', 'It explained the idea well, once they’d stopped to read it'],
+  [0, [48, 47.2, 17, 7.8], 'r', 'The Shop button', 'One way in too many', 'Hardly anyone used it, and it added to the confusion'],
+  [1, [88, 38.5, 9, 4.2], 'l', 'The wishlist', 'They thought it was for keeps', 'It cleared after every session, and people didn’t expect that'],
+];
+const CHANGE = [
+  ['The nudge', 'Look first,<br />buy later', '“Buy what you see” became Explore the Look. The bag flips in, says its line and folds away'],
+  ['The banner', 'The cast sells<br />it better', 'It now shows the people you’re watching, so it reads as part of the show. The extra Shop button is gone'],
+  ['The list', 'This scene<br />comes first', 'What’s on screen now sits at the top. Everything from earlier in the episode waits below'],
+  ['The wishlist', 'Saved, one<br />tab away', 'No more going back to the banner. And it says upfront that it clears when the episode ends'],
+];
+// each scene keeps its own looks
+const SCENES = [['00:09', 'scene-1', [['suit-5', SUIT], ['suit-1', SUIT], ['suit-4', SUIT]]], ['00:15', 'scene-2', [['lehenga-2', RED], ['lehenga-1', RED], ['suit-2', SUIT]]], ['00:30', 'scene-3', [['saree-1', 'Bottle Green Designer Saree with Blouse'], ['saree-2', 'Green Designer Saree with Blouse'], ['lehenga-1', RED]]]];
+const say = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
+
+export const zee = () => `<div class="eq zc zv">
+  <header class="cs-top eq-top"><h1>Zee5</h1><p class="eq-lead">Shopping the outfits on screen,<br class="sm" /> <b>without leaving the show</b></p>
+    <div class="eq-fan"><div class="eq-turn"><div class="eq-face" role="img" aria-label="The Zee5 app: an episode plays, a bag on the video opens a list of the clothes in the scene, and the episode keeps playing">${phone(app)}</div></div></div></header>
+
+  <section class="zv-story" data-story data-beat="0"><div class="eq-pin">
+    ${STORY.map(([h, t]) => `<div class="zv-say"><h2>${h}</h2><p>${t}</p></div>`).join('')}
+    <div class="zv-stage"><div class="zv-player">${TILES.map(([n, x, y, r], i) => `<i class="zv-tile" style="--x:${x};--y:${y};--r:${r}deg;--n:${i}">${pic(n)}</i>`).join('')}<div class="zv-film">${show}</div><span class="zv-find">${icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>')}<b data-type></b></span></div></div>
+  </div></section>
+
+  <section class="eq-goal zv-quote"><p data-words><em>${say('“I subscribed for movies')}<br />${say('and series,')}</em> ${say('this is like')}<br />${say('a profit for us”')}</p><small>One of the 16 people we tested with, 29, Mumbai</small></section>
+
+  <section class="zv-read" data-read-it data-beat="0"><div class="eq-pin"><div class="zv-head"><p class="eq-tag">The first version</p><h2>They liked it,<br class="sm" /> and misread it</h2></div>
+    <div class="zv-read__phone"><div class="zc-phone">${phone(`<div class="zv-shots">${pic('first-player', 'The first version: a Buy what you see nudge on the video, a Shop button and a banner', 910, 1964)}${pic('first-list', 'The first product list: Shop the look, a stack of ads', 910, 1964)}</div>${READ.map(([, [l, t, w, h]]) => `<i class="zv-lit" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%"></i>`).join('')}`)}</div>
+      ${READ.map(([, [, t, , h], side, tag, b, more]) => `<p class="zv-note is-${side}" style="--y:${t + h / 2}"><small>${tag}</small><b>${b}</b><span>${more}</span></p>`).join('')}</div>
+  </div></section>
+
+  <section class="ch zv-ch" data-change data-beat="0"><div class="eq-pin"><div class="ch-say"><div>${CHANGE.map(([tag, h, t]) => `<div><p class="eq-tag">${tag}</p><h2>${h}</h2><p>${t}</p></div>`).join('')}</div><nav aria-label="What we changed">${CHANGE.map(([t]) => `<button type="button" aria-label="${t}"><i></i></button>`).join('')}</nav></div>
+    <div class="ch-stage"><div class="ch-cam"><div class="zc-phone zv-hand">${phone(app)}</div></div></div></div></section>
+
+  <section class="zv-time" data-time data-in><p class="eq-tag">One more round</p><h2>Rewind the looks,<br class="sm" /> not the show</h2><p>Finding an older look meant endless scrolling. Now every scene keeps its own, and the video plays on</p>
+    <div class="zv-time__stage"><div class="zc-phone">${phone(`<div class="za is-time" data-at="shop">${bar}${show}<div class="za-sheet"><span class="za-x">${I.close}</span>${tabs}<div class="za-scenes">${SCENES.map(([t, n]) => `<button type="button" aria-label="Looks from ${t}">${pic(n, '', 704, 384)}<b>${t}</b></button>`).join('')}</div>${SCENES.map(([, , list]) => `<div class="za-set">${list.map(([n, t]) => item(n, t, 'is-card')).join('')}</div>`).join('')}</div></div>`)}</div></div></section>
+
+  <section class="eq-result zv-end" data-result><div><p class="eq-tag">Projected impact</p><h2><b>₹1.5 Cr</b>in revenue, from the<br />Microsoft pilot alone</h2><p>These were our projections for the first stage. Flipkart’s catalogue and then ONDC were planned next</p></div>
+    <svg viewBox="0 0 400 320" role="img" aria-label="320 dots, one for every thousand leads">${Array.from({ length: 320 }, (_, n) => `<circle cx="${n % 20 * 20 + 10}" cy="${Math.floor(n / 20) * 20 + 10}" r="6.2" style="--d:${(n % 20 + Math.floor(n / 20)) * 24}ms"/>`).join('')}</svg>
+    <ul class="zc-nums"><li><b>3.2L</b><span>leads expected. Each dot is a thousand</span></li><li><b>₹50</b><span>expected from every lead</span></li><li><b>16</b><span>people tested it, aged 19 to 56</span></li></ul></section>
+</div>`;
+
+const clamp = (v) => Math.min(1, Math.max(0, v)), part = (p, a, b) => clamp((p - a) / (b - a)), rest = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export function mountZee(root, scroller, reduce, wait = 0) {
+  const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)], eq = $('.eq'), off = []; let gone = false, raf = 0, vh = 1;
+  eq.classList.toggle('is-still', reduce);
+  const watch = (els, opts, fn) => { const io = new IntersectionObserver((es) => es.forEach((e) => fn(e, io)), { root: scroller, ...opts }); els.forEach((e) => io.observe(e)); off.push(() => io.disconnect()); };
+
+  // the episode plays wherever you can see it, and only there
+  $$('video').forEach((v) => { v.muted = true; }); if (!reduce) watch($$('video'), { threshold: .05 }, ({ isIntersecting, target: v }) => { if (isIntersecting) v.play().then(() => v.classList.add('is-on')).catch(() => {}); else v.pause(); });
+
+  // an app that uses itself: [what it's doing, for how long]. One run at a time; start() begins again from the top
+  function user(za, steps) { let run = 0; return { async start() { const me = ++run; for (;;) for (const [at, ms] of steps) { if (me !== run || gone) return; za.dataset.at = at; if (!ms) return; await rest(ms); } }, stop() { run++; } }; }
+  const first = $('.eq-face .za'), demo = user(first, [['watch', 2600], ['tap', 420], ['shop', 1900], ['down', 2200], ['watch', 900]]); off.push(demo.stop);
+  const endOpening = reduce ? null : opening($('.eq-top'), wait, {
+    load(delay) { const rows = [first.querySelector('.za-video'), ...first.querySelector('.za-page').children].map((el, i) => el.animate([{ opacity: 0, transform: 'translateY(7cqw)', filter: 'blur(1.4cqw)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 560, delay: delay + 40 + i * 75, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' })); return rows.at(-1).finished; },
+    start: demo.start });
+
+  /* ── the story: the player, the looks that scatter, and the bag they end up in ── */
+  const story = $('[data-story]'), told = $$('.zv-say'), typed = $('[data-type]'); let sb = -1, typing = 0;
+  function tell(b) {
+    if (b === sb) return; sb = b; story.dataset.beat = b; told.forEach((e, i) => e.classList.toggle('on', reduce || i === b)); clearInterval(typing); const what = 'pink suit from that wedding scene'; typed.textContent = b === 1 ? '' : what;
+    if (b === 1) { let n = 0; typing = setInterval(() => { typed.textContent = what.slice(0, ++n); if (n >= what.length) clearInterval(typing); }, 46); }
+  }
+  off.push(() => clearInterval(typing));
+
+  /* ── what they made of it ── */
+  const read = $('[data-read-it]'), lits = $$('.zv-lit'), notes = $$('.zv-note'), shots = $('.zv-shots'); let rb = -1;
+  function point(b) { if (b === rb) return; rb = b; read.dataset.beat = b; lits.forEach((e, i) => e.classList.toggle('on', i === b)); notes.forEach((e, i) => e.classList.toggle('on', reduce || i === b)); shots.classList.toggle('is-list', b >= 0 && READ[b][0] === 1); }
+
+  /* ── what changed: the scroll picks the point, and the app shows it ── */
+  const change = $('[data-change]'), sayC = $$('.ch-say > div > div'), navC = $$('.zv-ch nav button'), hand = $('.zv-hand .za');
+  const PLAY = [[['watch', 0]], [['watch', 0]], [['tap', 380], ['shop', 1500], ['down', 2200], ['shop', 1600]], [['shop', 900], ['save', 480], ['saved', 1500], ['wish', 2600]]].map((s) => user(hand, s)); let cb = -1; off.push(() => PLAY.forEach((p) => p.stop()));
+  function alter(b) { if (b === cb) return; cb = b; change.dataset.beat = b; sayC.forEach((e, i) => e.classList.toggle('on', i === b)); navC.forEach((e, i) => { if (i === b) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); }); PLAY.forEach((p) => p.stop()); if (reduce) hand.dataset.at = ['watch', 'watch', 'shop', 'wish'][b]; else PLAY[b].start(); }
+  navC.forEach((n, i) => n.addEventListener('click', () => { if (reduce) return alter(i); const r = change.getBoundingClientRect(); scroller.scrollTo({ top: scroller.scrollTop + r.top - scroller.getBoundingClientRect().top + (r.height - vh) * (i + .5) / CHANGE.length, behavior: 'smooth' }); }));
+
+  /* ── the scenes: they take turns until you tap one ── */
+  const picks = $$('.za-scenes button'), sets = $$('.za-set'), strip = $('.za-scenes'); let turn = 0, mine = false;
+  function scene(i) { picks.forEach((e, n) => { e.classList.toggle('on', n === i); e.setAttribute('aria-pressed', n === i); }); sets.forEach((e, n) => e.classList.toggle('on', n === i)); strip.style.setProperty('--at', i); clearTimeout(turn); if (!reduce && !mine) turn = setTimeout(scene, 2600, (i + 1) % picks.length); }
+  picks.forEach((b, i) => b.addEventListener('click', () => { mine = true; scene(i); })); scene(0); clearTimeout(turn); off.push(() => clearTimeout(turn));
+  watch([$('[data-time]')], { threshold: .4 }, (e) => { clearTimeout(turn); if (e.isIntersecting) { if (!mine) scene(0); } });
+
+  watch($$('[data-in]'), { threshold: .3 }, (e, io) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  if (!reduce) {
+    watch([$('[data-result]')], { rootMargin: '-45% 0px -45% 0px' }, (e, io) => { if (e.isIntersecting) { e.target.classList.add('in'); io.disconnect(); } });
+    watch([change], { rootMargin: '-40% 0px -40% 0px' }, (e) => { if (e.isIntersecting) $('.zv-ch .ch-say').classList.add('in'); });
+    [...told, ...sayC].forEach((e) => { pieces(e.querySelector('h2'), 40); pieces(e.querySelector('h2 + p'), 220); });
+    off.push(onSight([['.zv-head .eq-tag', 0], ['.zv-head h2', 30], ['.zv-time .eq-tag', 0], ['.zv-time h2', 30], ['.zv-time h2 + p', 180]].map(([q, w]) => [$(q), w]), scroller));
+  } else $('.zv-ch .ch-say').classList.add('in');
+
+  /* one section at a time: whatever isn't in the middle of the screen is out of focus (as in V6) */
+  const slides = [...eq.children].map((el) => ({ el, on: el.querySelector(':scope > .eq-pin') || el, was: -1 })), end = slides.length - 1, goal = $('[data-words]'), words = $$('[data-words] span');
+  const through = (el) => { const r = el.getBoundingClientRect(); return r.bottom < 0 || r.top > vh ? null : clamp(-r.top / Math.max(1, r.height - vh)); };
+  function frame() {
+    raf = requestAnimationFrame(frame); vh = scroller.clientHeight; const box = slides.map(({ el }) => el.getBoundingClientRect());
+    slides.forEach((s, i) => { const k = Math.round(Math.max(i ? part(box[i].top / vh, .36, .76) : 0, i < end ? part(box[i].bottom / vh, .64, .24) : 0) * 24) / 24; if (k === s.was) return; s.was = k; s.on.style.opacity = k ? (1 - k).toFixed(3) : ''; s.on.style.filter = k && k < 1 ? `blur(${(k * 16).toFixed(1)}px)` : ''; });
+    let p = through(story); if (p !== null) tell(p < .26 ? 0 : p < .62 ? 1 : 2);
+    p = through(read); if (p !== null) point(Math.min(READ.length, Math.floor(p * (READ.length + .4) - .4 + 1)) - 1);
+    p = through(change); if (p !== null) alter(Math.min(CHANGE.length - 1, Math.floor(p * CHANGE.length)));
+    const r = goal.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) { const k = clamp((vh * .82 - r.top) / (vh * .5)) * words.length; words.forEach((w, i) => { w.style.opacity = .16 + .84 * clamp(k - i); }); }
+  }
+  tell(reduce ? 2 : 0); point(reduce ? 0 : -1); alter(0); if (!reduce) raf = requestAnimationFrame(frame);
+  return () => { gone = true; cancelAnimationFrame(raf); endOpening?.(); off.forEach((f) => f()); $$('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); }); };
+}

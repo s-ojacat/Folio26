@@ -1,14 +1,16 @@
-// V12 · the case studies, each opened from its card. INDmoney's is V6's (../v6/equity.js), loaded from there, so there's only one of it. Zepto Cafe's is ../zepto-cafe/cafe.js
+// V12 · the case studies, each opened from its card. INDmoney's is V6's (../v6/equity.js), loaded from there, so there's only one of it. Zepto Cafe's is ../zepto-cafe/cafe.js, and Zee5's ../zee5/zee.js
 // The card becomes the page: its surface grows from where it lies until it fills the screen, what's on it scales up and dissolves,
 // and then the case study's own opening plays. The cross, Escape and the browser's Back put it back into the card.
 // Each has an address (#case-indmoney), so it can be linked to; opened that way there's no card yet, and it's simply there.
 import { equity, mountEquity } from '../v6/equity.js';
 import { cafe, mountCafe } from '../zepto-cafe/cafe.js';
+import { zee, mountZee } from '../zee5/zee.js';
 
 // by the card's data-case
 const CASES = {
   wealth: { hash: '#case-indmoney', name: 'INDmoney', next: 'cafe', page: equity, mount: mountEquity, links: '<a class="cs-link" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a>' },
-  cafe: { hash: '#case-zepto-cafe', name: 'Zepto Cafe', page: cafe, mount: mountCafe, links: '' },
+  cafe: { hash: '#case-zepto-cafe', name: 'Zepto Cafe', next: 'zee', page: cafe, mount: mountCafe, links: '' },
+  zee: { hash: '#case-zee5', name: 'Zee5', page: zee, mount: mountZee, links: '' },
 };
 const linked = () => Object.values(CASES).find((c) => c.hash === location.hash);
 const GROW = 820, SHRINK = 640, MOVE = 'cubic-bezier(.45, 0, .1, 1)', OUT = 'cubic-bezier(.23, 1, .32, 1)';

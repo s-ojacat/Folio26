@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "sh tools/publish.sh",
+  "outputDirectory": "dist",
+  "redirects": [{ "source": "/v12/:path*", "destination": "/:path*", "permanent": false }]
+}
