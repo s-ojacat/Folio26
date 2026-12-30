@@ -1,6 +1,6 @@
-// V12 · where we land: grassy hills folding over each other, small white flowers, and a big cloud behind, in three.js. The grass moves
+// V12 · where we land: grassy hills folding over each other, small white flowers, and heaps of cloud behind, in three.js. The grass moves
 // in the wind. The man at the desk is a flat cut-out from the photo (assets/man.webp) on top of the middle hill, with the grass over his
-// feet. The clouds are drawn beforehand (tools/bake.html).
+// feet. The clouds are drawn here too, on a smaller picture of their own that's renewed every few frames: they only drift.
 import * as THREE from 'three';
 
 const TAN = Math.tan(17.5 * Math.PI / 180), EYE = 3.2, DESK = 10.8, WIDE = 1.34;      // DESK: how far off he sits, in metres. WIDE: how far past the screen the land goes
@@ -27,11 +27,11 @@ const LAND = `${PLACE}${NOISE}
 export async function hill(box, { small, reduce }) {
   const canvas = document.createElement('canvas'); canvas.className = 'field__hill';
   const out = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .5, 120);
-  const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL(`./assets/${f}`, import.meta.url).href); t.anisotropy = 4; return t; }, [man, cloud] = await Promise.all([load('man.webp'), load('sky.webp')]);
+  const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL(`./assets/${f}`, import.meta.url).href); t.anisotropy = 4; return t; }, man = await load('man.webp');
 
   // the shape of the land and the light on it: worked out once, on a map of the land laid out like the screen (r: height, g: sun, b: open sky)
   const map = new THREE.WebGLRenderTarget(1024, 768, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
-  const U = { T: { value: 0 }, asp: { value: 1 }, px: { value: .001 }, land: { value: map.texture }, cloud: { value: cloud }, lift: { value: 0 } }, flat = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, .99999, 1.); }';
+  const U = { T: { value: 0 }, asp: { value: 1 }, px: { value: .001 }, land: { value: map.texture }, cloud: { value: null }, lift: { value: 0 } }, flat = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, .99999, 1.); }';
   const mat = (o) => new THREE.ShaderMaterial({ uniforms: U, ...o }), quad = (m) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; return q; };
   const survey = new THREE.Scene(); survey.add(quad(new THREE.ShaderMaterial({ uniforms: { asp: U.asp }, vertexShader: flat, fragmentShader: `precision highp float; varying vec2 v; ${LAND}
     void main(){
@@ -81,10 +81,33 @@ export async function hill(box, { small, reduce }) {
       vec3 c = mix(vec3(.60,.70,.80), vec3(1.,.995,.97), s)*(.86+.14*smoothstep(.1,.7,r)); c = mix(c, mix(vec3(.62,.60,.25), vec3(.98,.82,.25), s), 1.-smoothstep(.13,.22,r)); gl_FragColor = vec4(c, o); }` }));
   flowers.frustumCulled = false; flowers.renderOrder = 2; scene.add(flowers);
 
-  // the sky, with the cloud standing still far behind (the hills move across it a little)
-  const sky = quad(mat({ depthWrite: false, vertexShader: flat, fragmentShader: `precision highp float; varying vec2 v; uniform float asp, lift, T; uniform sampler2D cloud;
-    void main(){ vec2 t = vec2((v.x*2.-1.)*asp, (v.y*2.-1.)+lift)*${TAN.toFixed(4)}; vec3 c = mix(vec3(.55,.77,.96), vec3(.23,.53,.90), smoothstep(-.02,.27,t.y));
-      vec2 q = vec2(t.x+.012*sin(T*.021), t.y - .05*step(asp,1.) - .026*step(asp,.62)); vec4 k = texture2D(cloud, vec2((q.x+.8)/1.6, (q.y+.06)/.30)); k.a *= step(q.y,.239); c = mix(c, k.rgb, k.a*.97); c = mix(c, vec3(.86,.93,1.), .30*smoothstep(.09,-.02,t.y)); gl_FragColor = vec4(c, 1.); }` }));
+  // the clouds: far heaps low along the hills, taller ones at both sides, and blue between them. Each is piled up from round puffs, white where the light
+  // reaches it and blue-grey where there's cloud above it. (premultiplied, so the soft edges have no dark line)
+  const air = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), weather = new THREE.Scene(), LOOK = `vec2 t = vec2((v.x*2.-1.)*asp, (v.y*2.-1.)+lift)*${TAN.toFixed(4)};`; U.cloud.value = air.texture;
+  weather.add(quad(new THREE.ShaderMaterial({ uniforms: { T: U.T, asp: U.asp, lift: U.lift }, depthTest: false, vertexShader: flat, fragmentShader: `precision highp float; varying vec2 v; uniform float T, asp, lift;
+    vec2 g2(vec2 i){ vec3 p = fract(vec3(i.xyx)*vec3(.1031,.1030,.0973)); p += dot(p, p.yzx+33.33); return fract((p.xx+p.yz)*p.zy)*2.-1.; }
+    float n2(vec2 p){ vec2 i = floor(p), f = p-i, u = f*f*f*(f*(f*6.-15.)+10.); return mix(mix(dot(g2(i),f), dot(g2(i+vec2(1,0)),f-vec2(1,0)), u.x), mix(dot(g2(i+vec2(0,1)),f-vec2(0,1)), dot(g2(i+vec2(1,1)),f-vec2(1,1)), u.x), u.y); }
+    const mat2 R = mat2(.80,.60,-.60,.80);
+    // round puffs with smaller ones on them
+    float puffs(vec2 p, int oct){ p += .30*vec2(n2(p*.9+vec2(T*.010,2.)), n2(p*.9+vec2(7.,T*.008))); float f = .55*n2(p*.6), a = .62; for (int i = 0; i < 6; i++) { if (i >= oct) break; float k = n2(p + float(i)*vec2(T*.010,-T*.012)); f += a*(i < 4 ? abs(k)*2.1-.42 : k); p = R*p*2.05+3.7; a *= .52; } return f; }
+    float heap(float x, float at, float wide){ x = (x-at)/(wide*(asp < 1. ? 1.7 : 1.)); return exp(-x*x)*(asp < 1. ? .74 : 1.); }
+    // how high the clouds stand at x (x is the same at the edges of a narrow screen as at the edges of a wide one)
+    float far(float x){ return .034 + .056*heap(x,-.23,.09) + .040*heap(x,.03,.08) + .058*heap(x,.23,.08) + .05*heap(x,-.55,.12); }
+    float near(float x){ return -.06 + .275*heap(x,-.45,.125) + .175*heap(x,-.30,.065) + .305*heap(x,.48,.135) + .175*heap(x,.33,.06); }
+    float deep(vec2 p, float n, int oct){ float x = p.x*max(1., 1.66/asp); return n < .5 ? (far(x)-p.y)*17. + puffs(vec2(p.x+T*.0004, p.y*1.25)*21.+4.3, oct)*.95 : (near(x)-p.y)*11. + puffs(vec2(p.x+T*.0007, p.y*1.15)*12.5+19.1, oct)*1.15; }
+    vec4 layer(vec4 back, vec2 p, float n){
+      float d = deep(p, n, 6); if (d < 0.) return back; float over = 0., s = n < .5 ? .0045 : .0075;
+      for (int i = 1; i < 6; i++) { float k = float(i); over += max(0., deep(p + vec2(-.38,.92)*s*(k*.6+k*k*.28), n, 4))*(.30+.12*k); }
+      float light = exp(-over*1.05), rim = 1.-smoothstep(0., .6, d); vec3 c = mix(vec3(.60,.725,.90), vec3(1.,.998,.99), clamp(light*1.2+.08+rim*.16, 0., 1.));
+      c = mix(c, vec3(.80,.90,.985), (n < .5 ? .30 : .06) + .42*smoothstep(.10,.0,p.y));      // the air in front of them, thicker low down
+      float a = smoothstep(0., n < .5 ? .34 : .42, d)*(n < .5 ? .94 : 1.); return vec4(mix(back.rgb, c, a), a + back.a*(1.-a));
+    }
+    void main(){ ${LOOK} if (t.y < -.03) { gl_FragColor = vec4(0.); return; }
+      // a few thin streaks, high up
+      float h = n2(vec2(t.x*3.2+T*.002, t.y*15.)+n2(t*9.)*.5+2.) + .5*n2(vec2(t.x*9., t.y*34.)+5.); float w = smoothstep(.12,.75,h)*.17*smoothstep(.12,.20,t.y)*smoothstep(.325,.27,t.y - lift*.315); vec4 c = vec4(vec3(w), w);
+      c = layer(c, t, 0.); c = layer(c, t, 1.); gl_FragColor = c; }` })));
+  const sky = quad(mat({ depthWrite: false, vertexShader: flat, fragmentShader: `precision highp float; varying vec2 v; uniform float asp, lift; uniform sampler2D cloud;
+    void main(){ ${LOOK} vec3 c = mix(vec3(.62,.82,.975), vec3(.23,.53,.90), smoothstep(-.02,.25,t.y)); vec4 k = texture2D(cloud, v); gl_FragColor = vec4(c*(1.-k.a) + k.rgb, 1.); }` }));
   sky.renderOrder = 3; scene.add(sky);
 
   const tall = 1.38, him = new THREE.Mesh(new THREE.PlaneGeometry(tall * man.image.width / man.image.height, tall), new THREE.ShaderMaterial({ uniforms: { map: { value: man } }, transparent: true, depthWrite: false,
@@ -92,21 +115,21 @@ export async function hill(box, { small, reduce }) {
     fragmentShader: 'precision highp float; uniform sampler2D map; varying vec2 v; void main(){ vec4 t = texture2D(map, v); gl_FragColor = vec4(t.rgb*mix(.70, 1., smoothstep(0., .16, v.y)), t.a); }' }));
   him.renderOrder = 4; scene.add(him);
 
-  let W = 1, H = 1, q = 1, slow = .01, wait = 30, shape = 0; const spot = new Float32Array(4), half = new Uint16Array(4);
+  let W = 1, H = 1, q = 1, slow = .01, wait = 30, shape = 0, turn = 0; const spot = new Float32Array(4), half = new Uint16Array(4);
   const dpr = () => Math.min(devicePixelRatio, 1.75) * q, fit = () => { out.setPixelRatio(dpr()); out.setSize(W, H, false); U.px.value = TAN / (H * dpr()); };
   const at = new THREE.Vector3(), wide = tall * man.image.width / man.image.height;
   const api = {
     // where a point of the picture of the man is on the screen, in px (u, v: 0 → 1, from its top left)
     where(u, v) { at.set((u - .5) * wide, him.position.y + (.5 - v) * tall, -DESK).project(cam); return [(at.x + 1) / 2 * W, (1 - at.y) / 2 * H]; },
     resize(w, h) {
-      [W, H] = [w, h]; cam.aspect = U.asp.value = w / h; cam.updateProjectionMatrix(); fit();
+      [W, H] = [w, h]; cam.aspect = U.asp.value = w / h; cam.updateProjectionMatrix(); fit(); air.setSize(Math.round(w * (w < 761 ? 1.4 : .85)), Math.round(h * (w < 761 ? 1.4 : .85))); turn = 0;
       U.lift.value = w < 761 ? .24 : .02; cam.projectionMatrix.elements[9] = U.lift.value; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();      // on a phone the horizon sits lower, under the folders
       if (shape !== cam.aspect) { shape = cam.aspect; out.setRenderTarget(map); out.render(survey, cam); const v = (Math.pow(DESK, -.5) - .548) / (.152 - .548); out.readRenderTargetPixels(map, 512, Math.round(v * 768), 1, 1, half); out.setRenderTarget(null); spot[0] = THREE.DataUtils.fromHalfFloat(half[0]); him.position.set(0, spot[0] + tall / 2 - .05, -DESK); }
     },
     // high: how far we still have to come down, 1 → 0
     render(dt, clock, ptr, high) {
       if (!reduce && (wait -= 1) < 0) { slow = slow * .95 + dt * .05; if (slow > .036 && q > .55) { q -= .15; slow = .012; wait = 30; fit(); } }
-      U.T.value = clock; cam.position.set(ptr.x * .30, EYE + high * 1.6 - ptr.y * .06, 0); out.render(scene, cam);
+      U.T.value = clock; if (turn++ % 4 === 0) { out.setRenderTarget(air); out.render(weather, cam); out.setRenderTarget(null); } cam.position.set(ptr.x * .30, EYE + high * 1.6 - ptr.y * .06, 0); out.render(scene, cam);
     },
   };
   api.resize(box.clientWidth, box.clientHeight); await out.compileAsync(scene, cam); api.render(.01, 20, { x: 0, y: 0 }, 0);      // once now, so the landing doesn't wait for it
