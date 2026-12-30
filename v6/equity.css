@@ -21,11 +21,16 @@
  .eq-top .eq-lead { margin-top: clamp(12px, 1.3vw, 20px); padding-inline: 20px; font-size: clamp(19px, 1.9vw, 28px); letter-spacing: -.03em; color: #111214; text-wrap: balance; }
 .eq-fan { position: relative; width: clamp(210px, 25vw, 370px); margin: clamp(36px, 6vh, 64px) auto 0; container-type: inline-size; } .eq-fan img { display: block; width: 100%; height: auto; }
 .eq-face { position: relative; backface-visibility: hidden; }
-/* the live screen (tour.js): two long screens side by side, and their tabs, which stick to the top */
+/* the live NetWorth screen (networth.js): a list that scrolls under the phone's own header, behind its tab bar */
+.nw { position: absolute; z-index: 1; left: 3.704%; top: 12.468%; width: 92.593%; height: 86.06%; overflow: hidden; border-radius: 0 0 13cqw 13cqw; background: #0c0c0c; }
+.nw-page { position: absolute; inset: 0 0 auto; will-change: transform; } .nw-page img { display: block; width: 100%; height: auto; } .nw.is-down { -webkit-mask: linear-gradient(transparent, #000 5cqw); mask: linear-gradient(transparent, #000 5cqw); }
+.nw-num { position: absolute; display: flex; height: 1.2em; line-height: 1.2; white-space: nowrap; -webkit-mask: linear-gradient(transparent 4%, #000 20%, #000 82%, transparent 98%); mask: linear-gradient(transparent 4%, #000 20%, #000 82%, transparent 98%); } .nw-num > span { flex: none; height: 1.2em; background-size: .8em 15.6em; background-repeat: no-repeat; }
+.nw-part { position: absolute; left: 0; width: 100%; background: #0c0c0c; opacity: 0; }
+.nw-nav { position: absolute; inset: auto 0 0; height: 30.5cqw; background: linear-gradient(transparent, #0c0c0c 32%); } .nw-nav > span { position: absolute; left: 3.7cqw; top: 9.79cqw; width: 85.32cqw; height: 14.55cqw; border-radius: 7.3cqw; background-size: 100cqw auto; background-position: -7.4cqw -183.2cqw; }
+/* two long screens side by side, and their tabs, which stick to the top */
 .eq-live .eq-pane { position: absolute; left: 0; top: 0; will-change: transform; } .eq-live .eq-pane + .eq-pane { transform: translateX(100%); }
 .eq-tabs { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 750 / 105; overflow: hidden; transform: translateY(1095.24%); background: #0c0c0c; will-change: transform; }
 .eq-tabs img { position: absolute; left: 0; top: 0; transform: translateY(-41.667%); } .eq-tabs img + img { transform: translateY(-13.212%); opacity: 0; }
-.eq-turn .eq-tabs i { left: 38.8%; top: 50%; width: 13cqw; height: 13cqw; margin: -6.5cqw 0 0 -6.5cqw; border-radius: 50%; background: rgba(255, 255, 255, .34); opacity: 0; transform-origin: 50% 50%; }
 /* the phone while it turns (opening.js): the screen is the front of a box, and it turns about the middle of its depth */
 .eq-turn { position: relative; transform-style: preserve-3d; transform-origin: 50% 50% calc(var(--deep, 0cqw) / -2); } .eq-turn i { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .eq-band { background: linear-gradient(#77797e, #f4f4f5 5%, #d3d4d7 13%, #bdbfc3 48%, #cbccd0 84%, #f1f1f3 94%, #7d7f84); } .eq-band i { top: 31%; height: 38%; border-radius: 99px; background: linear-gradient(#8d8f94, #f3f3f4 16%, #d0d1d4 60%, #a2a4a9); box-shadow: 0 0 0 .25cqw rgba(40, 42, 48, .42); }
@@ -149,18 +154,21 @@
 .ch-phone { position: relative; width: min(38vh, 62%); container-type: inline-size; transform-origin: 50% 0; will-change: transform; } .ch-phone > img { display: block; width: 100%; height: auto; } .ch-phone > img:not(:first-child) { position: absolute; inset: 0; opacity: 0; }
 .ch-body .eq-pane + .eq-pane + .eq-pane { transform: none; opacity: 0; box-shadow: 0 50cqw #0c0c0c; } .ch .eq-row { opacity: 0; }
 /* the questions float over the phone, one at a time: one line and one line under it */
-.ch-note { position: absolute; z-index: 6; left: 50%; bottom: 9%; width: max-content; min-width: 116%; padding: 15px 24px 16px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px rgba(17, 18, 20, .05), 0 6px 14px rgba(17, 18, 20, .14), 0 26px 54px rgba(17, 18, 20, .3); text-align: center; white-space: nowrap; opacity: 0; pointer-events: none; } .ch-note b { display: block; font-weight: 500; font-size: clamp(18px, 1.6vw, 25px); line-height: 1.18; letter-spacing: -.03em; color: #111214; } .ch-note span { display: block; margin-top: 4px; font-size: clamp(14px, 1.1vw, 17px); line-height: 1.35; letter-spacing: -.01em; color: var(--grey); }
-/* the mini apps, waiting beside the phone, and the pieces of NetWorth that light up as they land */
-.ch-lit { position: absolute; inset: 0; } .ch-lit .cl-lift { z-index: 1; border-radius: 4cqw; box-shadow: none; }
-.ch-app { position: absolute; z-index: 5; display: grid; justify-items: center; gap: 2cqw; opacity: 0; will-change: transform; } .ch-app i { display: grid; place-items: center; width: 20cqw; height: 20cqw; border-radius: 5.4cqw; background: #fff; box-shadow: 0 0 0 1px rgba(17, 18, 20, .05), 0 5px 14px rgba(17, 18, 20, .10), 0 16px 34px rgba(17, 18, 20, .12); }
-.ch-app img { display: block; width: 88%; height: auto; } .ch-app span { font-size: max(11px, 4cqw); line-height: 1; letter-spacing: -.01em; white-space: nowrap; color: var(--grey); }
+.ch-note { position: absolute; z-index: 6; left: 50%; bottom: 8.5%; display: flex; align-items: center; gap: clamp(11px, .95vw, 15px); width: max-content; padding: clamp(10px, .85vw, 13px); padding-right: clamp(20px, 1.8vw, 28px); border-radius: clamp(21px, 1.8vw, 28px); background: #fff; box-shadow: 0 0 0 .5px rgba(17, 18, 20, .08), 0 14px 34px -8px rgba(17, 18, 20, .28); white-space: nowrap; opacity: 0; pointer-events: none; }
+.ch-note svg { flex: none; width: clamp(40px, 3.3vw, 50px); height: auto; padding: clamp(9px, .8vw, 12px); border-radius: clamp(12px, 1vw, 15px); background: #111214; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; } .ch-note p { font-size: inherit; }
+.ch-note b { display: block; font-weight: 500; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.2; letter-spacing: -.025em; color: #111214; } .ch-note span { display: block; margin-top: 2px; font-size: clamp(13px, 1vw, 15.5px); line-height: 1.25; letter-spacing: -.01em; color: #6b6b71; }
+/* the mini apps, waiting beside the phone */
+.ch-net-live .nw-part { background: #0c0c0c; } .ch-net-live { position: absolute; inset: 0; opacity: 0; }
+.ch-app { position: absolute; z-index: 5; display: grid; justify-items: center; gap: 1.4cqw; opacity: 0; will-change: transform; } .ch-app img { display: block; width: 25cqw; height: auto; } .ch-app span { font-size: max(11px, 4cqw); line-height: 1; letter-spacing: -.01em; white-space: nowrap; color: var(--grey); }
+/* All Brokers: its row in the list becomes the page. The layer is as big as the phone, and cut to the row */
+.ch-grow { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #17181a; opacity: 0; will-change: clip-path; } .ch-grow .cl-lift { z-index: 1; mix-blend-mode: lighten; border-radius: 0; will-change: transform, opacity; } .ch-grow > img { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: auto; opacity: 0; }
 .is-still .ch { height: auto; } .is-still .ch .eq-pin { height: 100vh; }
 @media (max-width: 760px) {
   .eq .cl h2 { font-size: min(6.2vw, 40px); }
   .cl ul { grid-template-columns: minmax(0, 1fr); gap: 40px; } .cl li > p { margin-top: 14px; }
   .cl .cl-tile :is(.cl-lift, .cl-chip, .cl-tap, .cl-empty, .cl-slide > div, .cl-phone):is(.cl-lift, .cl-chip, .cl-tap, .cl-empty, .cl-slide > div, .cl-phone) { animation-delay: 0s; } .cl li:not(.seen) .cl-tile :is(.cl-lift, .cl-chip, .cl-tap, .cl-empty, .cl-slide > div, .cl-phone):is(.cl-lift, .cl-chip, .cl-tap, .cl-empty, .cl-slide > div, .cl-phone) { animation-name: none; }
   .ch .eq-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 4px; padding: 84px 16px 20px; } .ch-say { padding-inline: 4px; } .ch-say > div { height: 158px; } .ch-say h2 + p { margin-top: 10px; } .drawer .ch nav button { padding: 10px 0; } .ch nav button::before { inset-block-start: 10px; }
-  .ch-phone { width: min(66%, 26vh); } .ch-note { padding: 12px 18px 13px; }
+  .ch-phone { width: min(66%, 26vh); }
 }
 
 .ch-tog { position: absolute; inset: 0; z-index: 4; opacity: 0; isolation: isolate; clip-path: inset(7.86% 29.24% 88.88% 29.23% round 4cqw); background: #111; }
@@ -180,9 +188,6 @@
 @media (min-width: 761px) { .eq:not(.is-still) :is(.cl, .eq-more) li:nth-child(2) { transition-delay: 90ms; } .eq:not(.is-still) :is(.cl, .eq-more) li:nth-child(3) { transition-delay: 180ms; } .eq:not(.is-still) .eq-more li:nth-child(4) { transition-delay: 270ms; } }
 
 /* the first phone's screen, loading (boot.js) */
-.eq-boot { position: absolute; inset: 0; z-index: 3; overflow: hidden; background: #0c0c0c; } .eq-boot > div { position: absolute; left: 0; width: 100%; overflow: hidden; } .eq-boot img { position: absolute; left: 0; }
-.eq-lid { position: absolute; left: 3.9%; top: 14.2%; width: 92.2%; height: 5.3%; background: #0c0c0c; }
-.eq-turn .eq-boot > i { width: 2.6cqw; height: 2.6cqw; margin: -1.3cqw 0 0 -1.3cqw; border-radius: 50%; background: #d9ffe9; box-shadow: 0 0 0 1.3cqw rgba(32, 211, 145, .3), 0 0 6cqw 1cqw rgba(32, 211, 145, .55); }
 
 /* ── the people who came used it more (used.js): three facts, shown one of three ways ── */
 .us { position: relative; overflow-anchor: none; padding: 96px var(--pad) 60px; } .eq:not(.is-still) .us { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }

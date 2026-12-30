@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><title>NetWorth list renderer</title>
+<!-- Makes two pictures for the INDmoney case study (v6/networth.js), from the NetWorth screen in wealth-tracking/assets:
+     networth-long.png  the screen's content as one long page: the numbers that roll are left out, and the list goes on past US Stocks.
+                        The rows from Real Estate down are drawn here, as the design we have stops there. Swap in the real screen when there is one
+     networth-digits.png  0–9, 0 again (so 9 rolls on to 0), comma and ₹, one under the other, for the rolling numbers. Its widths are printed by facts() -->
+<body style="margin:0;background:#444"><canvas id="long"></canvas><canvas id="digits"></canvas></body>
+<script type="module">
+const X = 28, Y = 195, W = 700, END = 1980, BG = '#0c0c0c', load = async (u) => { const i = new Image(); i.src = u; await i.decode(); return i; };
+for (const f of ['regular', 'medium']) { const x = new FontFace(`basier-${f}`, `url(../wealth-tracking/fonts/basier-${f}.ttf)`); await x.load(); document.fonts.add(x); }
+const shot = await load('../wealth-tracking/assets/s23-phone1-dashboard@2x.png'), groww = await load('../v6/equity/logo-groww.png'), zerodha = await load('../v6/equity/logo-zerodha.png');
+const raw = Object.assign(document.createElement('canvas'), { width: 756, height: 1564 }).getContext('2d', { willReadFrequently: true }); raw.drawImage(shot, 0, 0);
+// where the light pixels of a piece of the screen are, column by column
+function ink(x, y, w, h) { const d = raw.getImageData(x, y, w, h).data, runs = []; let on = null, top = h, bottom = 0;
+  for (let i = 0; i < w; i++) { let hit = false; for (let j = 0; j < h; j++) if (d[(j * w + i) * 4] > 110) { hit = true; top = Math.min(top, j); bottom = Math.max(bottom, j); } if (hit && !on) runs.push(on = [x + i, x + i]); if (hit) on[1] = x + i; else on = null; } return { runs, top: y + top, bottom: y + bottom }; }
+const NUM = { total: [84, 312, 340, 62, '1,15,79,100'], invested: [54, 780, 270, 46, '1,12,40,000'], stocks: [490, 898, 160, 34, '32,98,890'], funds: [490, 1053, 160, 34, '18,42,600'], us: [490, 1208, 160, 34, '6,15,400'] };
+const m = document.createElement('canvas').getContext('2d'), width = (s, z) => { m.font = `${z}px basier-medium`; const t = m.measureText(s); return { ink: t.actualBoundingBoxRight + t.actualBoundingBoxLeft, left: -t.actualBoundingBoxLeft, all: t.width }; };
+const fit = {}; for (const [k, [x, y, w, h, s]] of Object.entries(NUM)) { const i = ink(x, y, w, h), rupee = i.runs[0], first = i.runs[1][0], last = i.runs.at(-1)[1] + 1, size = 100 * (last - first) / width(s, 100).ink; fit[k] = { size: +size.toFixed(2), rupee, first, last, top: i.top, bottom: i.bottom, start: +(first - width(s, size).left).toFixed(2), base: +(i.bottom + 1 - m.measureText(',').actualBoundingBoxDescent).toFixed(2) }; }
+window.facts = () => ({ fit, em: Object.fromEntries([...'0123456789,'].map((c) => [c, +(width(c, 1000).all / 1000).toFixed(4)])) });
+
+const c = document.querySelector('#long'), g = c.getContext('2d'); c.width = W; c.height = END - Y; g.fillStyle = BG; g.fillRect(0, 0, W, END); g.translate(-X, -Y);
+g.drawImage(shot, X, Y, W, 1324 - Y, X, Y, W, 1324 - Y);
+// the rolling numbers come out
+for (const k in fit) { const { rupee, last, top, bottom } = fit[k]; g.fillStyle = k === 'total' ? '#151515' : BG; g.fillRect(rupee[0] - 4, top - 5, last - rupee[0] + 8, bottom - top + 14); }
+const ROW = 155, GREEN = '#20d391', from = fit.stocks, text = (s, f, z, x, y, fill) => { g.font = `${z}px basier-${f}`; g.fillStyle = fill; g.fillText(s, x, y); };
+const right = (s, f, z, x, y, fill) => { g.font = `${z}px basier-${f}`; const w = g.measureText(s).width; text(s, f, z, x - w, y, fill); return x - w; };
+const glyph = { home: 'M4 11.6L12 5l8 6.600V20h-5.500v-5h-5v5H4z', gold: 'M8.900 5h6.200l1.700 5.500H7.200zM4.700 12.500h5.600L11.700 19H2.900zM13.700 12.500h5.600L21.100 19h-8.700z', epf: 'M12 3.500l7.500 2.700v5.500c0 4.400-2.900 7.500-7.500 9.200-4.600-1.700-7.500-4.800-7.500-9.200V6.200z' };
+[['Real Estate', '35.8% allocation', '40,20,000', '6.1%', 'home'], ['Gold & Silver', '7.5% allocation', '8,43,000', '9.4%', 'gold'], ['EPF', '5.5% allocation', '6,20,110', '8.25%', 'epf'], ['All Brokers', 'INDmoney, Groww, Zerodha', '32,98,890', '11.2%']].forEach(([name, sub, value, up, icon], i) => {
+  const y = 1322 - 1012 + i * ROW, o = i * ROW + 310;      // (o: how far below the IND Stocks row this one is)
+  g.drawImage(shot, 670, 915, 28, 45, 670, 915 + o + ROW, 28, 45); g.drawImage(shot, 57, 1010, 642, 5, 57, 1010 + o + ROW, 642, 5);      // its arrow, and the line under it
+  const b = o + ROW; text(name, 'medium', from.size, 140, 924 + b, '#dedede'); text(sub, 'regular', 23, 140, 971 + b, '#a3a3a6');
+  const l = right(value, 'medium', from.size, from.last + .5, 924 + b, '#fff'), r = from.rupee; g.drawImage(shot, r[0] - 2, from.top - 5, r[1] - r[0] + 5, 34, l - (from.start - r[0]) - 2, from.top - 5 + b, r[1] - r[0] + 5, 34);
+  const p = right(up, 'medium', 23, from.last, 970 + b, GREEN); g.beginPath(); g.moveTo(p - 21, 969 + b); g.lineTo(p - 2, 969 + b); g.lineTo(p - 11.5, 952.5 + b); g.fill();
+  if (icon) {      // the IND Stocks coin, with another symbol on its face
+    g.drawImage(shot, 58, 903, 62, 64, 58, 903 + b, 62, 64); const f = g.createLinearGradient(75, 912 + b, 108, 958 + b); f.addColorStop(0, '#f1f8f8'); f.addColorStop(1, '#cfe2e3'); g.fillStyle = f; g.beginPath(); g.arc(91.5, 934 + b, 19.5, 0, 7); g.fill();
+    g.save(); g.translate(91.5 - 14, 934 + b - 14); g.scale(28 / 24, 28 / 24); g.fillStyle = '#3d7c84'; g.fill(new Path2D(glyph[icon])); g.restore();
+  } else [[groww, 78], [zerodha, 101]].forEach(([im, x]) => { g.fillStyle = BG; g.beginPath(); g.arc(x, 934 + b, 21, 0, 7); g.fill(); g.save(); g.beginPath(); g.arc(x, 934 + b, 17.5, 0, 7); g.clip(); g.drawImage(im, x - 19, 915 + b, 38, 38); g.restore(); });
+});
+
+// the digits: 60 px tall type in cells of 48 × 72, twice as many pixels as needed
+const D = document.querySelector('#digits'), k = 2, dz = 60, cw = 48, ch = 72; D.width = cw * k; D.height = ch * 13 * k; const d = D.getContext('2d'); d.scale(k, k); d.fillStyle = '#fff'; d.font = `${dz}px basier-medium`;
+[...'01234567890,'].forEach((s, i) => d.fillText(s, 0, i * ch + 56));
+{ const f = fit.total, x = f.rupee[0] - 2, w = f.rupee[1] - x + 3, y = f.top - 4, h = 60, p = raw.getImageData(x, y, w, h); for (let i = 0; i < p.data.length; i += 4) { const a = Math.max(0, (p.data[i] - 21) / 234); p.data.set([255, 255, 255, a * 255], i); }
+  const t = Object.assign(document.createElement('canvas'), { width: w, height: h }); t.getContext('2d').putImageData(p, 0, 0); const z = dz / f.size; d.drawImage(t, (x - f.rupee[0]) * z + 2, 12 * ch + 56 - (f.base - y) * z, w * z, h * z); }
+window.save = async (to) => { for (const [n, e] of [['networth-long', c], ['networth-digits', D]]) { const b = await new Promise((r) => e.toBlob(r, 'image/png')); await fetch(`${to}/${n}.png`, { method: 'POST', body: b }); } return 'saved'; };
+document.title = 'ready';
+</script>

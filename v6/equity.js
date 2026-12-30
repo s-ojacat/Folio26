@@ -1,7 +1,7 @@
 // V6 · the INDmoney case study: one tracker (equity), told in short beats. Facts come from the Wealth Tracking deck
 // and Saksham's own account. Everything moves with the scroll, so the reader sets the pace.
 import { opening } from './opening.js';
-import { tour } from './tour.js';
+import { netWorth, hero } from './networth.js';
 import { pieces, onSight } from './reveal.js';
 import { problem, changed, mountChanged } from './changed.js';
 import { used, mountUsed } from './used.js';
@@ -28,8 +28,7 @@ const grew = (n, name, from, was, now) => `<li data-in><div class="eq-pair">${wa
 
 export const equity = () => `<div class="eq">
   <header class="cs-top eq-top"><div class="eq-co"><img src="${HERE}equity/mark-indmoney.svg" alt="" width="64" height="64" />INDmoney</div><h1>Wealth tracking</h1><p class="eq-lead">Everything you own, in one place on INDmoney</p>
-    <div class="eq-fan"><div class="eq-turn"><div class="eq-face">${img('s23-phone2-indstocks', 'Equity tracking on INDmoney, scrolling from the portfolio value to the holdings, then through the Insights tab')}
-      <div class="eq-screen eq-live" aria-hidden="true">${img('equity/holdings-long', '', 'eq-pane')}${img('equity/analytics-long', '', 'eq-pane')}<div class="eq-tabs">${img('equity/holdings-long', '')}${img('equity/analytics-long', '')}<i></i></div></div></div></div></div></header>
+    <div class="eq-fan"><div class="eq-turn"><div class="eq-face">${img('s23-phone1-dashboard', 'NetWorth on INDmoney: everything you own under one total, with a list of what it’s made of')}${netWorth(HERE, `${A}s23-phone1-dashboard@2x.png`)}</div></div></div></header>
 
   <section class="eq-story" data-story><div class="eq-pin">
     <div class="eq-lines">${lines.map(([h, t, over]) => `<div>${over ? `<p class="eq-over">${over}</p>` : ''}<h2>${h}</h2>${t ? `<p>${t}</p>` : ''}</div>`).join('')}</div>
@@ -43,7 +42,7 @@ export const equity = () => `<div class="eq">
 
   <section class="eq-goal"><p data-words><em>${words('We didn’t just want people to')}</em><br />${words('see their money')}<br /><em>${words('We wanted them to')}</em><br />${words('understand it')}</p></section>
 
-  ${changed(img)}
+  ${changed(img, HERE)}
 
   <section class="eq-result" data-result><div><p class="eq-tag">Impact</p><h2><span data-count>268K</span> people now track their stocks here every month</h2><p>That’s up from 78K, more than three times as many</p></div>
     <div class="eq-dots" aria-hidden="true">${Array.from({ length: 268 }, (_, i) => `<i${i < 78 ? ' class="was"' : ''}></i>`).join('')}</div></section>
@@ -63,7 +62,7 @@ const TALL = [[.24, .665, 20], [.05, .23, 28], [.82, .17, 28], [-.01, .82, 42], 
 const SHARP = [13.5, 26];   // the width at which a coin is in focus, on wide and on tall stages
 
 export function mountEquity(root, scroller, reduce, wait = 0) {
-  const live = reduce ? null : tour(root.querySelector('.eq-face'), scroller), endOpening = reduce ? null : opening(root.querySelector('.eq-top'), wait, live.start);
+  const live = reduce ? null : hero(root.querySelector('.eq-face'), scroller), endOpening = reduce ? null : opening(root.querySelector('.eq-top'), wait, live);
   const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
   const eq = $('.eq'), story = $('[data-story]'), result = $('[data-result]');
   const says = $$('.eq-lines > div'), coins = $$('.eq-coins > div');

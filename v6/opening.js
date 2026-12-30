@@ -1,6 +1,5 @@
 // The first thing on the page: the headline dissolves in while one phone comes up under it, seen from the side.
-// It snaps round to show its screen before the headline has finished, and the screen comes to life (tour.js).
-import { boot } from './boot.js';
+// It snaps round to show its screen before the headline has finished, and the screen comes to life (networth.js).
 
 const OUT = 'cubic-bezier(.23, 1, .32, 1)', TURN = 'cubic-bezier(.5, 0, .1, 1)';
 // the phone's outline in % of the picture's width: left and right edge, height, corner, thickness. Then its buttons: from, to
@@ -36,12 +35,12 @@ const dissolve = (el, by, blur, delay, step, duration) => {
   runs.at(-1).finished.then(join, () => {});
 };
 
-export function opening(head, wait, done) {
+export function opening(head, wait, live) {
   let gone = false; const fan = head.querySelector('.eq-fan'), phone = fan.querySelector('.eq-turn'), face = phone.querySelector('.eq-face'), t0 = performance.now();
   head.querySelector('.eq-co').animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 420, delay: wait, easing: 'cubic-bezier(.3, 0, .3, 1)', fill: 'backwards' });
   dissolve(head.querySelector('h1'), /\S/g, .22, wait, 18, 520);
   dissolve(head.querySelector('.eq-lead'), /\S+/g, .5, wait + 260, 20, 420);
-  fan.style.opacity = 0; const load = boot(face);
+  fan.style.opacity = 0;
   const ready = Promise.all([...face.querySelectorAll('img')].slice(0, 2).map((i) => i.decode().catch(() => {})));
   Promise.race([ready, new Promise((r) => setTimeout(r, 2500))]).then(() => {
     if (gone) return; fan.style.opacity = '';
@@ -51,7 +50,7 @@ export function opening(head, wait, done) {
     const turn = phone.animate([{ transform: at(96), easing: 'cubic-bezier(.2, .6, .5, 1)' }, { transform: at(87), offset: .32, easing: TURN }, { transform: at(0) }], { duration: 960, delay, fill: 'both' });
     face.animate([{ filter: 'brightness(.3)' }, { filter: 'brightness(.3)', offset: .36 }, { filter: 'brightness(1)', offset: .7 }, { filter: 'brightness(1)' }], { duration: 960, delay, fill: 'backwards' });
     turn.finished.then(() => { parts.forEach((n) => n.remove()); phone.style.removeProperty('--deep'); turn.cancel(); }, () => {});
-    load.play(delay + 520).then(() => { if (!gone) done(); }, () => {});   // it's still turning when the first rows come up
+    live.load(delay + 520).then(() => { if (!gone) live.start(); }, () => {});   // it's still turning when the first rows come up
   });
   return () => { gone = true; };
 }
