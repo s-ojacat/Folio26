@@ -1,6 +1,6 @@
 // V12 · words made of cloud: "HEY THERE" behind whoever is on the egg, and "LET'S TALK" on the ground. The letters are drawn once and turned into a map of how far every point is from
 // an edge; the shader heaps soft puffs on that, lights them from the same sun as the sky (clouds.js), and frays the edges.
-// HEY THERE is alive: each letter floats on its own, the cloud in it keeps turning over, and haze drifts off its edges.
+// HEY THERE is alive: each letter floats on its own, and the cloud in it keeps turning over.
 // draw(k): 0 there's nothing, then wisps gather into the letters, 1 it's all there.
 const HALF = 2, REACH = 72;
 // the letters are single fat strokes, with room inside them, so they stay readable once they're puffed up: [path, width], 100 tall
@@ -50,13 +50,12 @@ const frag = ({ W, H, alive }, N) => `
   void main(){
     vec2 p = vec2(uv.x, 1.-uv.y)*vec2(${W}.,${H}.);${alive ? `
     // every letter has its own drift and lean; between two of them the cloud stretches from one to the other
-    vec2 o0 = p, m = L[0].xy + L[0].z*vec2(${H / 2}.-p.y, p.x-C[0]);
+    vec2 m = L[0].xy + L[0].z*vec2(${H / 2}.-p.y, p.x-C[0]);
     for (int i = 1; i < ${N}; i++) m = mix(m, L[i].xy + L[i].z*vec2(${H / 2}.-p.y, p.x-C[i]), smoothstep(B[i]-26., B[i]+26., p.x));
     p -= m;` : ''}
     vec2 q = p/7.; float d = deep(p);
     d += 3.4*n2(q+T*.05) + 2.4*n2(R*q*2.2) + 1.5*n2(R*q*4.7);                    // the fluff along the edge
-    ${alive ? `d += 7.*n2(o0/31.+vec2(-T*.11,T*.05)); float a = smoothstep(-9., 21., d), far = smoothstep(-60., 12., d), mist = far*far*.74*clamp(.56+1.7*n2(o0/58.+vec2(-T*.13,T*.03))+.9*n2(R*o0/23.+vec2(-T*.17,0.)), 0., 1.);
-    vec2 rim = min(o0, vec2(${W}.,${H}.)-o0); mist *= smoothstep(0., 40., min(rim.x, rim.y));` : `float a = smoothstep(-3., 9., d), mist = smoothstep(-24., 4., d)*.30*(.6+n2(p/24.+T*.08));`}
+    float a = smoothstep(-3., 9., d), mist = smoothstep(-24., 4., d)*.30*(.6+n2(p/24.+T*.08));
     if (a + mist < .004) { gl_FragColor = vec4(0.); return; }
     float e = 5., h = high(p); vec3 n = normalize(vec3(h-high(p+vec2(e,0.)), h-high(p+vec2(0.,e)), e*1.5));
     float sun = clamp(dot(n, normalize(vec3(.42+look.x*.15,-.72,.62)))*.62+.44, 0., 1.), low = clamp(edge(p+vec2(-9.,-26.))/40.+.55, 0., 1.);
