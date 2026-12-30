@@ -68,7 +68,7 @@
 
 /* the headline font. Jesko Jets uses GT America Expanded (paid licence); Archivo at full width is its closest free match */
 :root { --display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif; }
-.cs :is(h1, h2, .cs-stats dt), .eq :is(h2, .eq-goal p, .eq-tour b, .eq-more b), .fold .fold__word { font-family: var(--display); font-stretch: 125%; font-weight: 600; font-size-adjust: var(--display-fit, none); }
+.cs :is(h1, h2, .cs-stats dt), .eq :is(h2, .eq-goal p, .eq-tour b, .eq-more b, .gr-say b), .fold .fold__word { font-family: var(--display); font-stretch: 125%; font-weight: 600; font-size-adjust: var(--display-fit, none); }
 .cs h2 { font-size: clamp(26px, 3.1vw, 48px); } .cs-stats dt { font-size: clamp(30px, 3.5vw, 54px); }
 .fold .fold__word { font-size: min(14.5vw, 30vh); letter-spacing: -.065em; padding: .62em .2em .2em; }
 /* the font switcher (fonts.js), only on this computer */

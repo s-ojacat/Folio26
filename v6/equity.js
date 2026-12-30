@@ -2,6 +2,7 @@
 // and Saksham's own account. Everything moves with the scroll, so the reader sets the pace.
 import { opening } from './opening.js';
 import { netWorth, hero } from './networth.js';
+import { grew, mountGrew } from './grew.js';
 import { pieces, onSight } from './reveal.js';
 import { problem, changed, mountChanged } from './changed.js';
 import { used, mountUsed } from './used.js';
@@ -24,7 +25,6 @@ const lines = [
 // a broker's coin, from the same mould as the assets
 const maker = (n) => `<img src="${HERE}equity/coins/broker-${n}.webp" alt="" width="640" height="640" decoding="async" />`;
 const words = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
-const grew = (n, name, from, was, now) => `<li data-in><div class="eq-pair">${was ? img(was, '') : ''}${img(now, `${name}: the new screen`)}</div><b>${n}</b><span>${name}</span><small>${from} people a month</small></li>`;
 
 export const equity = () => `<div class="eq">
   <header class="cs-top eq-top"><div class="eq-co"><img src="${HERE}equity/mark-indmoney.svg" alt="" width="64" height="64" />INDmoney</div><h1>Wealth tracking</h1><p class="eq-lead">Everything you own, in one place on INDmoney</p>
@@ -48,7 +48,7 @@ export const equity = () => `<div class="eq">
     <div class="eq-dots" aria-hidden="true">${Array.from({ length: 268 }, (_, i) => `<i${i < 78 ? ' class="was"' : ''}></i>`).join('')}</div></section>
   ${used(img)}
 
-  <section class="eq-more"><p class="eq-tag">What came next</p><h2>The other trackers<br class="lg" /> got the same design</h2><p>Here’s how many more people use each one every month</p><ul>${grew('+115%', 'Savings accounts', '82K → 177K', 's26-phone1', 's26-phone2')}${grew('+208.8%', 'Bonds', '33K → 102K', 's27-phone1', 's27-phone2')}${grew('+3%', 'Deposits', '96K → 99K', 's28-phone1', 's28-phone2')}${grew('+30%', 'New: gold, PPF, PMS and more', '76K → 100K', 'equity/ppf', 'equity/gold')}</ul></section>
+  ${grew(img)}
 </div>`;
 
 const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t;
@@ -74,7 +74,7 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
 
   if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) story.addEventListener('pointermove', (e) => { eye.tx = e.clientX / vw * 2 - 1; eye.ty = e.clientY / vh * 2 - 1; });
 
-  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]'), unused = mountUsed(root, scroller, reduce);
+  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]'), unused = mountUsed(root, scroller, reduce), others = mountGrew(root, scroller, reduce), rest = $('[data-grew]');
   function setLit(n) {
     if (n === lit) return; lit = n;
     dots.forEach((d, i) => d.classList.toggle('on', i < n)); count.textContent = `${n}K`;
@@ -158,7 +158,7 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
     if (reduce) return; focus();
     r = goal.getBoundingClientRect();
     if (r.bottom > 0 && r.top < vh) { const k = clamp((vh * .82 - r.top) / (vh * .5)) * said.length; said.forEach((w, i) => (w.style.opacity = mix(.16, 1, clamp(k - i)))); }
-    news.tick(ms, pinned(changes));
+    news.tick(ms, pinned(changes)); others.tick(pinned(rest));
   }
 
   // the count runs from 78 to 268 when you reach the section, and a dot lands for every thousand people. It's reset once it's out of sight
@@ -174,10 +174,10 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   let unsee = () => {};
   if (!reduce) {
     says.forEach((e) => { const over = e.querySelector('.eq-over'); if (over) pieces(over, 0); pieces(e.querySelector('h2'), over ? 70 : 30); e.querySelectorAll('h2 + p').forEach((t) => pieces(t, 220)); });
-    unsee = onSight(['.eq-ways', '.cl', '.eq-result', '.us', '.eq-more'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 30], [`${q} h2 + p`, 180]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller);
+    unsee = onSight(['.eq-ways', '.cl', '.eq-result', '.us'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 30], [`${q} h2 + p`, 180]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller);
   }
   size(); document.fonts?.ready.then(size);
   const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.62, 0); }); ro.observe(scroller);
   setLit(reduce ? 268 : 78); placeCoins(reduce ? .62 : 0, 0); raf = requestAnimationFrame(frame);
-  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); news.stop(); unused(); ro.disconnect(); seen.disconnect(); unsee(); arrive.disconnect(); leave.disconnect(); };
+  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); news.stop(); unused(); others.stop(); ro.disconnect(); seen.disconnect(); unsee(); arrive.disconnect(); leave.disconnect(); };
 }
