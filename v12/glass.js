@@ -1,4 +1,4 @@
-// V12 · liquid glass: clear in the middle, and a thick rounded rim that bends whatever is behind it, a good deal more for blue than for red, as real glass does.
+// V12 · liquid glass: clear in the middle, and a thick rounded rim that bends whatever is behind it, a hair more for blue than for red, as real glass does.
 // Each piece gets a map of how far to look to the side at every point (red is x, green is y), and an SVG filter that moves the backdrop by it.
 // Only Chromium can run an SVG filter on a backdrop. Safari and Firefox keep the soft, clear glass from style.css.
 const NS = 'http://www.w3.org/2000/svg', SHARP = 2;
@@ -26,8 +26,8 @@ export function glass(el) {
     document.getElementById(id)?.remove();
     const pull = h * .7, f = put(defs, 'filter', { id, filterUnits: 'userSpaceOnUse', x: 0, y: 0, width: w, height: h, 'color-interpolation-filters': 'sRGB' });
     put(f, 'feImage', { href: map(w, h, h * .44, pull), x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'map' });
-    put(f, 'feGaussianBlur', { in: 'SourceGraphic', stdDeviation: .7, result: 'back' });
-    [['r', .62, '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'], ['g', 1, '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0'], ['b', 1.42, '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0']].forEach(([n, more, values]) => {
+    put(f, 'feGaussianBlur', { in: 'SourceGraphic', stdDeviation: .4, result: 'back' });
+    [['r', .97, '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'], ['g', 1, '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0'], ['b', 1.03, '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0']].forEach(([n, more, values]) => {
       put(f, 'feDisplacementMap', { in: 'back', in2: 'map', scale: pull * 2 * more, xChannelSelector: 'R', yChannelSelector: 'G', result: `${n}0` });
       put(f, 'feColorMatrix', { in: `${n}0`, values, result: n });
     });
