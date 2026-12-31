@@ -11,7 +11,7 @@
 
 /* HEY THERE in cloud, behind her head, and under it the name, in the headline font, as far from her on one side as on the other, and just behind her arms (deck.js moves it with her) */
 .stage__name { top: 530px; font: 600 83px/1 var(--sans); font-stretch: 125%; letter-spacing: -.05em; color: #fff; }
-.stage__name--first { left: auto; right: 1030px; } .stage__name--last { left: 1047px; right: auto; }
+.stage__name--first { left: auto; right: 1030px; white-space: nowrap; } .stage__name small { font-size: .72em; } .stage__name--last { left: 1047px; right: auto; }
 .ride .stage__hey { left: 112px; top: 47px; width: 1716px; height: 585px; will-change: transform; }
 .stage__egg { position: absolute; left: 536px; top: 343px; width: 868px; height: 627px; will-change: transform; } .stage__egg > * { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .stage__egg > .is-on { opacity: 1; }
 /* on the way up there's only the egg. The words slide out from it once it's up there */
