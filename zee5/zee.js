@@ -16,10 +16,16 @@ const I = {
   like: icon('<path d="M7 11v9H3.5v-9zM7 11l4-7.5c1.7 0 2.5 1 2.2 2.7L12.7 9h6c1.3 0 2 1 1.7 2.2l-1.6 7c-.3 1.1-1 1.8-2.2 1.8H7"/>'), share: icon('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.8l7.4-4.5M8.3 13.2l7.4 4.5"/>'),
   add: icon('<path d="M4 7h12M4 12h12M4 17h7M18 13v8M14 17h8"/>'), get: icon('<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>'), tick: icon('<path d="M4.5 12.5l5 5 10-11"/>'),
 };
-const SUIT = 'Pink Slim Fit Suit', RED = 'Red Net Embroidered Lehenga';
-const item = (n, t, cls = '') => `<div class="za-item ${cls}">${pic(n)}<div><p><i>Ad</i>Flipkart</p><b>${t}</b><p class="za-price"><strong>₹6,600</strong><s>₹8,400</s></p><span class="za-buy">Buy now${I.out}</span></div><span class="za-heart">${I.heart}</span></div>`;
+// what's on sale: name, price, price before. Each is written to its photo
+const SHOP = {
+  'suit-1': ['Terracotta Slim Fit Blazer', '3,499', '6,999'], 'suit-2': ['Lilac Three-Piece Suit', '7,299', '12,999'], 'suit-3': ['Dusty Rose Tuxedo Suit', '6,849', '11,999'],
+  'suit-4': ['Blush Pink Three-Piece Suit', '7,999', '13,499'], 'suit-5': ['Mauve Linen Blend Suit', '5,799', '9,999'],
+  'lehenga-1': ['Zari Bridal Lehenga', '14,999', '24,999'], 'lehenga-2': ['Red Sequin Net Lehenga', '8,499', '15,999'],
+  'saree-1': ['Bottle Green Floral Print Saree', '1,899', '3,999'], 'saree-2': ['Green Banarasi Silk Blend Saree', '2,749', '5,499'],
+};
+const item = (n, cls = '', [t, now, was] = SHOP[n]) => `<div class="za-item ${cls}">${pic(n)}<div><p><i>Ad</i>Flipkart</p><b>${t}</b><p class="za-price"><strong>₹${now}</strong><s>₹${was}</s></p><span class="za-buy">Buy now${I.out}</span></div><span class="za-heart">${I.heart}</span></div>`;
 const show = `<div class="za-video">${pic('scene-1', '', 704, 384)}<video src="${A}show.mp4" muted loop playsinline preload="metadata" aria-hidden="true"></video></div>`;
-const bar = '<div class="za-bar"><b>9:41</b><span><svg viewBox="0 0 60 16" aria-hidden="true"><path d="M1 11h2.5v4H1zM5.5 8.5H8V15H5.5zM10 5.5h2.5V15H10zM14.5 2H17v13h-2.5z"/><path d="M27.5 15l3-3.5a4.5 4.5 0 0 0-6 0zM22.5 9a7.5 7.5 0 0 1 10 0l1.5-1.7a10 10 0 0 0-13 0zM19.5 5.5a12 12 0 0 1 16 0L37 4a14 14 0 0 0-19 0z"/><rect x="40.7" y="2.7" width="15.6" height="10.6" rx="3" fill="none" stroke="#fff" opacity=".5"/><rect x="42.2" y="4.2" width="12.6" height="7.6" rx="1.7"/></svg></span></div>';
+const bar = '<div class="za-bar"><b>9:41</b><span><svg viewBox="0 0 60 16" aria-hidden="true"><path d="M1 11h2.5v4H1zM5.5 8.5H8V15H5.5zM10 5.5h2.5V15H10zM14.5 2H17v13h-2.5z"/><path transform="translate(1.6 0) scale(.94)" transform-origin="28 9" d="M27.5 15l3-3.5a4.5 4.5 0 0 0-6 0zM22.5 9a7.5 7.5 0 0 1 10 0l1.5-1.7a10 10 0 0 0-13 0zM19.5 5.5a12 12 0 0 1 16 0L37 4a14 14 0 0 0-19 0z"/><rect x="40.7" y="2.7" width="15.6" height="10.6" rx="3" fill="none" stroke="#fff" opacity=".5"/><rect x="42.2" y="4.2" width="12.6" height="7.6" rx="1.7"/></svg></span></div>';
 const tabs = `<div class="za-tabs"><span>${I.bag}Explore Looks</span><span>${I.heart}Wishlist</span><em></em></div>`;
 const banner = `<div class="za-banner">${pic('scene-1', '', 704, 384)}<p>Watch, shop and dress as<br />your favourite character!</p><span class="za-cta">${I.bag}Explore Looks</span><span class="za-line">${I.heart}Wishlist</span></div>`;
 // the final app: the player, and the looks that come up under it. data-at says what it's doing: watch, tap, shop, down, saved, wish
@@ -27,13 +33,13 @@ const app = `<div class="za" data-at="watch">${bar}${show}
   <div class="za-page"><h4>Kundali Bhagya</h4><p>E1211 • 06 Nov 2023 • 23m • Hindi <em>more</em></p><div class="za-acts"><span>${I.like}12k Likes</span><span>${I.share}Share</span></div><div class="za-btns"><span>${I.add}Watchlist</span><span>${I.get}Download</span></div>${banner}
     <h5>Up next</h5><div class="za-next">${pic('scene-2', '', 704, 384)}${pic('scene-3', '', 360, 200)}${pic('scene-1', '', 704, 384)}</div></div>
   <div class="za-sheet"><span class="za-x">${I.close}</span>${tabs}
-    <div class="za-looks"><div><p class="za-note">${I.info}Products will be cleared at the end of this episode.</p><h5>On-screen right now (10)</h5><div class="za-now">${item('suit-5', SUIT, 'is-card is-first')}${item('suit-1', SUIT, 'is-card')}</div><h5 class="za-was">Previously seen in the episode</h5>${item('lehenga-1', RED)}${item('lehenga-2', RED)}${item('suit-4', SUIT)}${item('suit-3', SUIT)}</div></div>
-    <div class="za-wish"><p class="za-note">${I.info}Your wishlist will be cleared at the end of this episode.</p>${item('suit-5', SUIT, 'is-saved')}</div>
+    <div class="za-looks"><div><p class="za-note">${I.info}Products will be cleared at the end of this episode.</p><h5>On-screen right now (2)</h5><div class="za-now">${item('suit-5', 'is-card is-first')}${item('suit-1', 'is-card')}</div><h5 class="za-was">Previously seen in the episode</h5>${item('lehenga-1')}${item('lehenga-2')}${item('suit-4')}${item('suit-3')}</div></div>
+    <div class="za-wish"><p class="za-note">${I.info}Your wishlist will be cleared at the end of this episode.</p>${item('suit-5', 'is-saved')}</div>
     <p class="za-toast">${I.tick}Added to your wishlist</p></div><i class="za-tap"></i></div>`;
 
 const TILES = [['suit-5', -.60, -.16, -7], ['lehenga-2', .58, -.27, 6], ['suit-1', -.47, .34, 5], ['suit-3', .66, .23, -5], ['lehenga-1', -.79, .20, -3], ['suit-4', .43, .45, 4], ['suit-2', .86, -.02, 9]];      // where the looks drift to: from the middle of the player, in its widths
 const STORY = [
-  ['You love what<br class="sm" /> they’re wearing', 'And the episode is still playing'],
+  ['You love what<br />they’re wearing', 'And the episode is still playing'],
   ['So you pause, search<br />and lose the plot', 'By the time you find the jacket, you’ve stopped watching'],
   ['We put the shop<br />inside the show', 'With one rule: the video never stops'],
 ];
@@ -51,7 +57,7 @@ const CHANGE = [
   ['The wishlist', 'Saved, one<br />tab away', 'No more going back to the banner. And it says upfront that it clears when the episode ends'],
 ];
 // each scene keeps its own looks
-const SCENES = [['00:09', 'scene-1', [['suit-5', SUIT], ['suit-1', SUIT], ['suit-4', SUIT]]], ['00:15', 'scene-2', [['lehenga-2', RED], ['lehenga-1', RED], ['suit-2', SUIT]]], ['00:30', 'scene-3', [['saree-1', 'Bottle Green Designer Saree with Blouse'], ['saree-2', 'Green Designer Saree with Blouse'], ['lehenga-1', RED]]]];
+const SCENES = [['00:09', 'scene-1', ['suit-5', 'suit-1', 'suit-4']], ['00:15', 'scene-2', ['lehenga-2', 'lehenga-1', 'suit-2']], ['00:30', 'scene-3', ['saree-1', 'saree-2', 'lehenga-1']]];
 const say = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
 
 export const zee = () => `<div class="eq zc zv">
@@ -74,7 +80,7 @@ export const zee = () => `<div class="eq zc zv">
     <div class="ch-stage"><div class="ch-cam"><div class="zc-phone zv-hand">${phone(app)}</div></div></div></div></section>
 
   <section class="zv-time" data-time data-in><p class="eq-tag">One more round</p><h2>Rewind the looks,<br class="sm" /> not the show</h2><p>Finding an older look meant endless scrolling. Now every scene keeps its own, and the video plays on</p>
-    <div class="zv-time__stage"><div class="zc-phone">${phone(`<div class="za is-time" data-at="shop">${bar}${show}<div class="za-sheet"><span class="za-x">${I.close}</span>${tabs}<div class="za-scenes">${SCENES.map(([t, n]) => `<button type="button" aria-label="Looks from ${t}">${pic(n, '', 704, 384)}<b>${t}</b></button>`).join('')}</div>${SCENES.map(([, , list]) => `<div class="za-set">${list.map(([n, t]) => item(n, t, 'is-card')).join('')}</div>`).join('')}</div></div>`)}</div></div></section>
+    <div class="zv-time__stage"><div class="zc-phone">${phone(`<div class="za is-time" data-at="shop">${bar}${show}<div class="za-sheet"><span class="za-x">${I.close}</span>${tabs}<div class="za-scenes">${SCENES.map(([t, n]) => `<button type="button" aria-label="Looks from ${t}">${pic(n, '', 704, 384)}<b>${t}</b></button>`).join('')}</div>${SCENES.map(([, , list]) => `<div class="za-set">${list.map((n) => item(n, 'is-card')).join('')}</div>`).join('')}</div></div>`)}</div></div></section>
 
   <section class="eq-result zv-end" data-result><div><p class="eq-tag">Projected impact</p><h2><b>₹1.5 Cr</b>in revenue, from the<br />Microsoft pilot alone</h2><p>These were our projections for the first stage. Flipkart’s catalogue and then ONDC were planned next</p></div>
     <svg viewBox="0 0 400 320" role="img" aria-label="320 dots, one for every thousand leads">${Array.from({ length: 320 }, (_, n) => `<circle cx="${n % 20 * 20 + 10}" cy="${Math.floor(n / 20) * 20 + 10}" r="6.2" style="--d:${(n % 20 + Math.floor(n / 20)) * 24}ms"/>`).join('')}</svg>

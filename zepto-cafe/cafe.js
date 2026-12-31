@@ -6,7 +6,7 @@ import { opening } from '../v6/opening.js';
 import { pieces, onSight } from '../v6/reveal.js';
 
 const A = new URL('./assets/', import.meta.url).href;
-const SIZE = { frame: [756, 1564], 'home-long': [720, 2780], 'header-food': [1440, 3128], 'home-nav': [720, 158], 'before-long': [720, 4942], 'after-long': [720, 6106], 'store-1': [720, 960], 'store-2': [720, 960], 'store-3': [720, 960], 'store-4': [720, 960], offer: [720, 1564], 'card-plain': [1080, 580], 'card-cart': [1080, 580], 'card-out': [1080, 580], card: [1080, 588], 'scene-1': [540, 960], 'scene-2': [540, 960], 'scene-3': [540, 960], 'scene-4': [540, 960] };
+const SIZE = { frame: [756, 1564], 'home-long': [720, 3002], 'header-food': [1440, 3144], 'home-nav': [720, 158], 'before-long': [720, 4958], 'after-long': [720, 6226], 'store-1': [720, 960], 'store-2': [720, 960], 'store-3': [720, 960], 'store-4': [720, 960], offer: [720, 1564], 'card-plain': [1080, 580], 'card-cart': [1080, 580], 'card-out': [1080, 580], card: [1080, 580], 'scene-1': [540, 960], 'scene-2': [540, 960], 'scene-3': [540, 960], 'scene-4': [540, 960] };
 const img = (n, alt = '', cls = '') => { const [w, h] = SIZE[n] || [720, 1624]; return `<img src="${A}${n}.webp" alt="${alt}" width="${w}" height="${h}" decoding="async"${cls ? ` class="${cls}"` : ''} />`; };
 // the exports are bare screens, so each one goes behind the frame INDmoney's phones have
 const phone = (inside) => `<div class="zc-screen">${inside}</div>${img('frame', '', 'zc-frame')}`;
@@ -35,7 +35,7 @@ const KITCHEN = [
 // photos from the dark store visit
 const STORE = ['Zepto Cafe bowls and boxes stacked above a sign: I am heart of your café, take care of me', 'The oven on the counter, under shelves of cups and boxes', 'Harin in a hairnet, at the chai machine', 'A Zepto Cafe cup in the sealing machine'];
 // the same photos as cards in the app's Behind the scene row (scene-1 to 4 are these, cropped and labelled). CROP: which part of a photo's width its card keeps, 0 left to 1 right
-const CROP = [.65, .8, 1, .7], ROW = { x: 11, y: 1470.5, w: 145.5, h: 258.5, step: 152.75 };      // on the page, 360 wide
+const CROP = [.65, .8, 1, .7], ROW = { x: 16, y: 1454, w: 145.5, h: 258.5, step: 152.75 };      // on the page, 360 wide
 // the card as a component: a part, whether it's fixed or not, and where it is on the card (left, top, width, height in %)
 const PARTS = [
   ['Veg, egg or non-veg', 'Fixed', [2.4, 6.6, 6.6, 12.6]],
@@ -52,17 +52,17 @@ const DOTS = (() => { const all = []; for (let y = 0; y < 18; y++) for (let x = 
 // each note: [how far down the page the thing it's about is (360 wide), side, title, line]
 const OLD = [
   [228, 'r', 'It opened with an ad', 'The first thing you saw was a banner. Not something you could order.'],
-  [505, 'l', 'Nine ways in', 'Nine categories, and no sense of how much was inside.'],
-  [985, 'r', 'Combos, sold like groceries', 'Samosa and chai together, on a card made for packets.'],
-  [2089, 'l', 'Now pick a mood', 'All that scrolling, and you still had to choose.'],
+  [504, 'l', 'Nine ways in', 'Nine categories, and no sense of how much was inside.'],
+  [987, 'r', 'Combos, sold like groceries', 'Samosa and chai together, on a card made for packets.'],
+  [2094, 'l', 'Now pick a mood', 'All that scrolling, and you still had to choose.'],
 ];
 const NEW = [
   [165, 'l', 'Coffee opens it', 'What people already order, eight minutes away.'],
-  [395, 'r', 'Personal from the start', 'Picked from what you browse, or what most people order at that time of day.'],
-  [610, 'l', 'The whole range, up front', 'We wanted to show how deep the assortment goes. The old page never got that across.'],
-  [850, 'r', 'Breakfast at breakfast', 'A shelf that follows the time of day.'],
+  [398, 'r', 'Personal from the start', 'Picked from what you browse, or what most people order at that time of day.'],
+  [626, 'l', 'The whole range, up front', 'We wanted to show how deep the assortment goes. The old page never got that across.'],
+  [858, 'r', 'Breakfast at breakfast', 'A shelf that follows the time of day.'],
   [1180, 'l', 'Lists made to share', 'Create a list and send it to a friend. An experiment that didn’t make the cut, but the intent was there.'],
-  [1960, 'r', 'Then just tap Add', 'Every dish with its price and serving size.'],
+  [1927, 'r', 'Then just tap Add', 'Every dish with its price and serving size.'],
 ];
 
 const words = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
@@ -84,7 +84,7 @@ export const cafe = () => `<div class="eq zc">
   </div></section>
 
   <section class="zc-head" data-in><p class="eq-tag">The header</p><h2>Coffee gets you in.<br />The food comes<br class="sm" /> with it.</h2>
-    <div class="zc-head__stage"><div class="zc-phone">${phone(`${img('header-food', 'The top of the Cafe home: an iced coffee, 8 minute delivery, then every category, with coffee first')}<img class="zc-cup" src="${A}food/coffee.webp" alt="" width="900" height="900" decoding="async" /><video class="zc-pour" src="${A}coffee.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>`)}</div>
+    <div class="zc-head__stage"><div class="zc-phone">${phone(`${img('header-food', 'The top of the Cafe home: an iced coffee, 8 minute delivery, then every category, with coffee first')}<img class="zc-cup" src="${A}food/coffee.webp" alt="" width="900" height="900" decoding="async" /><video class="zc-pour" src="${A}coffee.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video><i class="zc-dusk"></i>`)}</div>
       ${ROUND.map(([f, x, y, w, d]) => `<i style="left:${x}%;top:${y}%;width:${w}%;--d:${d}"><img src="${A}food/${f}.webp" alt="" width="640" height="640" decoding="async" /></i>`).join('')}</div></section>
 
   <section class="cl" data-clips><p class="eq-tag">Find it</p><h2>Then we introduced<br class="sm" /> the food, everywhere.</h2>
@@ -123,7 +123,7 @@ const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), soft =
 const scrollTo = (page, y) => { page.style.transform = `translateY(${(-y * 200 / page.firstElementChild.getAttribute('height')).toFixed(3)}%)`; };
 
 /* the first phone's screen loads the way an app does, one shelf after another (V6's networth.js does this for INDmoney) */
-const SHELVES = [[0, 266], [266, 466], [466, 702], [702, 940]];
+const SHELVES = [[0, 268], [268, 476], [476, 715], [715, 954]];
 // (inside: the shelves are part of the page, so they move when it's scrolled)
 function boot(face, inside) {
   const screen = inside ? face : face.querySelector('.zc-screen'), src = screen.querySelector('img').src, layer = document.createElement('div'); layer.className = 'zc-boot';
@@ -136,7 +136,7 @@ function boot(face, inside) {
   }, stop() { layer.remove(); } };
 }
 /* and then it's scrolled, resting at each part. [where to, how long it takes, how long it rests] */
-const TOUR = [[0, 0, 1300], [270, 950, 1200], [590, 950, 1500], [0, 1200, 700]];
+const TOUR = [[0, 0, 1300], [270, 950, 1200], [600, 950, 1500], [0, 1200, 700]];
 const FLICK = (x) => (x < .5 ? 16 * x ** 5 : 1 - (-2 * x + 2) ** 5 / 2) * .35 + (1 - (1 - x) ** 4) * .65;
 function tour(face, scroller) {
   const page = face.querySelector('.zc-page'), total = TOUR.reduce((n, [, a, b]) => n + a + b, 0); let raf = 0, last = 0, t = 0, live = false, seen = true;
@@ -228,13 +228,13 @@ export function mountCafe(root, scroller, reduce, wait = 0) {
   /* ── the kitchen: what they pictured, what we saw in the dark store, and then the app comes up and the photos go into it ── */
   const kitchen = $('[data-kitchen]'), tellsK = $$('.zc-bts__say'), made = $('.zc-bts .zc-page'); let kb = -1;
   function cook(b) { if (b === kb) return; kb = b; kitchen.dataset.beat = b;  tellsK.forEach((e, n) => e.classList.toggle('on', reduce || n === b)); }
-  scrollTo(made, 1290);
+  scrollTo(made, 1273);
   // where each photo has to go to be exactly its card. The third's card is cut by the edge of the screen, and the fourth's is past it, so that one slips behind the phone
   function aim() {
     const stage = $('.zc-bts__stage'), ph = $('.zc-bts .zc-phone'), u = ph.offsetWidth * .93 / 360, left = ph.offsetLeft + ph.offsetWidth * .035, top = ph.offsetTop + ph.offsetHeight * .015;
     $$('.zc-store').forEach((e, n) => {
       const w = e.offsetWidth, h = e.offsetHeight, k = ROW.h * u / h, at = Math.min(n, 2), keep = ROW.w * u / (w * k), l = (1 - keep) * CROP[n], hidden = Math.max(0, ROW.x + ROW.step * at + ROW.w - 360) / ROW.w * keep;
-      const x = left + (ROW.x + ROW.step * at + ROW.w / 2) * u - (l + keep / 2 - .5) * w * k - stage.offsetWidth / 2, y = top + (ROW.y - 1290 + ROW.h / 2) * u - e.offsetTop;
+      const x = left + (ROW.x + ROW.step * at + ROW.w / 2) * u - (l + keep / 2 - .5) * w * k - stage.offsetWidth / 2, y = top + (ROW.y - 1273 + ROW.h / 2) * u - e.offsetTop;
       const set = { '--tx': `${x.toFixed(1)}px`, '--ty': `${y.toFixed(1)}px`, '--ts': k.toFixed(4), '--cut': `inset(0 ${((1 - l - keep + hidden) * 100).toFixed(2)}% 0 ${(l * 100).toFixed(2)}% round ${(12 * u / k).toFixed(1)}px)` }; for (const q in set) e.style.setProperty(q, set[q]);
     });
   }
