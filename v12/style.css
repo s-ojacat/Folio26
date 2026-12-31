@@ -1,7 +1,7 @@
 /* V12 · 30,000 ft, the way down, and the hill we land on (from ../v11/style.css). The cards and the intro are V9's (../v9/style.css) */
 .ride { overflow: clip; }
 [data-wait] .world::after { background: linear-gradient(#3a7ac8, #6faee4); }
-/* body text, subtext, buttons: Lab Grotesque (Letters from Sweden). Headlines stay in --sans.
+/* subtext, buttons (the intro is in --sans, like the headlines): Lab Grotesque (Letters from Sweden). Headlines stay in --sans.
    There's no web licence yet, so only a copy installed on the computer is used, and Helvetica otherwise. With the licence: add url("assets/…woff2") to each src */
 @font-face { font-family: "Lab Grotesque"; font-weight: 400; src: local("Lab Grotesque Regular"), local("LabGrotesque-Regular"), local("Lab Grotesque"); }
 @font-face { font-family: "Lab Grotesque"; font-weight: 500; src: local("Lab Grotesque Medium"), local("LabGrotesque-Medium"); }
@@ -20,7 +20,7 @@
 :is([data-wait], .is-climbing) .stage__name--first { translate: 90px 0; } :is([data-wait], .is-climbing) .stage__name--last { translate: -90px 0; }
 
 /* the intro: clear of the egg above it and the altitude on the right */
-.story { left: 11vw; right: 11vw; top: 53%; font-family: var(--body); font-stretch: 100%; font-size: min(3.4vw, 5.6vh); letter-spacing: -.04em; }
+.story { left: 11vw; right: 11vw; top: 53%; font-size: min(3.4vw, 5.6vh); letter-spacing: -.06em; }
 
 /* the cards are frosted glass: the sky shows through, blurred, with light along the rim */
 .card__front, .card__back {
@@ -70,8 +70,9 @@
 .field { position: absolute; inset: 0; z-index: 6; overflow: hidden; visibility: hidden; pointer-events: none; }
 .field__land { position: absolute; inset: 0; will-change: transform; background: linear-gradient(#3b87e6, #8cc4f5 50%, #7fa832 50.2%, #2f6b22); }
 .field__hill { position: absolute; inset: 0; width: 100%; height: 100%; }
+.field__reader { position: absolute; left: 0; top: 0; height: auto; will-change: transform; }
 .field__mist { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 70%; background: linear-gradient(transparent, #3b87e6 92%); }
-.field.is-plain .field__land::after { content: ""; position: absolute; left: 50%; bottom: 33%; height: 21%; aspect-ratio: 569 / 724; translate: -50% 0; background: url("assets/man.webp") 0 0 / 100% 100%; }
+.field.is-plain .field__land::after { content: ""; position: absolute; left: 50%; bottom: 31%; height: 25%; aspect-ratio: 1344 / 980; translate: -50% 0; background: url("assets/reader.webp") 0 0 / 100% 100%; }
 .ground { position: absolute; inset: 0; z-index: 7; display: block; padding: 0; pointer-events: none; overflow: hidden; background: none; } .ground:not(.is-there) :is(a, button) { visibility: hidden; } .ground :is(a, button) { pointer-events: auto; }
 .ground__title { position: absolute; left: 0; right: 0; top: 11%; margin: 0; text-align: center; color: #fff; white-space: nowrap; font: 500 min(13vw, 25vh)/1.1 var(--sans); font-stretch: 125%; letter-spacing: -.075em; }
 /* the same words in cloud (hey.js), once they're ready. The text stays for screen readers */
@@ -101,6 +102,9 @@
   100% { transform: none; border-radius: 1.75em / 50%; }
 }
 @media (prefers-reduced-motion: reduce) { .glass.is-jiggling { animation: none; } }
+
+/* Pabo: what you hover or press, over the cat in the picture */
+.pabo { position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; will-change: transform; } .pabo[hidden] { display: none; } .pabo:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* the desktop: two folders on the hill */
 .desk { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }

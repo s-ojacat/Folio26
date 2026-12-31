@@ -248,10 +248,16 @@ export function deck({ reduce, fine, seek }) {
   // the pills are glass, but soft: touch one and it gives a little, to the end, even if you've left
   document.querySelectorAll('.glass').forEach(glass); if (!reduce) document.querySelectorAll('.glass').forEach((a) => { a.addEventListener('pointerenter', () => a.classList.add('is-jiggling')); a.addEventListener('animationend', () => a.classList.remove('is-jiggling')); });
   // hover over the egg, or the computer
-  tips([
+  const cat = end.querySelector('.pabo'), LINES = ['Meow.', 'Treats first.', 'Purrr.', 'Can’t stop, very busy.']; let line = 0;
+  const said_ = { say: '', at: () => (P < .985 ? null : grass?.cat?.()) }, balloon = tips([
+    { say: 'This is Pabo.', at: () => { const c = said_.at(); return c && !grass.away() ? c : null; } },
     { say: 'I could eat eggs all day.', at() { if (flown < 1 || S() > PILE || !was) return null; const r = 430 * k * was.z; return { x: was.x, y: was.y, rx: r * .92, ry: r * .62, tx: was.x + r * .12, ty: was.y - r * .60 }; } },
-    { say: 'My first computer, quite literally.\nStill not over Windows XP.', at() { if (!grass?.where || P < .985) return null; const [x, y] = grass.where(.75, .30), [r, b] = grass.where(1, .52), [tx, ty] = grass.where(.76, .115); return { x, y, rx: r - x, ry: b - y, tx, ty }; } },
+    { say: 'New laptop.\nStill not over Windows XP.', at() { if (!grass?.where || P < .985) return null; const [x, y] = grass.where(.797, .495), [r, b] = grass.where(.90, .60), [tx, ty] = grass.where(.80, .41); return { x, y, rx: r - x, ry: b - y, tx, ty }; } },
   ]);
+  // Pabo: he sits and watches while the pointer's on him. A click, and he says something and runs off
+  cat.addEventListener('pointermove', (e) => { const c = grass?.cat(); if (c && e.pointerType === 'mouse') grass.watch([clamp((e.clientX - c.x) / 90, -1), clamp((c.ty + 24 - e.clientY) / 90, -1)]); }); cat.addEventListener('pointerleave', () => grass?.watch(null));
+  cat.addEventListener('focus', () => { if (cat.matches(':focus-visible')) grass?.watch([0, 0]); }); cat.addEventListener('blur', () => grass?.watch(null));
+  cat.addEventListener('click', (e) => { e.stopPropagation(); said_.say = LINES[line++ % LINES.length]; grass?.poke(); balloon.say(said_, 1700); });
   function flight(dt, s) {
     const root = document.documentElement.classList;
     // in from the left, by itself; a scroll hurries it along
@@ -302,7 +308,7 @@ export function deck({ reduce, fine, seek }) {
     const el = sky(); if (el) el.style.transform = `translateY(${px(-(smooth(span(s, 0, 1.05)) * .13 + fell * .30) * H)}px)`;
     if (fell) blue.style.opacity = (TINT(P) * (1 - smooth(span(fell, 0, .6)))).toFixed(3);
     box.style.transform = fell ? `translateY(${px(-fell * H)}px)` : ''; if (fell === 1) box.style.visibility = 'hidden';
-    const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); } else { album.close(); cv.close(); }
+    const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); const c = fell > .985 && grass?.cat(); cat.hidden = !c; if (c) { cat.style.width = `${px(c.rx * 2)}px`; cat.style.height = `${px(c.ry * 2)}px`; cat.style.transform = `translate(${px(c.x - c.rx)}px, ${px(c.y - c.ry)}px)`; } } else { album.close(); cv.close(); }
     const down = fell > .12; if (down !== there) { there = down; end.classList.toggle('is-there', down); } end.style.visibility = down ? 'visible' : 'hidden';
     // "Let's talk" gathers out of the air once we're nearly down
     if (bye && down) { told = reduce ? 1 : clamp(told + dt / (fell > .45 ? 1.7 : -.6)); bye.draw(smooth(told), clock, ptr); } else told = 0;

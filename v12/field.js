@@ -1,9 +1,10 @@
 // V12 · where we land: grassy hills folding over each other, small white flowers, and heaps of cloud behind, in three.js. The grass moves
-// in the wind. The man at the desk is a flat cut-out from the photo (assets/man.webp) on top of the middle hill, with the grass over his
-// feet. The clouds are drawn here too, on a smaller picture of their own that's renewed every few frames: they only drift.
+// in the wind. The reader in the armchair is a picture (assets/reader.webp) laid over it, just in front of the top of the middle hill, so there's grass
+// behind every leg of the chair. Pabo the cat walks about in front (pabo.js). The clouds are drawn here too, on a smaller picture of their own that's renewed every few frames: they only drift.
 import * as THREE from 'three';
+import { pabo } from './pabo.js';
 
-const TAN = Math.tan(17.5 * Math.PI / 180), EYE = 3.2, DESK = 10.8, WIDE = 1.34;      // DESK: how far off he sits, in metres. WIDE: how far past the screen the land goes
+const TAN = Math.tan(17.5 * Math.PI / 180), EYE = 3.2, DESK = 9.9, WIDE = 1.34;      // DESK: how far off the armchair is, in metres. WIDE: how far past the screen the land goes
 // a place on the land, from where it is on the screen: q.x across (-1 to 1), q.y away (0 to 1; nearer means finer)
 const PLACE = `
   uniform float asp;
@@ -27,7 +28,6 @@ const LAND = `${PLACE}${NOISE}
 export async function hill(box, { small, reduce }) {
   const canvas = document.createElement('canvas'); canvas.className = 'field__hill';
   const out = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .5, 120);
-  const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL(`./assets/${f}`, import.meta.url).href); t.anisotropy = 4; return t; }, man = await load('man.webp');
 
   // the shape of the land and the light on it: worked out once, on a map of the land laid out like the screen (r: height, g: sun, b: open sky)
   const map = new THREE.WebGLRenderTarget(1024, 768, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
@@ -45,7 +45,7 @@ export async function hill(box, { small, reduce }) {
   // h: how far up the blade; k: this blade's own shade
   const GRASS = `
     vec3 grass(vec2 p, vec4 l, float h, float k){
-      vec2 a = (p-vec2(1.05,${(DESK - .12).toFixed(2)}))/vec2(1.15,.24), b = (p-vec2(-.02,${(DESK - .05).toFixed(2)}))/vec2(.60,.22); float under = (1.-.75*exp(-dot(a,a)))*(1.-.5*exp(-dot(b,b)));
+      vec2 a = (p-vec2(-.18,${(DESK + .30).toFixed(2)}))/vec2(.95,.42), b = (p-vec2(.72,${(DESK + .05).toFixed(2)}))/vec2(.42,.26); float under = (1.-.62*exp(-dot(a,a)))*(1.-.45*exp(-dot(b,b)));
       float sun = clamp(l.g*2.0, 0., 1.)*under, m = vn(p*vec2(.55,.8)+5.)*.6 + vn(p*2.1)*.4;
       vec3 dark = mix(vec3(.055,.185,.075), vec3(.10,.27,.09), k)*(.55+.6*l.b), lit = mix(vec3(.43,.62,.15), vec3(.72,.83,.32), clamp(m*.7+k*.45-.1,0.,1.));
       vec3 c = mix(dark, lit, sun*(.80+.2*h)); c *= mix(.62, 1.13, h); c += vec3(.10,.11,.03)*h*h*sun;
@@ -75,7 +75,7 @@ export async function hill(box, { small, reduce }) {
   const flowers = new THREE.Mesh(inst(small ? 220 : 560, [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0], [0, 1, 2, 1, 3, 2], (a, b, i) => { if (left-- <= 0) { cx = R() * 2 - 1; cy = R() ** 1.3 * .80; left = R() < .35 ? 1 : 3 + R() * 11; } const s = .05 * (small ? 2.4 : 1); a.set([cx + (R() - .5) * s * 1.6, Math.min(.98, Math.max(.01, cy + (R() - .5) * s)), R(), R()], i * 4); b[i] = R(); }), mat({ side: THREE.DoubleSide, transparent: true,
     vertexShader: `attribute vec4 a; attribute float b; uniform float T; uniform sampler2D land; ${PLACE} varying vec2 u; varying float s, k;
       void main(){ vec2 p = place(a.xy); vec4 l = texture2D(land, vec2(a.x*.5+.5, a.y)); u = position.xy; k = b*6.28; s = clamp(l.g*1.8,0.,1.);
-        float z = (.016+.015*a.z)*(1.+p.y*.040), t = .75+.5*a.w; if (abs(p.x) < .75 && abs(p.y-${DESK.toFixed(1)}) < .45) z = 0.;
+        float z = (.016+.015*a.z)*(1.+p.y*.040), t = .75+.5*a.w; if (abs(p.x) < 1.15 && abs(p.y-${(DESK + .3).toFixed(1)}) < .75) z = 0.;
         vec3 q = vec3(p.x+.012*sin(T*1.7+b*30.), l.r+.075+.035*b+.0016*p.y, -p.y) + z*vec3(position.x, position.y*sin(t), -position.y*cos(t)*.5+position.x*(b-.5)*.6); gl_Position = projectionMatrix*viewMatrix*vec4(q,1.); }`,
     fragmentShader: `precision highp float; varying vec2 u; varying float s, k; void main(){ float r = length(u), a = atan(u.y,u.x)+k, e = .50+.46*abs(cos(a*2.5)); float o = 1.-smoothstep(e-.14, e, r); if (o < .05) discard;
       vec3 c = mix(vec3(.60,.70,.80), vec3(1.,.995,.97), s)*(.86+.14*smoothstep(.1,.7,r)); c = mix(c, mix(vec3(.62,.60,.25), vec3(.98,.82,.25), s), 1.-smoothstep(.13,.22,r)); gl_FragColor = vec4(c, o); }` }));
@@ -110,28 +110,38 @@ export async function hill(box, { small, reduce }) {
     void main(){ ${LOOK} vec3 c = mix(vec3(.62,.82,.975), vec3(.23,.53,.90), smoothstep(-.02,.25,t.y)); vec4 k = texture2D(cloud, v); gl_FragColor = vec4(c*(1.-k.a) + k.rgb, 1.); }` }));
   sky.renderOrder = 3; scene.add(sky);
 
-  const tall = 1.38, him = new THREE.Mesh(new THREE.PlaneGeometry(tall * man.image.width / man.image.height, tall), new THREE.ShaderMaterial({ uniforms: { map: { value: man } }, transparent: true, depthWrite: false,
-    vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
-    fragmentShader: 'precision highp float; uniform sampler2D map; varying vec2 v; void main(){ vec4 t = texture2D(map, v); gl_FragColor = vec4(t.rgb*mix(.70, 1., smoothstep(0., .16, v.y)), t.a); }' }));
-  him.renderOrder = 4; scene.add(him);
+  // the reader: a picture over the canvas, so she's as sharp as the screen can show, whatever the grass is drawn at. render() keeps her on her spot
+  const tall = 1.72, man = new Image(); man.className = 'field__reader'; man.alt = ''; man.src = new URL('./assets/reader.webp', import.meta.url).href; await man.decode();
+  const wide = tall * man.naturalWidth / man.naturalHeight; let foot = 0;
+  const cat = pabo({ reduce }); scene.add(cat.mesh);
 
-  let W = 1, H = 1, q = 1, slow = .01, wait = 30, shape = 0, turn = 0; const spot = new Float32Array(4), half = new Uint16Array(4);
+  let W = 1, H = 1, q = 1, slow = .01, wait = 30, shape = 0, turn = 0; const half = new Uint16Array(1024 * 768 * 4);
+  // the land, for the cat: how high it is, and whether a hill's in the way
+  const land = {
+    wide: (d) => d * TAN * cam.aspect,
+    y(x, d) { const i = Math.round(Math.min(1, Math.max(0, x / (WIDE * d * TAN * cam.aspect) * .5 + .5)) * 1023), j = Math.round(Math.min(1, Math.max(0, (d ** -.5 - .548) / (.152 - .548))) * 767); return THREE.DataUtils.fromHalfFloat(half[(j * 1024 + i) * 4]); },
+    seen(x, d) { const y = land.y(x, d) + .06; for (let s = 3.4; s < d - .15; s += .2) if (land.y(x * s / d, s) + .07 > EYE + (y - EYE) * s / d) return false; return true; },
+  };
   const dpr = () => Math.min(devicePixelRatio, 1.75) * q, fit = () => { out.setPixelRatio(dpr()); out.setSize(W, H, false); U.px.value = TAN / (H * dpr()); };
-  const at = new THREE.Vector3(), wide = tall * man.image.width / man.image.height;
+  const at = new THREE.Vector3();
   const api = {
-    // where a point of the picture of the man is on the screen, in px (u, v: 0 → 1, from its top left)
-    where(u, v) { at.set((u - .5) * wide, him.position.y + (.5 - v) * tall, -DESK).project(cam); return [(at.x + 1) / 2 * W, (1 - at.y) / 2 * H]; },
+    // Pabo, on the screen: his middle, how big, and the top of his head, in px
+    cat() { const c = cat.at(), px = (x, y) => { at.set(x, y, -c.d).project(cam); return [(at.x + 1) / 2 * W, (1 - at.y) / 2 * H]; }, [x, y] = px(c.x, c.y), [r] = px(c.x + c.r, c.y), [tx, ty] = px(c.tx, c.top); return cat.mesh.visible ? { x, y, rx: r - x, ry: (r - x) * .85, tx, ty } : null; },
+    watch: cat.watch, poke: cat.poke, away: cat.away,
+    // where a point of the picture of the reader is on the screen, in px (u, v: 0 → 1, from its top left)
+    where(u, v) { at.set((u - .5) * wide, foot + (1 - v) * tall, -DESK).project(cam); return [(at.x + 1) / 2 * W, (1 - at.y) / 2 * H]; },
     resize(w, h) {
       [W, H] = [w, h]; cam.aspect = U.asp.value = w / h; cam.updateProjectionMatrix(); fit(); air.setSize(Math.round(w * (w < 761 ? 1.4 : .85)), Math.round(h * (w < 761 ? 1.4 : .85))); turn = 0;
       U.lift.value = w < 761 ? .24 : .02; cam.projectionMatrix.elements[9] = U.lift.value; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();      // on a phone the horizon sits lower, under the folders
-      if (shape !== cam.aspect) { shape = cam.aspect; out.setRenderTarget(map); out.render(survey, cam); const v = (Math.pow(DESK, -.5) - .548) / (.152 - .548); out.readRenderTargetPixels(map, 512, Math.round(v * 768), 1, 1, half); out.setRenderTarget(null); spot[0] = THREE.DataUtils.fromHalfFloat(half[0]); him.position.set(0, spot[0] + tall / 2 - .05, -DESK); }
+      if (shape !== cam.aspect) { shape = cam.aspect; out.setRenderTarget(map); out.render(survey, cam); out.readRenderTargetPixels(map, 0, 0, 1024, 768, half); out.setRenderTarget(null); foot = land.y(0, DESK) - .05; cat.place(land); }
     },
     // high: how far we still have to come down, 1 → 0
     render(dt, clock, ptr, high) {
-      if (!reduce && (wait -= 1) < 0) { slow = slow * .95 + dt * .05; if (slow > .036 && q > .55) { q -= .15; slow = .012; wait = 30; fit(); } }
-      U.T.value = clock; if (turn++ % 4 === 0) { out.setRenderTarget(air); out.render(weather, cam); out.setRenderTarget(null); } cam.position.set(ptr.x * .30, EYE + high * 1.6 - ptr.y * .06, 0); out.render(scene, cam);
+      if (!reduce && (wait -= 1) < 0) { slow = slow * .95 + dt * .05; if (slow > .036 && q > .75) { q -= .15; slow = .012; wait = 30; fit(); } }
+      U.T.value = clock; cat.render(dt, clock); if (turn++ % 4 === 0) { out.setRenderTarget(air); out.render(weather, cam); out.setRenderTarget(null); } cam.position.set(ptr.x * .30, EYE + high * 1.6 - ptr.y * .06, 0); out.render(scene, cam);
+      const [x0, y0] = api.where(0, 0), [x1] = api.where(1, 0); man.style.width = `${(x1 - x0).toFixed(2)}px`; man.style.transform = `translate(${x0.toFixed(2)}px, ${y0.toFixed(2)}px)`;
     },
   };
   api.resize(box.clientWidth, box.clientHeight); await out.compileAsync(scene, cam); api.render(.01, 20, { x: 0, y: 0 }, 0);      // once now, so the landing doesn't wait for it
-  box.prepend(canvas); return api;
+  box.prepend(canvas, man); return api;
 }

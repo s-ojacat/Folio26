@@ -8,11 +8,13 @@ import { zee, mountZee } from '../zee5/zee.js';
 
 // by the card's data-case
 const CASES = {
-  wealth: { hash: '#case-indmoney', name: 'INDmoney', next: 'cafe', page: equity, mount: mountEquity, links: '<a class="cs-link" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a>' },
-  cafe: { hash: '#case-zepto-cafe', name: 'Zepto Cafe', next: 'zee', page: cafe, mount: mountCafe, links: '' },
-  zee: { hash: '#case-zee5', name: 'Zee5', page: zee, mount: mountZee, links: '' },
+  wealth: { hash: '#case-indmoney', path: '/indmoney/', name: 'INDmoney', next: 'cafe', page: equity, mount: mountEquity, links: '<a class="cs-link" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a>' },
+  cafe: { hash: '#case-zepto-cafe', path: '/zepto-cafe/', name: 'Zepto Cafe', next: 'zee', page: cafe, mount: mountCafe, links: '' },
+  zee: { hash: '#case-zee5', path: '/zee5/', name: 'Zee5', page: zee, mount: mountZee, links: '' },
 };
-const linked = () => Object.values(CASES).find((c) => c.hash === location.hash);
+// on the live site each has a page of its own to be found and shared by (tools/publish.sh makes them); here, it's a # on this one
+const LIVE = 'live' in document.documentElement.dataset, HOME = 'Saksham Jamwal — Product Designer', addr = (c) => (LIVE ? c.path : c.hash);
+const linked = () => Object.values(CASES).find((c) => c.hash === location.hash || (LIVE && location.pathname.replace(/\/?$/, '/') === c.path));
 const GROW = 820, SHRINK = 640, MOVE = 'cubic-bezier(.45, 0, .1, 1)', OUT = 'cubic-bezier(.23, 1, .32, 1)';
 // it ends with the way on to the next one, if there is one
 const end = (c) => c.next ? `<footer class="cs-end"><p class="cs-end__tag">Next case study</p><h2>${CASES[c.next].name}</h2><button type="button" class="cs-next" data-next="${c.next}"><span>Read next</span><i aria-hidden="true">→</i></button>
@@ -43,7 +45,7 @@ export function caseView({ reduce, aside, reach }) {
 
   async function show(c, card, from, now = false) {
     if (cur || busy) return;
-    busy = true; cur = { card, from };
+    busy = true; cur = { card, from }; document.title = `${c.name} case study — Saksham Jamwal`;
     window.lenis?.stop(); root.style.overflow = 'hidden'; behind.forEach((n) => { n.inert = true; });
     el.hidden = false; sheet.setAttribute('aria-label', `${c.name} case study`); cs.innerHTML = c.page() + end(c); scroller.scrollTop = 0;
     const r = card && !reduce ? card.querySelector('.card__turn').getBoundingClientRect() : null;
@@ -82,14 +84,14 @@ export function caseView({ reduce, aside, reach }) {
     el.hidden = true; unmount?.(); unmount = null; cs.replaceChildren();
     [sheet, scroller, cross].forEach((n) => n.getAnimations().forEach((a) => a.id === 'case' && a.cancel()));
     root.style.overflow = ''; behind.forEach((n) => { n.inert = false; }); window.lenis?.start();
-    cur = null; busy = closing = false; from?.focus({ preventScroll: true });
+    cur = null; busy = closing = false; document.title = HOME; from?.focus({ preventScroll: true });
   }
 
   // from the end of one straight into the next: the page fades, and the next one plays its opening. Closing then goes into the next one's card
   async function next(id) {
     if (!cur || busy) return; busy = true; still = false; const c = CASES[id], { card } = cur, fresh = card && document.querySelector(`.card[data-case="${id}"]`);
     if (!reduce) await scroller.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards', id: 'case' }).finished;
-    unmount?.(); history.replaceState(history.state, '', c.hash);
+    unmount?.(); history.replaceState(history.state, '', addr(c)); document.title = `${c.name} case study — Saksham Jamwal`;
     if (fresh) {
       card.classList.remove('is-lifted'); others(card).forEach((n) => n.getAnimations().forEach((a) => a.id === 'case' && a.cancel()));
       reach?.(fresh); fresh.classList.add('is-lifted'); if (!reduce) others(fresh).forEach((n) => n.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards', id: 'case' }));
@@ -100,8 +102,8 @@ export function caseView({ reduce, aside, reach }) {
     busy = false; still = true; scroller.focus({ preventScroll: true }); if (again) { again = false; hide(); }
   }
 
-  const open = (card, from) => { if (cur || busy) return; const c = CASES[card.dataset.case]; history.pushState({ case: 1 }, '', c.hash); pushed = true; show(c, card, from); };
-  const close = () => { if (!cur) return; if (pushed) { pushed = false; history.back(); } else if (location.hash) history.replaceState(null, '', location.pathname + location.search); hide(); };
+  const open = (card, from) => { if (cur || busy) return; const c = CASES[card.dataset.case]; history.pushState({ case: 1 }, '', addr(c)); pushed = true; show(c, card, from); };
+  const close = () => { if (!cur) return; if (pushed) { pushed = false; history.back(); } else if (linked()) history.replaceState(null, '', LIVE ? '/' : location.pathname + location.search); hide(); };
   addEventListener('popstate', () => { const c = linked(); if (c) show(c, null); else { pushed = false; hide(); } });
   el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); const on = e.target.closest('[data-next]'); if (on) next(on.dataset.next); });
   addEventListener('keydown', (e) => {

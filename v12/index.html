@@ -4,11 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Saksham Jamwal — Product Designer</title>
-  <meta name="description" content="Saksham Jamwal, senior product designer, artist and content creator." />
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
-  <meta property="og:type" content="website" /><meta property="og:url" content="https://sojacat.com/" />
+  <meta name="description" content="Saksham Jamwal is a senior product designer in Bangalore, India. Case studies from INDmoney, Zepto Cafe and ZEE5, across fintech, quick commerce and entertainment." />
+  <link rel="canonical" href="https://sojacat.com/" />
+  <meta name="theme-color" content="#3a7ac8" /><meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" /><link rel="apple-touch-icon" href="assets/touch.png" />
+  <meta property="og:type" content="website" /><meta property="og:site_name" content="Saksham Jamwal" /><meta property="og:url" content="https://sojacat.com/" />
   <meta property="og:title" content="Saksham Jamwal — Product Designer" /><meta property="og:description" content="Case studies from INDmoney, Zepto Cafe and Zee5." />
-  <meta property="og:image" content="https://sojacat.com/assets/share.jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://sojacat.com/assets/share.jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="Saksham Jamwal, over the clouds on a flying fried egg" /><meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -25,11 +27,18 @@
   <link rel="stylesheet" href="../zepto-cafe/cafe.css" />
   <link rel="stylesheet" href="../zee5/zee.css" />
   <link rel="stylesheet" href="style.css" />
+  <!-- who and what this is, for search engines -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://sojacat.com/#site","url":"https://sojacat.com/","name":"Saksham Jamwal","inLanguage":"en","author":{"@id":"https://sojacat.com/#saksham"}},{"@type":"Person","@id":"https://sojacat.com/#saksham","name":"Saksham Jamwal","url":"https://sojacat.com/","image":"https://sojacat.com/assets/share.jpg","jobTitle":"Senior Product Designer","worksFor":{"@type":"Organization","name":"INDmoney"},"address":{"@type":"PostalAddress","addressLocality":"Bangalore","addressCountry":"IN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"National Institute of Fashion Technology, Delhi"},"knowsAbout":["Product design","Fintech design","Interaction design","Prototyping"],"sameAs":["https://www.linkedin.com/in/sakshamjamwal27/","https://www.instagram.com/s.magink/"]}]}</script>
+  <!-- libraries: this exact version, and the browser checks each file against its fingerprint. Changing this block or the script below means new hashes in vercel.json (publish.sh checks) -->
   <script type="importmap">
     { "imports": {
       "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs",
       "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    }, "integrity": {
+      "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs": "sha384-dBDNMwS418EXOC2QsiNrTrG+ExSrkt8cSJhwAFYR6so25haE/VTcEl2r6SjtHrRs",
+      "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js": "sha384-qOubuRxWZ0I7rXTjcuhcKNHKvPM7q0ztN8/82sJnxnyKS0OXTeB5FsIcysc2T9EY",
+      "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/environments/RoomEnvironment.js": "sha384-9ItPPH2vgKbkvgrqTKq7ptGYe+WuAnqlZtlqleJW4/CJjnM5R7C+efD6iS7ADPJ9"
     } }
   </script>
   <!-- sky until the clouds are there; it gives up by itself if the scripts don't come -->
@@ -125,6 +134,8 @@
           <li><a class="glass" href="https://www.instagram.com/s.magink/" target="_blank" rel="noopener">Instagram</a></li>
           <li><a class="glass" href="mailto:s.jamwal.ux@gmail.com">Email me</a></li>
         </ul>
+        <!-- Pabo, the cat on the hill: a button over him, wherever he is (pabo.js draws him, deck.js moves it) -->
+        <button type="button" class="pabo" aria-label="Pabo, the cat" hidden></button>
         <!-- the desktop: two folders, to open or to move about (desk.js) -->
         <ul class="desk">
           <li class="desk__photos"><button type="button" class="desk__open" aria-haspopup="dialog"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#c98a12" d="M5 15a3 3 0 0 1 3-3h15l5 6h27a3 3 0 0 1 3 3v31H5Z" /><path fill="#f3c23f" d="M6 16a3 3 0 0 1 3-3h13.500l5 6H54a3 3 0 0 1 3 3v29H6Z" /><g transform="rotate(-5 32 22)"><rect x="15" y="7" width="33" height="26" fill="#fff" stroke="#b9b9b9" stroke-width=".7" /><rect x="17.500" y="9.500" width="28" height="19" fill="#7cc0f5" /><path fill="#4d9a2c" d="M17.500 24c8-6 16-2 28-4v8.500h-28Z" /><circle cx="40" cy="14" r="2.500" fill="#fff3a6" /></g><path fill="url(#xf1)" stroke="#c98a12" d="M3.700 28.500A2.500 2.500 0 0 1 6.200 26h51.600a2.500 2.500 0 0 1 2.500 2.800l-3.200 24.500A3 3 0 0 1 54.100 56H9.900a3 3 0 0 1-3-2.700Z" /><path fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.200" d="M5.600 28.900h52.800" /><defs><linearGradient id="xf1" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#fff0a8" /><stop offset=".5" stop-color="#fcd85c" /><stop offset="1" stop-color="#efb02c" /></linearGradient></defs></svg><span>My Photos</span></button></li>
