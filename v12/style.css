@@ -91,7 +91,8 @@
 .glass::before { content: ""; position: absolute; inset: -5px -4px; } .glass:active { scale: .95; transition-duration: 120ms; } .glass:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) { .glass:hover:not(:active) { scale: 1.035; } }
 .glass.is-jiggling { animation: jiggle 760ms linear; }
-/* "Let's talk", at the bottom of the screen all the way down (from ../v8/style.css) */
+/* "Let's talk" and the resume, at the bottom of the screen all the way down (from ../v8/style.css) */
+.talks { position: fixed; z-index: 41; left: 50%; bottom: clamp(18px, 3.6vh, 40px); translate: -50% 0; display: flex; gap: 10px; pointer-events: none; } .talks .talk { position: relative; left: auto; bottom: auto; translate: none; pointer-events: auto; }
 .talk.glass { transition: scale 320ms cubic-bezier(.23, 1, .32, 1), opacity 350ms ease, visibility 350ms; }
 /* pressed a touch flat, and it settles */
 @keyframes jiggle {
