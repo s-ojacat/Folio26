@@ -6,7 +6,6 @@ cd "$(dirname "$0")/.."
 rm -rf dist; mkdir dist
 cp -R v12/. dist/; rm -rf dist/tools
 cp assets/Saksham-Jamwal-CV.pdf dist/assets/
-for f in assets/*; do b=$(basename "$f"); [ -e "dist/assets/$b" ] || cp -R "$f" dist/assets/; done
 for v in v2 v3 v4 v5 v6 v7 v8 v9 zepto-cafe zee5 wealth-tracking; do cp -R "$v" dist/; done
 for v in v2 v3 v4 v5 v6 v7 v8 v9; do rm -f dist/$v/index.html dist/$v/main.js; rm -rf dist/$v/tools; done
 rm -f dist/zepto-cafe/type-panel.js

@@ -14,7 +14,6 @@ import { caseView } from './case.js';
 import { clouds } from './clouds.js';
 import { hey, TALK } from './hey.js';
 import { glass } from './glass.js';
-import { photos } from './photos.js';
 import { desk } from './desk.js';
 import { resume } from './resume.js';
 import { tips } from './tips.js';
@@ -220,8 +219,8 @@ export function deck({ reduce, fine, seek }) {
   /* ───────── up, and down: the climb, how high we are, and the landing ───────── */
   const alt = sec.querySelector('.alt'), now = alt.querySelector('.alt__now'), num = now.querySelector('b'), what = now.querySelector('span'), sky = () => sec.querySelector('.ride__sky');
   alt.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => seek(STOPS[i][0], { duration: 1.6 })));
-  desk(end.querySelector('.desk'));      // (before photos: a drag isn't a click)
-  const album = photos(sec, end.querySelector('.desk__photos button')), cv = resume(sec, end.querySelector('.desk__resume button'));
+  desk(end.querySelector('.desk'));      // (before the resume: a drag isn't a click)
+  const cv = resume(sec, end.querySelector('.desk__resume button'));
   const stage = hero.querySelector('.stage'), part = (q) => hero.querySelector(q), puffs = [...sec.querySelectorAll('.drift')];
   // how much faster than the scroll each part of the first screen goes up: near things faster, far things slower
   const LAYERS = [[part('.stage__name--first'), .56, 0], [part('.stage__name--last'), .56, 0], [part('.stage__hey'), .62, 0]];
@@ -308,7 +307,7 @@ export function deck({ reduce, fine, seek }) {
     const el = sky(); if (el) el.style.transform = `translateY(${px(-(smooth(span(s, 0, 1.05)) * .13 + fell * .30) * H)}px)`;
     if (fell) blue.style.opacity = (TINT(P) * (1 - smooth(span(fell, 0, .6)))).toFixed(3);
     box.style.transform = fell ? `translateY(${px(-fell * H)}px)` : ''; if (fell === 1) box.style.visibility = 'hidden';
-    const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); const c = fell > .985 && grass?.cat(); cat.hidden = !c; if (c) { cat.style.width = `${px(c.rx * 2)}px`; cat.style.height = `${px(c.ry * 2)}px`; cat.style.transform = `translate(${px(c.x - c.rx)}px, ${px(c.y - c.ry)}px)`; } } else { album.close(); cv.close(); }
+    const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); const c = fell > .985 && grass?.cat(); cat.hidden = !c; if (c) { cat.style.width = `${px(c.rx * 2)}px`; cat.style.height = `${px(c.ry * 2)}px`; cat.style.transform = `translate(${px(c.x - c.rx)}px, ${px(c.y - c.ry)}px)`; } } else { cv.close(); }
     const down = fell > .12; if (down !== there) { there = down; end.classList.toggle('is-there', down); } end.style.visibility = down ? 'visible' : 'hidden';
     // "Let's talk" gathers out of the air once we're nearly down
     if (bye && down) { told = reduce ? 1 : clamp(told + dt / (fell > .45 ? 1.7 : -.6)); bye.draw(smooth(told), clock, ptr); } else told = 0;

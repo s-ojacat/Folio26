@@ -106,10 +106,10 @@
 /* Pabo: what you hover or press, over the cat in the picture */
 .pabo { position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; will-change: transform; } .pabo[hidden] { display: none; } .pabo:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-/* the desktop: two folders on the hill */
+/* the desktop: a folder on the hill */
 .desk { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .desk li { position: absolute; left: var(--l); top: var(--t); translate: -50% 0; }
-.desk__photos { --l: 17%; --t: 52%; } .desk__resume { --l: 80%; --t: 55%; }
+.desk__resume { --l: 80%; --t: 55%; }
 .desk :is(a, button) { all: unset; pointer-events: auto; box-sizing: border-box; display: grid; justify-items: center; gap: 5px; width: 104px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .desk li svg { transition: scale 160ms ease; } .desk .is-held :is(a, button) { cursor: grabbing; } .desk .is-held svg { scale: 1.08; }
 .desk svg { display: block; width: clamp(54px, 4.7vw, 76px); padding: 5px; border-radius: 6px; box-sizing: content-box; border: 1.5px solid transparent; }
@@ -118,17 +118,15 @@
 @media (hover: hover) and (pointer: fine) { .desk :is(a, button):hover svg { background: rgba(30, 60, 100, .35); border-color: rgba(255, 255, 255, .35); } .desk :is(a, button):hover span { background: #2a5bd0; text-shadow: none; } }
 .desk li:not(.is-held) :is(a, button):active svg { scale: .96; }
 
-/* the windows (window.js): My Photos, and the resume */
+/* the windows (window.js): the resume */
 .xp { position: absolute; z-index: 10; left: 50%; top: 50%; width: min(620px, 100% - 28px); height: min(470px, 64%); margin: 0 0 0 calc(min(620px, 100% - 28px) / -2); transform: translateY(-50%); display: flex; flex-direction: column; outline: 0; border: 3px solid #1553d6; border-top: 0; border-radius: 9px 9px 2px 2px; background: #fff; color: #1a1a1a; font: 13px/1.3 Tahoma, "Trebuchet MS", sans-serif; box-shadow: 0 24px 60px rgba(8, 30, 60, .45); }
 .xp[hidden], .xp [hidden] { display: none; } .xp button { font: inherit; color: inherit; cursor: pointer; }
 .xp__bar { display: flex; align-items: center; justify-content: space-between; height: 34px; margin: 0 -3px; padding: 0 6px 0 11px; border-radius: 9px 9px 0 0; background: linear-gradient(#3b8bff, #0a5be8 14%, #0855dd 60%, #0a63f5 88%, #0746b8); color: #fff; cursor: grab; touch-action: none; user-select: none; } .xp__bar:active { cursor: grabbing; } .xp__bar b { font-size: 14px; text-shadow: 0 1px 1px rgba(0, 0, 0, .5); }
 .xp__keys { display: flex; gap: 3px; } .xp button.xp__max { position: relative; width: 25px; height: 25px; padding: 0; border: 1px solid #fff; border-radius: 4px; background: linear-gradient(135deg, #7ba7f5, #2a62dc 45%, #1747b5); } .xp__max::before { content: ""; position: absolute; inset: 5px; border: 1.5px solid #fff; border-top-width: 4px; } .is-full .xp__max::before { inset: 8px 5px 5px 8px; box-shadow: -3px -3px 0 -1px #2a62dc, -3px -3px 0 0 #fff; }
 .xp button.xp__x { width: 25px; height: 25px; padding: 0; border: 1px solid #fff; border-radius: 4px; background: linear-gradient(135deg, #f0a58c, #dd4a21 45%, #b9300c); color: #fff; font-weight: 700; }
 .xp__tools { display: flex; align-items: center; justify-content: space-between; padding: 5px 10px 5px 6px; background: #ece9d8; border-bottom: 1px solid #c8c4ae; color: #555; } .xp button.xp__back { padding: 4px 8px; border: 1px solid transparent; border-radius: 3px; background: none; color: #1a1a1a; } .xp__back:disabled { opacity: .4; cursor: default; } .xp__back:not(:disabled):hover { border-color: #b8b49c; background: #f7f5ec; }
-.xp__body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; } .xp__grid { align-self: start; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 0; padding: 14px; list-style: none; }
-.xp__grid button { display: grid; gap: 6px; width: 100%; padding: 7px; border: 0; background: none; text-align: center; } .xp__grid img { width: 100%; height: 112px; padding: 7px; border: 1px solid #cfd6e4; object-fit: contain; background: #fff; } .xp__grid span { justify-self: center; padding: 1px 5px; }
-.xp__grid button:is(:hover, :focus-visible) { outline: 0; } .xp__grid button:is(:hover, :focus-visible) img { border-color: #2a5bd0; } .xp__grid button:is(:hover, :focus-visible) span { background: #2a5bd0; color: #fff; }
-.xp__big { width: 100%; height: 100%; min-height: 0; padding: 16px; object-fit: contain; } .xp :is(.xp__x, .xp__back):focus-visible { outline: 2px solid #ffb700; }
+.xp__body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; }
+.xp :is(.xp__x, .xp__back):focus-visible { outline: 2px solid #ffb700; }
 .ground .foot__base { position: absolute; left: 0; right: 0; bottom: 0; font-family: var(--body); font-stretch: 100%; letter-spacing: -.01em; }
 .ground > * { opacity: 0; transition: opacity 180ms ease; } .ground.is-there > * { opacity: 1; transition: opacity 500ms ease-out; } .ground.is-there > :is(.desk, .ground__links) { transition-delay: 120ms; } .ground.is-there > .foot__base { transition-delay: 220ms; }
 
@@ -141,8 +139,7 @@
   .ride .stage__hey { left: -108px; top: -129px; width: 2156px; height: 735px; }
   .stage__name { top: 500px; font-size: 122px; } .story { left: 20px; right: 20px; top: 50%; font-size: min(6.7vw, 3.7vh); }
   .ground__title { font-size: 19vw; } .ground__title canvas { width: 104vw; }
-  .ground__links { top: calc(11% + 19vw * 1.1 + 1.6vh); } .desk__photos { --l: 27%; --t: 28.5%; } .desk__resume { --l: 73%; --t: 28.5%; }
-  .xp__grid { grid-template-columns: repeat(2, 1fr); }
+  .ground__links { top: calc(11% + 19vw * 1.1 + 1.6vh); } .desk__resume { --l: 50%; --t: 28.5%; }
   .ground .foot__base { flex-direction: row; justify-content: space-between; gap: 8px; padding: 0 var(--pad) 66px; font-size: 9.6px; white-space: nowrap; }
 }
 /* the resume: a page on a grey desk, under a ruler */
