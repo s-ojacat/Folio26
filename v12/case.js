@@ -17,8 +17,8 @@ const LIVE = 'live' in document.documentElement.dataset, HOME = 'Saksham Jamwal 
 const linked = () => Object.values(CASES).find((c) => c.hash === location.hash || (LIVE && location.pathname.replace(/\/?$/, '/') === c.path));
 const GROW = 820, SHRINK = 640, MOVE = 'cubic-bezier(.45, 0, .1, 1)', OUT = 'cubic-bezier(.23, 1, .32, 1)';
 // it ends with the way on to the next one, if there is one
-const end = (c) => c.next ? `<footer class="cs-end"><p class="cs-end__tag">Next case study</p><h2>${CASES[c.next].name}</h2><button type="button" class="cs-next" data-next="${c.next}"><span>Read next</span><i aria-hidden="true">→</i></button>
-  <div class="cs-end__links"><button type="button" class="cs-link" data-close>Back to the cards</button>${c.links}</div></footer>` : `<footer class="cs-end"><h2>Thanks for reading</h2><button type="button" class="cs-next" data-close><span>Back to the cards</span><i aria-hidden="true">←</i></button>
+const end = (c) => c.next ? `<footer class="cs-end"><p class="cs-end__tag">Next case study</p><h2>${CASES[c.next].name}</h2><button type="button" class="cs-next" data-next="${c.next}"><span>Read next</span><i aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h13M11 4.5l5.5 5.5-5.5 5.5"/></svg></i></button>
+  <div class="cs-end__links"><button type="button" class="cs-link" data-close>Back to the cards</button>${c.links}</div></footer>` : `<footer class="cs-end"><h2>Thanks for reading</h2><button type="button" class="cs-next" data-close><span>Back to the cards</span><i aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10h-13M9 4.5L3.5 10 9 15.5"/></svg></i></button>
   <div class="cs-end__links">${c.links}</div></footer>`;
 const frames = (n) => new Promise((r) => { const go = () => (n-- ? requestAnimationFrame(go) : r()); go(); });
 

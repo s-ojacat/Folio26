@@ -84,7 +84,7 @@ export const cafe = () => `<div class="eq zc">
   </div></section>
 
   <section class="zc-head" data-in><p class="eq-tag">The header</p><h2>Coffee gets you in.<br />The food comes<br class="sm" /> with it.</h2>
-    <div class="zc-head__stage"><div class="zc-phone">${phone(`${img('header-food', 'The top of the Cafe home: an iced coffee, 8 minute delivery, then every category, with coffee first')}<img class="zc-cup" src="${A}food/coffee.webp" alt="" width="900" height="900" decoding="async" /><video class="zc-pour" src="${A}coffee.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video><i class="zc-dusk"></i>`)}</div>
+    <div class="zc-head__stage"><div class="zc-head__cut"><div class="zc-phone">${phone(`${img('header-food', 'The top of the Cafe home: an iced coffee, 8 minute delivery, then every category, with coffee first')}<img class="zc-cup" src="${A}food/coffee.webp" alt="" width="900" height="900" decoding="async" /><video class="zc-pour" src="${A}coffee.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video><i class="zc-dusk"></i>`)}</div></div>
       ${ROUND.map(([f, x, y, w, d]) => `<i style="left:${x}%;top:${y}%;width:${w}%;--d:${d}"><img src="${A}food/${f}.webp" alt="" width="640" height="640" decoding="async" /></i>`).join('')}</div></section>
 
   <section class="cl" data-clips><p class="eq-tag">Find it</p><h2>Then we introduced<br class="sm" /> the food, everywhere.</h2>
