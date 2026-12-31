@@ -28,7 +28,8 @@ const still = (n, alt = '') => pic(`taj-${n}`, alt, 1280, 720);
 const show = `<div class="za-video">${still('akbar')}${still('mehrunissa')}${still('chishti')}<div class="za-nudge"><em>Explore the Look</em><i>${I.bag}</i></div></div>`;
 const bar = '<div class="za-bar"><b>9:41</b><span><svg viewBox="0 0 60 16" aria-hidden="true"><path d="M1 11h2.5v4H1zM5.5 8.5H8V15H5.5zM10 5.5h2.5V15H10zM14.5 2H17v13h-2.5z"/><path transform="translate(1.6 0) scale(.94)" transform-origin="28 9" d="M27.5 15l3-3.5a4.5 4.5 0 0 0-6 0zM22.5 9a7.5 7.5 0 0 1 10 0l1.5-1.7a10 10 0 0 0-13 0zM19.5 5.5a12 12 0 0 1 16 0L37 4a14 14 0 0 0-19 0z"/><rect x="40.7" y="2.7" width="15.6" height="10.6" rx="3" fill="none" stroke="#fff" opacity=".5"/><rect x="42.2" y="4.2" width="12.6" height="7.6" rx="1.7"/></svg></span></div>';
 const tabs = `<div class="za-tabs"><span>${I.bag}Explore Looks</span><span>${I.heart}Wishlist</span><em></em></div>`;
-const banner = `<div class="za-banner">${still('mehrunissa')}<p>Watch, shop and dress as<br />your favourite character!</p><span class="za-cta">${I.bag}Explore Looks</span><span class="za-line">${I.heart}Wishlist</span></div>`;
+// the banner is the one on the Zee5 card on the landing page
+const banner = `<div class="za-banner"><img src="${new URL('../v12/assets/zee-looks.jpg', import.meta.url).href}" alt="" width="719" height="294" decoding="async" /></div>`;
 // the final app: the player, and the looks that come up under it. data-at says what it's doing: watch, tap, shop, down, saved, wish
 const app = `<div class="za" data-at="watch">${bar}${show}
   <div class="za-page"><h4>Taj: Reign of Revenge</h4><p>E1 • 12 May 2023 • 45m • Hindi <em>more</em></p><div class="za-acts"><span>${I.like}12k Likes</span><span>${I.share}Share</span></div><div class="za-btns"><span>${I.add}Watchlist</span><span>${I.get}Download</span></div>${banner}
@@ -46,7 +47,7 @@ const STORY = [
 ];
 // what people made of the first version. [screen, the part that's lit (left, top, width, height in %), side, where, what they thought, more]
 const READ = [
-  [0, [44, 18.9, 52, 7.7], 'r', 'The nudge', '“Buy” meant a plan', 'People thought we were selling a subscription, not the jacket'],
+  [0, [44, 18.9, 52, 7.7], 'r', 'The nudge', '“Buy” meant a plan', 'People thought we were selling a subscription, not the outfit'],
   [0, [3.5, 56.2, 93, 18], 'l', 'The banner', 'It looked like an ad', 'It explained the idea well, once they’d stopped to read it'],
   [0, [48, 47.2, 17, 7.8], 'r', 'The Shop button', 'One way in too many', 'Hardly anyone used it, and it added to the confusion'],
   [1, [88, 38.5, 9, 4.2], 'l', 'The wishlist', 'They thought it was for keeps', 'It cleared after every session, and people didn’t expect that'],
@@ -58,6 +59,15 @@ const CHANGE = [
   ['The wishlist', 'Saved, one<br />tab away', 'No more going back to the banner. And it says upfront that it clears when the episode ends'],
 ];
 // each scene keeps its own looks
+// the first version: Saksham's own screens, with Taj on the video, in the words and in the list. The video lies over both screens, so it plays on when the list comes up
+const shot = (n, alt, over) => `<div class="zv-shot">${pic(n, alt, 910, 1964)}<svg viewBox="0 0 910 1964" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${over}</svg></div>`;
+const words = (x, y, t, size, fill = '#8b8791', more = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" ${more}>${t}</text>`, dot = '<tspan dx="16" fill="#5a5563">•</tspan>', link = (t) => `<tspan dx="16" fill="#8f6cf0">${t}</tspan>`, then = (t) => `<tspan dx="16">${t}</tspan>`;
+const FIRST = `<path fill="#0f0717" d="M20 625h870v270H20zM20 1655h770v110H20z"/>${words(39, 673, 'Taj: Reign of Revenge', 36, '#fff', 'font-weight="600"')}${words(39, 737, `The battle for the throne${dot}${then('E 1')}`, 29)}${words(39, 793, `12 May 2023${dot}${link('Web Series')}`, 29)}${words(39, 869, `U/A 16+${dot}${then('45m')}${dot}${link('Drama')}${dot}${link('History')}`, 29)}${words(39, 1699, 'Akbar’s sons turn on each other for the', 29, '#b9b5bf')}${words(39, 1749, 'Mughal throne, and no one at court is safe...', 29, '#b9b5bf')}`;
+const LIST = ['angrakha', 'necklace', 'dupatta', 'anarkali', 'matha-patti'].map((n, i) => { const y = 766 + i * 282.8, [t, now, was] = SHOP[n]; return `<clipPath id="zv-l${i}"><rect x="39" y="${y}" width="243" height="243" rx="17"/></clipPath><path fill="#251f2b" d="M36 ${y - 3}h249v249H36zM296 ${y + 50}h480v102H296z"/><image href="${A}${n}.jpg" x="39" y="${y}" width="243" height="243" preserveAspectRatio="xMidYMid slice" clip-path="url(#zv-l${i})"/>${words(303, y + 85, t, 28, '#d9d6de')}${words(303, y + 140, `₹${now}<tspan dx="22" font-size="24" font-weight="400" fill="#b9b5bf" text-decoration="line-through">₹${was}</tspan>`, 28, '#fff', 'font-weight="600"')}`; }).join('');
+const ten = (x) => `<g transform="translate(${x} 344)"><path d="M-9 -23a25 25 0 1 0 18 0"/><path d="M-4 -32l9 8-9 8" /><text y="7" font-size="18" font-weight="600" text-anchor="middle" fill="#fff" stroke="none">10</text></g>`;
+const controls = `<svg class="zv-controls" viewBox="0 98 910 506" aria-hidden="true"><path fill="#0a0410" fill-opacity=".3" stroke="none" d="M0 98h910v506H0z"/><path d="M78 163H42M59 145l-18 18 18 18"/><path d="M643 158v-13h47v37h-20M643 168a15 15 0 0 1 15 15M643 176a7 7 0 0 1 7 7"/><circle cx="758" cy="163" r="7"/><circle cx="758" cy="163" r="17" stroke-width="7" stroke-dasharray="7 6.35"/><path d="M828 155v-12h12M858 143h12v12M870 172v12h-12M840 184h-12v-12"/>${ten(204)}${ten(705)}
+  <path stroke="#fff" stroke-opacity=".5" d="M40 547h830"/><circle cx="58" cy="547" r="15" fill="#8a2be8" stroke="none"/><g stroke="none" fill="#fff" font-size="24"><text x="39" y="517">00:00</text><text x="869" y="517" text-anchor="end">-45:08</text></g>
+  <rect x="409" y="389" width="359" height="115" rx="14" fill="#f3f1f0" stroke="none"/><path fill="#f3f1f0" stroke="none" d="M766 432l15 14-15 14z"/><text x="588" y="457" font-size="32" font-weight="500" text-anchor="middle" fill="#17131c" stroke="none">Buy what you see</text><g transform="translate(806 416) scale(2.3)" stroke-width="1.4"><path d="M4.5 8h15l1.2 12.5H3.3zM8.3 8a3.7 3.7 0 0 1 7.4 0M12 17.6c-2-1.4-3.2-2.4-3.2-3.8a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8c0 1.4-1.2 2.4-3.2 3.8z"/></g></svg>`;
 const SCENES = [['00:09', 'taj-akbar', ['angrakha', 'necklace', 'dupatta']], ['00:15', 'taj-mehrunissa', ['anarkali', 'matha-patti', 'jhumka']], ['00:30', 'taj-chishti', ['tasbih', 'safa']]];
 const say = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
 
@@ -73,7 +83,7 @@ export const zee = () => `<div class="eq zc zv">
   <section class="eq-goal zv-quote"><p data-words><em>${say('“I subscribed for movies')}<br />${say('and series,')}</em> ${say('this is like')}<br />${say('a profit for us”')}</p><small>One of the 16 people we tested with, 29, Mumbai</small></section>
 
   <section class="zv-read" data-read-it data-beat="0"><div class="eq-pin"><div class="zv-head"><p class="eq-tag">The first version</p><h2>They liked it,<br class="sm" /> and misread it</h2></div>
-    <div class="zv-read__phone"><div class="zc-phone">${phone(`<div class="zv-shots">${pic('first-player', 'The first version: a Buy what you see nudge on the video, a Shop button and a banner', 910, 1964)}${pic('first-list', 'The first product list: Shop the look, a stack of ads', 910, 1964)}</div>${READ.map(([, [l, t, w, h]]) => `<i class="zv-lit" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%"></i>`).join('')}`)}</div>
+    <div class="zv-read__phone"><div class="zc-phone">${phone(`<div class="zv-shots">${shot('first-player', 'The first version, playing Taj: a Buy what you see nudge on the video, a Shop button and a banner', FIRST)}${shot('first-list', 'The first product list: Shop the look, a stack of ads', LIST)}<div class="za-video">${still('akbar')}${still('mehrunissa')}${controls}</div></div>${READ.map(([, [l, t, w, h]]) => `<i class="zv-lit" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%"></i>`).join('')}`)}</div>
       ${READ.map(([, [, t, , h], side, tag, b, more]) => `<p class="zv-note is-${side}" style="--y:${t + h / 2}"><small>${tag}</small><b>${b}</b><span>${more}</span></p>`).join('')}</div>
   </div></section>
 
