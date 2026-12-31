@@ -245,9 +245,10 @@ export function deck({ reduce, fine, seek }) {
   // press the line at the bottom right, and down we go to the work
   const ride = part('.hero__ride'); ride.addEventListener('click', () => seek(STOPS[2][0], { duration: 2.2 }));
   const cat = end.querySelector('.pabo'), LINES = ['Meow', 'Treats first', 'Purrr', 'Can’t stop, very busy']; let line = 0, hush = 0; const purr = bubble(reduce);
-  // Pabo: he sits and watches while the pointer's on him. A click, and he says something and runs off
-  cat.addEventListener('pointermove', (e) => { const c = grass?.cat(); if (c && e.pointerType === 'mouse') grass.watch([clamp((e.clientX - c.x) / 90, -1), clamp((c.ty + 24 - e.clientY) / 90, -1)]); }); cat.addEventListener('pointerleave', () => grass?.watch(null));
-  cat.addEventListener('focus', () => { if (cat.matches(':focus-visible')) grass?.watch([0, 0]); }); cat.addEventListener('blur', () => grass?.watch(null));
+  // Pabo comes after the pointer, wherever it goes on the ground. A finger has none: tap the grass, and that's where he goes, for a while. Click him, and he stops and says something
+  let tapped = 0; const lure = (e) => { const r = e && there && on && !view.covers() && field.getBoundingClientRect(); grass?.lure(r ? { x: e.clientX - r.left, y: e.clientY - r.top } : null); };
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') lure(e); }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => lure(null)); addEventListener('blur', () => lure(null));
+  addEventListener('click', (e) => { if ((e.pointerType ? e.pointerType === 'mouse' : fine) || !there || e.target.closest('a, button')) return; clearTimeout(tapped); lure(e); tapped = setTimeout(lure, 9000); });
   cat.addEventListener('click', (e) => { e.stopPropagation(); grass?.poke(); purr.show(true, LINES[line++ % LINES.length]); hush = performance.now() + 1700; });
   function flight(dt, s) {
     const root = document.documentElement.classList;
@@ -303,7 +304,7 @@ export function deck({ reduce, fine, seek }) {
     const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); const c = fell > .985 && grass?.cat(); cat.hidden = !c; const talks = !!c && performance.now() < hush; if (talks) purr.place(c.tx, c.ty - 4, c.ty - 52); purr.show(talks); if (c) { cat.style.width = `${px(c.rx * 2)}px`; cat.style.height = `${px(c.ry * 2)}px`; cat.style.transform = `translate(${px(c.x - c.rx)}px, ${px(c.y - c.ry)}px)`; } } else { purr.show(false); }
     const down = fell > .12; if (down !== there) { there = down; end.classList.toggle('is-there', down); } end.style.visibility = down ? 'visible' : 'hidden';
     // "Let's talk" gathers out of the air once we're nearly down
-    if (bye && down) { told = reduce ? 1 : clamp(told + dt / (fell > .45 ? 1.7 : -.6)); bye.draw(smooth(told), clock, ptr); } else told = 0;
+    if (bye && down) { told = reduce ? 1 : clamp(told + dt / (fell > .45 ? HEY : -.6)); bye.draw(smooth(told), clock, ptr); } else told = 0;
   }
   // the button, until we land
   function bar() {

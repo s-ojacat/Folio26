@@ -1,6 +1,6 @@
 // V12 · words made of cloud: "HEY THERE" behind whoever is on the egg, and "LET'S TALK" on the ground. The letters are drawn once and turned into a map of how far every point is from
 // an edge; the shader heaps soft puffs on that, lights them from the same sun as the sky (clouds.js), and frays the edges.
-// HEY THERE is alive: each letter floats on its own, and the cloud in it keeps turning over.
+// Both are alive: each letter floats on its own, and the cloud in it keeps turning over.
 // draw(k): 0 there's nothing, then wisps gather into the letters, 1 it's all there.
 const HALF = 2, REACH = 72;
 // the letters are single fat strokes, with room inside them, so they stay readable once they're puffed up: [path, width], 100 tall
@@ -9,7 +9,7 @@ const PATHS = { H: ['M0 0V100M62 0V100M0 50H62', 62], E: ['M54 0H0V100H54M0 50H4
 const TALL = 2.3, FAT = 72, GAP = 77, SPACE = 62;
 // how far each one leans (degrees), how much it's lowered, and how much closer the next one comes. Then how wide the letters are drawn, and the canvas
 const HEY = { W: 1760, H: 600, alive: true, wide: 1.74, letters: [['H', -8, -6], ['E', 5, 10], ['Y', -4, -8], [' '], ['T', 6, 4], ['H', -4, -10], ['E', 6, 8], ['R', -5, -6], ['E', 7, 10]] };
-export const TALK = { W: 1600, H: 460, wide: 1.6, letters: [['L', -6, -4, 26], ['E', 4, 8], ['T', -4, -8, 34], ['’', 4, -4, 14], ['S', 5, 6], [' '], ['T', -5, 6, 40], ['A', 3, -6], ['L', -4, 8, 18], ['K', 6, -4]] };
+export const TALK = { W: 1600, H: 460, alive: true, wide: 1.6, letters: [['L', -6, -4, 26], ['E', 4, 8], ['T', -4, -8, 34], ['’', 4, -4, 14], ['S', 5, 6], [' '], ['T', -5, 6, 40], ['A', 3, -6], ['L', -4, 8, 18], ['K', 6, -4]] };
 
 // how far each pixel is from the nearest one of the others, squared (Felzenszwalb)
 function far(inside, w, h) {

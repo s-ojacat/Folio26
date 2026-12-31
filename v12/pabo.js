@@ -1,108 +1,188 @@
-// V12 · Pabo, the cat, about on the hill. He's drawn live: a soft shape worked out per pixel (rounded limbs melted together, with fur on them),
-// on a small flat card standing in the grass (field.js), so he can walk any way, sit down, and turn his head to you.
-// Left alone he strolls, sits, looks about. Hover, and he sits and watches the pointer. Click, and he jumps and runs off.
+// V12 · Pabo, the cat, about on the hills. He's his own photographs (assets/pabo), shown one at a time like stop-motion, on a card that stands in the grass (field.js):
+// the hills are really in front of him when he goes behind them, so they hide him along their own edge, blades and all.
+// Left alone he wanders, sniffs at the flowers, sits, slips behind a hill and peeks out. When the pointer's about he comes after it, and when it's within reach he pounces, once.
+// Distances are in metres; L is how long he is. x: across, d: how far off.
 import * as THREE from 'three';
 
-const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (t) => t * t * (3 - 2 * t), R = Math.random;
-const near = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };      // the short way round
-const SIZE = .40, CARD = [3.0, 2.3], BASE = .42;      // SIZE: his height at the shoulder, in metres. The card, in the same measure, and how much of it is under his feet
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, R = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a)), any = (list) => list[Math.floor(R(list.length))];
+// each picture: its size, the point in it that stands on the ground (or, in the air, the middle of him), how big it is next to the walking ones, and how much he leans with the slope
+const POSE = {
+  ...Object.fromEntries([281, 279, 280, 283, 281, 282].map((y, i) => [`walk-0${i + 1}`, [512, 341, 250, y, 1, 1]])),
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`downhill-0${i + 1}`, [512, 512, 256, 482, .62, 0]])),
+  sit: [512, 341, 225, 303, 1, .25], sniff: [512, 341, 250, 286, 1, 1], look: [512, 341, 262, 304, 1, .7], crouch: [512, 226, 255, 216, .95, 1], peek: [240, 220, 122, 219, .60, 0],
+  launch: [512, 387, 270, 200, .95, 0], reach: [512, 581, 255, 330, .72, 0], land: [512, 466, 270, 230, .92, 0],
+}, LONG = 455;      // he's this many pixels long, walking
+const PX = 1 / LONG, LOW = { launch: 182 * .95 * PX, reach: 245 * .72 * PX, land: 231 * .92 * PX }, PAWS = [230 * .72 * PX, 300 * .72 * PX], CROUCHED = .24;      // LOW: how far his lowest paw is under his middle. PAWS: his front paws, from his middle, as he reaches
+const STROLL = { v: .47, step: .062 }, DOWN = { v: .76, step: .101 }, HURRY = { v: 1.3, step: .124 }, TROT = { v: 1.15, step: .112 }, CHASE = { v: 1.75, step: .155 };      // v: lengths a second. step: how far one picture takes him, so his paws keep to the ground
+const COLS = 57, ROWS = 23, SIDE = .90, NEAR = 7.0, FAR = 1.048;
 
-const FRAG = `precision highp float; varying vec2 u;
-  uniform vec3 hip, chest, neck, head, tail[4], knee[4], paw[4]; uniform vec2 look, turn; uniform float shut, T, air;
-  float h3(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p, p.yxz+33.33); return fract((p.x+p.y)*p.z); }
-  float n3(vec3 p){ vec3 i = floor(p), f = p-i; f = f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y), mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y), f.z); }
-  float smin(float a, float b, float k){ float h = max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
-  float cap(vec3 p, vec3 a, vec3 b, float r, float s){ vec3 q = p-a, d = b-a; float h = clamp(dot(q,d)/dot(d,d),0.,1.); return length(q-d*h)-mix(r,s,h); }
-  vec3 inHead(vec3 p){ p -= head; float c = cos(look.x), s = sin(look.x); p.xz = vec2(c*p.x+s*p.z, -s*p.x+c*p.z); c = cos(look.y); s = sin(look.y); p.xy = vec2(c*p.x+s*p.y, -s*p.x+c*p.y); return p; }
-  float ear(vec3 q){ q.z = abs(q.z); q -= vec3(-.03,.125,.128); float w = mix(.088,.006,clamp(q.y/.135,0.,1.)); vec3 k = vec3(max(abs(q.x)-.014,0.), q.y-clamp(q.y,0.,.128), max(abs(q.z-q.y*.30)-w,0.)); return length(k)-.017; }
-  float body(vec3 p){
-    float d = cap(p, hip, chest, .275, .245); d = smin(d, cap(p, chest+vec3(.05,.02,0.), neck, .235, .195), .16);
-    for (int i = 0; i < 4; i++) { vec3 a = i < 2 ? hip + vec3(-.02,-.03,i == 0 ? .13 : -.13) : chest + vec3(.04,-.07,i == 2 ? .115 : -.115); float r = i < 2 ? .155 : .115;
-      float l = min(cap(p, a, knee[i], r, .082), cap(p, knee[i], paw[i], .080, .062)); l = smin(l, length((p-paw[i]-vec3(.035,-.01,0.))*vec3(.8,1.15,1.))-.062, .04); d = smin(d, l, .09); }
-    float t = min(cap(p, tail[0], tail[1], .085, .125), min(cap(p, tail[1], tail[2], .125, .150), cap(p, tail[2], tail[3], .150, .070))); return smin(d, t, .07);
-  }
-  float face(vec3 q){ float d = length(q*vec3(1.08,1.06,.96))-.205; d = smin(d, length((q-vec3(-.03,-.10,0.))*vec3(1.,1.1,.86))-.18, .10); d = smin(d, length((q-vec3(.165,-.062,0.))*vec3(1.1,1.2,.78))-.062, .06); return smin(d, ear(q), .035); }
-  float map(vec3 p){ vec3 q = inHead(p); float d = smin(body(p), face(q), .07); if (d < .12) { vec3 k = p*vec3(9.,5.5,9.); k.y += p.x*3.; float f = n3(k*1.3)*.6 + n3(k*2.9)*.4; d -= (f-.42)*.046*smoothstep(.20,.34,length(q-vec3(.12,0.,0.))) + (f-.5)*.008; } return d; }
-  void main(){
-    // his shadow in the grass
-    vec2 sh = vec2(u.x, u.y*3.4+.10)/vec2(mix(.42,.72,abs(turn.x)), .42); float dark = .46*exp(-dot(sh,sh)*1.5)*(1.-.55*air);
-    float tl = .17, y = u.y - air*.62; vec3 rd = vec3(0.,-sin(tl),-cos(tl)), ro = vec3(u.x,y,0.)-rd*1.7;
-    #define TO(v) vec3(v.x*turn.x - v.z*turn.y, v.y, v.x*turn.y + v.z*turn.x)
-    vec3 o = TO(ro), r = TO(rd), p; float t = .55, m = 9., d = 0.; bool on = false;
-    for (int i = 0; i < 46; i++) { p = o+r*t; d = map(p); m = min(m, d); if (d < .004) { on = true; break; } t += d*.82; if (t > 3.1) break; }
-    float hair = n3(vec3(u*vec2(46.,34.),2.)), a = on ? 1. : smoothstep(.040, .002, m + hair*.026);
-    if (a < .02) { if (dark < .01) discard; gl_FragColor = vec4(.03,.09,.03,dark); return; }
-    if (!on) p = o + r*min(t, 1.7);
-    vec2 e = vec2(.026,0.); vec3 n = normalize(vec3(map(p+e.xyy)-map(p-e.xyy), map(p+e.yxy)-map(p-e.yxy), map(p+e.yyx)-map(p-e.yyx)));
-    vec3 w = vec3(n.x*turn.x+n.z*turn.y, n.y, -n.x*turn.y+n.z*turn.x), q = inHead(p); float inh = smoothstep(.06,-.02,face(q));      // w: which way it faces, on the screen
-    // cream, warmer along the back, the ears and the brow, paler underneath and round the neck
-    vec3 lay = p + .05*n3(p*6.); float fur = n3(lay*vec3(44.,13.,44.))*.6 + n3(lay*vec3(80.,22.,80.)+7.)*.4, top = smoothstep(.1,.95,n.y); vec3 c = mix(vec3(.97,.90,.79), vec3(.90,.70,.50), top*.55+.14*fur);
-    c = mix(c, vec3(.88,.62,.42), inh*smoothstep(.05,.17,q.y)*.55); c = mix(c, vec3(.985,.93,.85), smoothstep(.24,.06,length(p-neck-vec3(.10,-.12,0.)))*.7);
-    float key = clamp(dot(w, normalize(vec3(-.72,.58,.36)))*.62+.42, 0., 1.), ao = .62+.38*smoothstep(-.02,.42,p.y);
-    c *= mix(vec3(.47,.47,.50), vec3(1.10,1.03,.92), key)*ao*mix(1., .83+.32*fur, 1.-inh*.55); c += vec3(.05,.08,.01)*clamp(-w.y,0.,1.); c += vec3(.20,.17,.12)*pow(1.-clamp(w.z,0.,1.),3.)*(.4+.6*key);
-    if (inh > .5) {
-      vec3 g = vec3(q.xy, abs(q.z)); vec2 ey = vec2(g.z-.082, q.y-.022); float el = length(ey*vec2(1.,1.08)), fr = smoothstep(.10,.14,q.x);
-      c = mix(c, vec3(.96,.62,.52), smoothstep(.055,.02,length(vec2(g.z-.150,q.y-.185)*vec2(1.,.75)))*step(-.03,q.x)*.65);
-      float lid = smoothstep(.046,.038,el)*fr; vec3 iris = mix(vec3(.72,.42,.10), vec3(.93,.68,.22), smoothstep(-.03,.03,-ey.y)); iris = mix(iris, vec3(.05,.03,.02), smoothstep(.026,.019,length(ey*vec2(1.25,.9)))); iris += smoothstep(.013,.006,length(vec2(q.z*sign(q.z)-.072,q.y-.036)));
-      vec3 closed = mix(c, vec3(.35,.20,.13), smoothstep(.010,.004,abs(ey.y+.004+ey.x*ey.x*4.))*smoothstep(.045,.035,abs(ey.x))); c = mix(c, mix(mix(vec3(.25,.14,.09), iris, smoothstep(.042,.035,el)), closed, shut), mix(lid, fr*step(abs(ey.x),.045)*step(abs(ey.y),.03), shut));
-      c = mix(c, vec3(.88,.47,.43), smoothstep(.026,.018,length(vec2(g.z, (q.y+.034)*1.3)))*fr);
-      c = mix(c, c*.55, smoothstep(.008,.003,abs(q.y+.080-g.z*g.z*7.+g.z*.25))*smoothstep(.055,.04,g.z)*fr*.8);
-    }
-    gl_FragColor = vec4(mix(vec3(.03,.09,.03), c, a), max(a, dark));
-  }`;
-
-// land: { y(x, d): how high the ground is, seen(x, d): nothing's in front of it, wide(d): half the screen there, in metres }
 export function pabo({ reduce }) {
-  const v3 = (n) => Array.from({ length: n }, () => new THREE.Vector3()), U = { hip: { value: new THREE.Vector3() }, chest: { value: new THREE.Vector3() }, neck: { value: new THREE.Vector3() }, head: { value: new THREE.Vector3() }, tail: { value: v3(4) }, knee: { value: v3(4) }, paw: { value: v3(4) }, look: { value: new THREE.Vector2() }, turn: { value: new THREE.Vector2(1, 0) }, shut: { value: 0 }, T: { value: 0 }, air: { value: 0 } };
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(CARD[0] * SIZE, CARD[1] * SIZE), new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false,
-    vertexShader: `varying vec2 u; void main(){ u = position.xy/${SIZE.toFixed(3)} + vec2(0., ${(CARD[1] / 2 - BASE).toFixed(3)}); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`, fragmentShader: FRAG }));
-  mesh.renderOrder = 5; mesh.frustumCulled = false; mesh.visible = false;
-  let land = null, x = 0, d = 8, face = -.6, sit = 1, step = 0, pace = 0, air = 0, rise = 0, to = null, wait = 4, fast = false, hop = 0, seen = 0, blink = 2, gaze = 0, nod = 0, wander = 0, glance = 0, ptr = null;
-  const clear = (a, b) => { for (let i = 0; i <= 10; i++) { const X = mix(x, a, i / 10), D = mix(d, b, i / 10); if (!land.seen(X, D) || (Math.abs(X) < 1.8 && D > 8.8)) return false; } return true; };
-  function pick(far) {      // somewhere else he can be seen all the way to
-    for (let i = 0; i < 60; i++) { const D = mix(6.2, 10.2, R()), X = (R() * 2 - 1) * land.wide(D) * .80, s = Math.hypot(X - x, D - d); if (s > (far ? 1.3 : .7) && s < (far ? 6 : 3.2) && clear(X, D)) return { x: X, d: D }; } return null;
+  const group = new THREE.Group(), pics = {}; group.visible = false;
+  // both cards keep their place on the screen but count as a little nearer, so only the tips of the grass right at his paws come over them
+  const card = `uniform vec4 box; uniform vec3 at; uniform vec2 lean; uniform float flip, pull; varying vec2 u;
+    void main(){ u = uv; vec2 p = (uv-box.xy)*box.zw; p.x *= flip; p = vec2(p.x*lean.x-p.y*lean.y, p.x*lean.y+p.y*lean.x); vec3 w = at+vec3(p, 0.);
+      vec4 c = projectionMatrix*viewMatrix*vec4(w, 1.), n = projectionMatrix*viewMatrix*vec4(w+normalize(cameraPosition-w)*pull, 1.); gl_Position = vec4(c.xy, n.z/n.w*c.w, c.w); }`;
+  const make = (pull, order, more, fragmentShader) => { const U = { box: { value: new THREE.Vector4() }, at: { value: new THREE.Vector3() }, lean: { value: new THREE.Vector2(1, 0) }, flip: { value: 1 }, pull: { value: pull }, ...more }; const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: U, vertexShader: card, fragmentShader, transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide })); m.renderOrder = order; m.frustumCulled = false; group.add(m); return U; };
+  const shade = make(.12, 4, { dark: { value: .5 } }, 'precision highp float; varying vec2 u; uniform float dark; void main(){ vec2 p = u*2.-1.; float r = dot(p,p); float a = dark*(exp(-r*3.2)-.0408)*step(r,1.); gl_FragColor = vec4(vec3(.015,.05,.02)*a, a); }');
+  const self = make(.17, 5, { pic: { value: null }, sun: { value: 1 }, haze: { value: 0 } }, `precision highp float; varying vec2 u; uniform sampler2D pic; uniform float sun, haze;
+    void main(){ vec4 c = texture2D(pic, u); if (c.a < .01) discard; vec3 k = c.rgb*mix(vec3(.75,.77,.75), vec3(1.03,1.01,.95), sun); gl_FragColor = vec4(mix(k, vec3(.60,.76,.80)*c.a, haze), c.a); }`);
+  // all his pictures, decoded, before he's anywhere to be seen
+  let ready = false; const load = Promise.all(Object.keys(POSE).map(async (name) => { const i = new Image(); i.src = new URL(`./assets/pabo/${name}.webp`, import.meta.url).href; await i.decode(); pics[name] = Object.assign(new THREE.Texture(i), { premultiplyAlpha: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4, needsUpdate: true }); })).then(() => { ready = true; begin(); });
+
+  let land = null, L = .9, cells = [], x = 0, d = 12, y = 0, lift = 0, tilt = 0, face = 1, pose = 'look', shown = false, pace = 0, step = 0, front = false, script = null, dt = 0;
+  let lure = null, stirred = 0, still = 0, rush = 0, seen = null, armed = true, caught = null, rest = 0, bored = 0, calm = null, poked = false, busy = false, last = '';
+
+  /* ── the land: a grid of places, and what each is good for ── */
+  const wide = (D) => land.wide(D), rowD = (j) => NEAR * FAR ** j;
+  // how much of him, from the paws up, a nearer hill covers
+  const cover = (X, D) => { const Y = land.y(X, D); let h = 0; for (let s = 3.2; s < D - .3; s += .12) h = Math.max(h, land.eye + (land.y(X * s / D, s) - land.eye) * D / s - Y); return h; };
+  const cell = (i, j) => cells[j * COLS + i], near = (X, D) => cell(clamp(Math.round((X / wide(D) / SIDE * .5 + .5) * (COLS - 1)), 0, COLS - 1), clamp(Math.round(Math.log(D / NEAR) / Math.log(FAR)), 0, ROWS - 1));
+  function chart() {
+    cells = []; const { half, foot, far } = land.chair;
+    for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
+      const D = rowD(j), X = (i / (COLS - 1) * 2 - 1) * SIDE * wide(D), Y = land.y(X, D), beside = Math.abs(X / D) > half / far + .42 * L / D, under = (Y + .66 * L - land.eye) / D < (foot + .06 - land.eye) / far;
+      const low = land.down(Y, D) < -.90, veil = !beside && !under;      // veil: the armchair's in front of him there. It's a picture laid over the hills, so he may only be behind it, not in front
+      cells.push({ i, j, x: X, d: D, h: cover(X, D) / L, veil, ok: !low && !(veil && D < far + .35) });
+    }
   }
-  const api = {
-    mesh, get hovered() { return !!ptr; },
-    place(l) { land = l; to = null; let best = null; for (let i = 0; i < 300; i++) { const D = mix(6.6, 9.4, R()), X = (R() * 2 - 1) * l.wide(D) * .7; if (l.seen(X, D) && (!best || Math.abs(Math.abs(X) - l.wide(D) * .42) < Math.abs(Math.abs(best.x) - l.wide(best.d) * .42))) best = { x: X, d: D }; } if (best) { ({ x, d } = best); mesh.visible = true; } },
-    // the pointer over him: which way it is from his face (-1 → 1), or null
-    watch(p) { if (p && !ptr) seen = 0; ptr = p; },
-    poke() { if (reduce) { blink = 0; return; } if (hop) return; hop = .001; ptr = null; to = null; },
-    away: () => fast || hop > 0,
-    // his middle and size on the card, for the hover: metres
-    at: () => ({ x, tx: x + Math.cos(face) * mix(.66, .38, sit) * SIZE, y: (land?.y(x, d) ?? 0) + (sit * .1 + .55) * SIZE, d, r: .85 * SIZE, top: (land?.y(x, d) ?? 0) + mix(1.2, 1.42, sit) * SIZE }),
-    render(dt, clock) {
-      if (!mesh.visible) return; dt = Math.min(dt, .05);
-      // what he's up to
-      if (hop) { hop += dt; const t = hop / .46; air = t < 1 ? Math.sin(Math.PI * t) : 0; if (t >= 1.15) { hop = 0; to = pick(true) || pick(false); fast = !!to; wait = 3; } }
-      else if (ptr) { to = null; fast = false; wait = 1.6; seen += dt; }
-      else if (!to && !reduce && (wait -= dt) < 0) { to = pick(false); fast = false; wait = 3 + R() * 5; }
-      let aim = face, want = 0;
-      if (to && !hop) { const X = to.x - x, D = to.d - d, s = Math.hypot(X, D); if (s < .05) { to = null; fast = false; wait = 3.5 + R() * 5; } else { aim = Math.atan2(D, X); want = (fast ? 2.1 : .42) * clamp(s / .3, .35, 1); } }
-      else { const side = Math.cos(face) < 0 ? -1 : 1; aim = ptr || !hop ? -Math.PI / 2 + side * (ptr ? .55 : .85) : face; }      // settled, he's half turned to us
-      const off = near(face, aim); face += clamp(off, -1, 1) * Math.min(1, dt * (fast ? 9 : 3.6)); if (Math.abs(off) > .9) want *= .35;
-      pace += (want - pace) * Math.min(1, dt * 5); const going = clamp(pace / .3), down = to || hop ? 0 : 1; rise += (down - rise) * Math.min(1, dt * (down ? 3.2 : 7)); sit = smooth(clamp(rise)) * (1 - going);
-      x += Math.cos(face) * pace * dt; d += Math.sin(face) * pace * dt;
-      // the legs: each paw goes back with the ground, then swings forward, one after another; running, in pairs
-      const run = clamp((pace - .7) / .8), reach = mix(.17, .34, run); step = (step + dt * pace / SIZE * .62 / (2 * reach)) % 1;
-      const bob = going * Math.sin(step * Math.PI * 4) * mix(.012, .05, run), breath = Math.sin(clock * 2.2) * .006, S = sit;
-      U.hip.value.set(mix(-.40, -.20, S), mix(.50, .27, S) + bob, 0); U.chest.value.set(mix(.30, .20, S), mix(.53, .56, S) - bob * .6 + breath, 0); U.neck.value.set(mix(.52, .30, S), mix(.68, .80, S) - bob * .4 + breath, 0); U.head.value.set(mix(.70, .40, S), mix(.88, 1.06, S) - bob * .3 + breath, 0);
-      const WALK = [0, .5, .25, .75], RUN = [0, .12, .5, .62];
-      for (let i = 0; i < 4; i++) {
-        const back = i < 2, z = (i % 2 ? -1 : 1), f = (step + mix(WALK[i], RUN[i], run)) % 1, st = .62, on = f < st ? mix(1, -1, f / st) : mix(-1, 1, smooth((f - st) / (1 - st))), up = f < st ? 0 : Math.sin(Math.PI * (f - st) / (1 - st));
-        const bx = back ? -.42 : .36, px = mix(bx + on * reach * going, back ? .12 : .34, S), py = .055 + up * going * mix(.07, .15, run) * (1 - S), pz = z * mix(.105, back ? .23 : .085, S), tuck = air * .16;
-        U.paw.value[i].set(px + (back ? -1 : 1) * tuck * .8, py + tuck * .4, pz); U.knee.value[i].set(mix((bx + px) / 2 + (back ? .05 : -.02), back ? .06 : .31, S), mix(.26 + up * going * .05, back ? .22 : .30, S) + tuck * .5, pz * (back ? mix(1, 1.05, S) : 1));
-      }
-      // the tail: up like a plume when he walks, round him when he sits, straight out when he runs
-      const wag = Math.sin(clock * 1.5) * .5 + Math.sin(clock * .83 + 1) * .5, flick = ptr ? Math.sin(clock * 5) * .35 : 0, t = U.tail.value; const w = wag * .10 + flick * .14;
-      t[0].set(mix(-.60, -.40, S), mix(.58, .16, S), 0); t[1].set(mix(-.80, -.62, S), mix(mix(.76, .62, run), .13, S), w * .5 + .10 * S); t[2].set(mix(mix(-.90, -1.04, run), -.70, S), mix(mix(1.02, .66, run), .15 + Math.max(0, w) * .3, S), w + .28 * S); t[3].set(mix(mix(-.80, -1.24, run), -.56, S), mix(mix(1.26, .72, run), .20 + Math.max(0, w) * .9, S), w * 1.7 + .44 * S);
-      // the head: to the pointer, or here and there
-      if ((glance -= dt) < 0) { glance = 1.4 + R() * 2.6; wander = (R() * 2 - 1) * .7; } const front = near(face, -Math.PI / 2);      // how far round to look straight at us
-      const gx = ptr ? clamp(front + ptr[0] * .75, -1.15, 1.15) : S > .5 ? clamp(front * .75 + wander, -1.1, 1.1) : wander * .25, gy = ptr ? clamp(ptr[1] * .45, -.4, .45) : -.04; gaze += (gx - gaze) * Math.min(1, dt * 7); nod += (gy - nod) * Math.min(1, dt * 7);
-      U.look.value.set(-gaze, nod); if ((blink -= dt) < -.14) blink = 1.8 + R() * 3.6; U.shut.value = blink < 0 ? 1 : 0;
-      U.turn.value.set(Math.cos(face), Math.sin(face)); U.T.value = clock; U.air.value = air;
-      mesh.position.set(x, land.y(x, d) + (CARD[1] / 2 - BASE) * SIZE - .02, -d); 
+  const open = (c) => c.ok && c.h < .04 && !c.veil, hid = (c) => c.ok && c.h > .56;
+  function pick(test, score = () => R()) { let best = null, top = -1e9; for (const c of cells) if (test(c)) { const s = score(c); if (s > top) { top = s; best = c; } } return best; }
+  // can he go there in one line? (there's no picture of him from behind: up a hill he goes at a slant, unless he's out of sight)
+  function straight(a, b) {
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.d - a.d) / .22) + 1, up = b.d - a.d > Math.abs(b.x - a.x) * .95;
+    for (let k = 0; k <= n; k++) { const c = near(mix(a.x, b.x, k / n), mix(a.d, b.d, k / n)); if (!c.ok || (up && c.h < .5)) return false; } return true;
+  }
+  function route(to) {
+    const from = near(x, d), goal = near(to.x, to.d); if (straight({ x, d }, to)) return [to]; if (!goal.ok) return null;
+    const cost = new Float32Array(cells.length).fill(1e9), prev = new Int32Array(cells.length).fill(-1), done = new Uint8Array(cells.length), a = from.j * COLS + from.i, z = goal.j * COLS + goal.i, heap = [[0, a]]; cost[a] = 0;
+    const push = (e) => { let i = heap.push(e) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= e[0]) break; heap[i] = heap[p]; i = p; } heap[i] = e; }, pop = () => { const t = heap[0], e = heap.pop(); if (heap.length) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= e[0]) break; heap[i] = heap[c]; i = c; } heap[i] = e; } return t; };
+    while (heap.length) {
+      const at = pop()[1]; if (at === z) break; if (done[at]) continue; done[at] = 1; const c = cells[at], w = 2 * SIDE * wide(c.d) / (COLS - 1), slant = Math.ceil(c.d * (FAR - 1) * 1.12 / w);
+      const try_ = (i, j) => { if (i < 0 || j < 0 || i >= COLS || j >= ROWS) return; const n = j * COLS + i, b = cells[n]; if (done[n] || !b.ok) return; if (Math.abs(i - c.i) > 1 && !straight(c, b)) return; const g = cost[at] + Math.hypot(b.x - c.x, b.d - c.d) * (b.veil ? 1.8 : 1); if (g < cost[n]) { cost[n] = g; prev[n] = at; push([g + Math.hypot(goal.x - b.x, goal.d - b.d), n]); } };
+      for (const s of [-1, 1]) { try_(c.i + s, c.j); try_(c.i + s * slant, c.j + 1); try_(c.i + s * (slant + 3), c.j + 1); try_(c.i + s, c.j - 1); try_(c.i + s * 3, c.j - 1); } try_(c.i, c.j - 1); if (c.h > .5) try_(c.i, c.j + 1);
+    }
+    if (prev[z] < 0 && z !== a) return null;
+    const way = []; for (let n = z; n !== a && n >= 0; n = prev[n]) way.unshift(cells[n]); if (straight(way.at(-2) || { x, d }, to)) way[Math.max(0, way.length - 1)] = to;
+    const out = []; let p = { x, d }; for (let i = 0; i < way.length;) { let j = way.length - 1; while (j > i && !straight(p, way[j])) j--; out.push(p = way[j]); i = j + 1; } return out;
+  }
+
+  /* ── what he does, each a little script that's carried on every frame ── */
+  const set = (name) => { pose = name; shown = true; }, turn = (to) => { if (Math.abs(to) > .12 * L) face = Math.sign(to); };
+  function* hold(s, name) { if (name) set(name); pace = 0; for (let t = 0; t < s; t += dt) yield; }
+  // one step along the way. The picture changes when he's gone as far as it carries him
+  function move(way, gait, brake) {
+    const to = way[0], X = to.x - x, D = to.d - d, far = Math.hypot(X, D); let left = far; for (let i = 1; i < way.length; i++) left += Math.hypot(way[i].x - way[i - 1].x, way[i].d - way[i - 1].d);
+    const steep = -D / (Math.abs(X) + 1e-6); front = steep > (front ? .85 : 1.35); if (!front && Math.abs(X) > .02) face = Math.sign(X);
+    const g = front && gait === STROLL ? DOWN : gait, top = g.v * L * (brake ? clamp(left / (g.v * L * .45), .35, 1) : 1); pace += clamp(top - pace, -dt * 4 * L, dt * 2.6 * L);
+    const go = Math.min(far, pace * dt); if (far > 1e-4) { x += X / far * go; d += D / far * go; } step = (step + go / L / g.step) % 6; set(`${front ? 'downhill' : 'walk'}-0${Math.floor(step) + 1}`); if (far - go < .015) way.shift(); return !way.length;
+  }
+  function* go(to, gait = STROLL, spell = Infinity) { const way = to && route(to); if (!way) return false; let t = 0, stop = R(3.5, 7); while (way.length) { move(way, gait, true); yield; t += dt; if (t > spell) break; if (gait === STROLL && t > stop && open(near(x, d))) { yield* hold(R(.9, 1.7), any(['look', 'look', 'sniff'])); stop = t + R(3.5, 7); } } pace = 0; return true; }
+  const A = {
+    // along the hill he's on
+    *ridge() { yield* go(pick((c) => open(c) && Math.abs(c.d - d) < 1.3 && Math.abs(c.x - x) > 1.5 * L && Math.abs(c.x - x) < 3.6 * L)); yield* hold(R(1, 2), 'look'); },
+    *inspect() { yield* hold(R(1, 2), any(['look', 'sniff'])); },
+    // to some flowers, nose first
+    *flowers() {
+      const f = land.flowers.map(([a, b]) => ({ x: a, d: b })).filter((f) => f.d > NEAR + .3 && Math.hypot(f.x - x, f.d - d) < 4.5 && Math.hypot(f.x - x, f.d - d) > L); if (!f.length) return; const at = any(f), s = Math.sign(at.x - x) || 1, to = { x: at.x - s * .40 * L, d: at.d + .06 };
+      if (Math.abs(to.x) < SIDE * wide(to.d) && open(near(to.x, to.d)) && (yield* go(to))) { face = s; yield* hold(R(1.2, 2), 'sniff'); if (R() < .4) { yield* hold(R(.5, .9), 'look'); yield* hold(R(1, 1.5), 'sniff'); } }
+    },
+    *rest() { yield* hold(R(.4, .8), 'look'); yield* hold(R() < .2 ? R(5, 8) : R(2.4, 5), 'sit'); },
+    // over a crest, down to us
+    *comedown() { const to = pick((c) => open(c) && c.d < 8.8 && d - c.d > 2 && Math.abs(c.x - x) < (d - c.d) * .5); if (!to) return; yield* go(to); yield* hold(R(.6, 1.4), 'look'); },
+    *cross() { yield* go(pick((c) => open(c) && c.d < 9 && Math.abs(c.x - x) > 2 * L && Math.abs(c.x - x) < 5 * L && Math.abs(c.d - d) < 1.5)); },
+    *wander() { yield* go(pick((c) => open(c) && c.d - d > 2, (c) => R(3) - Math.hypot(c.x - x, c.d - d) * .25)); },
+    // behind a hill, and out of sight. Then, perhaps, his ears, his eyes, and down again
+    *hide() { const to = pick((c) => hid(c) && c.h < 1.5 && Math.hypot(c.x - x, c.d - d) < 9, (c) => R(4) - Math.hypot(c.x - x, c.d - d) * .7); if (!to || !(yield* go(to))) return; shown = false; yield* hold(R(1, 2.4)); if (R() < .85) yield* A.peek(); shown = false; yield* hold(R(.4, 1.4)); },
+    // (the grass on the crest covers the bottom of the picture. Further off it's thinner, so he comes up less)
+    *peek(quick) {
+      let edge = 1e9; for (let k = -4; k <= 4; k++) { const X = x + k / 4 * .16 * L; edge = Math.min(edge, land.y(X, d) + cover(X, d)); } const g = land.y(x, d), up = (n) => { lift = edge - g - (n + 38 * clamp((d - 11.5) / 3)) * .6 * PX * L; };
+      for (const [n, s] of [[130, .13], [72, quick ? .2 : R(.4, .8)], [40, .13], [14, .13], [-12, quick ? .45 : R(1.1, 2)], [24, .12], [74, .12], [130, .12]]) { up(n); yield* hold(s, 'peek'); } lift = 0; shown = false;
     },
   };
-  return api;
+  function* roam() {
+    if (last === '') { last = 'start'; shown = false; yield* hold(.5); yield* A.wanderOut(); for (const s of ['ridge', 'inspect', 'hide', 'comedown', 'cross', 'flowers', 'rest', 'wander']) { yield* A[last = s](); if (R() < .25) yield* A.inspect(); } }
+    for (;;) {
+      const c = near(x, d), list = !open(c) && !hid(c) ? ['ridge', 'comedown'] : hid(c) ? ['comedown', 'comedown', 'wanderOut', 'ridge'] : d < 9.2 ? ['cross', 'flowers', 'flowers', 'rest', 'rest', 'wander', 'wander', 'hide'] : ['ridge', 'ridge', 'hide', 'hide', 'comedown', 'flowers', 'rest'];
+      const next = any(list.filter((s) => s !== last)); yield* A[last = next](); yield* hold(R(.15, .6));      // (whatever happens, a frame goes by)
+    }
+  }
+  // out from behind the hill, onto the nearest open grass
+  A.wanderOut = function* () { yield* go(pick((c) => open(c) && Math.hypot(c.x - x, c.d - d) > 1.6 * L, (c) => R(1.5) - Math.hypot(c.x - x, c.d - d))); };
+
+  // where the pointer is, at his distance: [across, up]
+  const spot = (D = d) => [land.cam.x + lure.x * D, land.cam.y + lure.y * D];
+  // the grass to go to for it: under it, with it just over his head if that can be
+  function stand() {
+    const side = Math.sign(spot()[0] - x) || face; let best = null, top = 1e9;
+    for (let j = 0; j < ROWS; j++) { const D = rowD(j), [X, Y] = spot(D), E = wide(D) * SIDE; for (const s of [side, -side]) { const at = clamp(X - s * .48 * L, -E, E), c = near(at, D); if (!open(c)) continue; const up = (Y - land.y(at, D)) / L, bad = Math.min(3, Math.max(0, up - 1.25)) * 2 + Math.max(0, .5 - up) * 5 + Math.abs(D - d) * .22 + (s !== side) * .5 + Math.abs(D - 8.5) * .06; if (bad < top) { top = bad; best = { x: at, d: D }; } } }
+    return best;
+  }
+  // the armchair's in front of anything he does under it, so he doesn't jump up into it
+  const roof = (s, up) => { const { half, foot, far } = land.chair, X = x + s * .5 * L; return d < far + .4 && Math.abs(X / d) < half / far + .75 * L / d && (land.y(x, d) + (Math.max(up, 1) + .12) * L - land.eye) / d > (foot + .1 - land.eye) / far; };
+  const reach = () => { const [X, Y] = spot(); return { dx: (X - x) / L, dy: (Y - land.y(x, d)) / L }; }, able = ({ dx, dy }) => Math.abs(dx) < .8 && dy > .3 && dy < 1.5;
+  function* pounce() {
+    busy = true; pace = 0; let [X, Y] = spot(); turn(X - x); yield* hold(R(.15, .22), 'crouch');
+    // everything's settled as he leaves the ground: where he reaches to, and where he comes down
+    if (lure) { const [a, b] = spot(); if (Math.hypot(a - X, b - Y) < .6 * L) [X, Y] = [a, b]; } const x0 = x, g0 = land.y(x0, d), xa = x0 + face * clamp((X - x0) * face - PAWS[0] * L, .10 * L, .60 * L), ya = g0 + clamp(Y - g0 - PAWS[1] * L, .50 * L, 1.15 * L);
+    let x1 = xa; for (const k of [.62, .45, .3, .15]) { const c = near(xa + face * k * L, d); if (open(c) && Math.abs(xa + face * k * L) < wide(d) * SIDE) { x1 = xa + face * k * L; break; } } const g1 = land.y(x1, d);
+    const T = [R(.15, .18), R(.15, .18), R(.20, .25)], peak = T[0] + T[1] * .5, all = T[0] + T[1] + T[2];
+    for (let t = 0; t < all; t += dt) {
+      const name = t < T[0] ? 'launch' : t < T[0] + T[1] ? 'reach' : 'land', up = t < peak, k = up ? t / peak : (t - peak) / (all - peak); set(name); x = up ? mix(x0, xa, k) : mix(xa, x1, k);
+      const mid = up ? mix(g0 + CROUCHED * L, ya, 1 - (1 - k) ** 2) : mix(ya, g1 + LOW.land * L, k * k), g = land.y(x, d); lift = Math.max(mid - g, LOW[name] * L); yield;
+    }
+    x = x1; lift = 0; armed = false; caught = lure && [lure.x, lure.y]; rest = R(1.6, 2.5); busy = false; yield* hold(R(.17, .25), 'crouch'); yield* hold(R(.3, .7), 'look');
+  }
+  function* hunt() {
+    if (hid(near(x, d))) { lift = 0; if (near(x, d).h < 1.5) yield* A.peek(true); shown = false; yield* hold(R(.2, .4)); }      // he was hiding: he looks first, then comes out the way he'd walk
+    else { yield* hold(R(.3, .5), 'look'); if (lure) turn(spot()[0] - x); yield* hold(R(.25, .45), 'look'); }
+    let way = null, aim = null, think = 0, settled = 0, startle = 2, t = 0; const enough = R(20, 34), dull = R(4.5, 8);
+    while (lure) {
+      t += dt; think -= dt; startle -= dt; const c = near(x, d), at = reach(), out = open(c);
+      if (out && armed && rest <= 0 && able(at) && !roof(Math.sign(at.dx), at.dy)) { yield* pounce(); way = null; settled = 0; continue; }
+      if (still > dull || t > enough) { bored = R(3, 6); calm = [lure.x, lure.y]; yield* hold(R(.5, 1), 'look'); return; }      // that's enough of that
+      if (rush > 4.5 && startle < 0 && way && R() < .5) { startle = R(3, 6); yield* hold(R(.25, .4), 'look'); turn(spot()[0] - x); continue; }
+      if (think <= 0) { think = .28; const to = stand(); if (to && (!aim || !way || Math.hypot(to.x - aim.x, to.d - aim.d) > .35 * L)) { const far = Math.hypot(to.x - x, to.d - d); aim = to; way = far > (way ? .1 : .45) * L ? route(to) : null; } }
+      if (way?.length) { settled = 0; const far = Math.abs(at.dx); if (move(way, front ? HURRY : far > 2.5 ? TROT : CHASE, true)) way = null; yield; continue; }
+      // there's nothing to do but watch it
+      pace = 0; settled += dt; turn(spot()[0] - x); set(!out || settled < .35 ? 'look' : settled < 1.3 && at.dy > .3 ? 'crouch' : 'sit'); yield;
+    }
+    yield* hold(R(.5, 1), 'look');
+  }
+
+  function begin() {
+    if (!ready || !land || group.visible) return; group.visible = true;
+    if (reduce) { const c = pick((c) => open(c) && c.d < 9, (c) => -Math.abs(Math.abs(c.x / wide(c.d)) - .45) - Math.abs(c.d - 8.2)); if (c) ({ x, d } = c); set('sit'); face = x > 0 ? -1 : 1; return; }
+    const c = pick((c) => hid(c) && c.d > 10, (c) => R(3) - Math.abs(c.h - 1)) || pick(open); ({ x, d } = c); script = roam();
+  }
+  const api = {
+    mesh: group, load, pics,
+    // the land: { y(x, d), wide(d), eye, down(y, d), sun(x, d), flowers, chair, cam }. Again when the screen changes shape: he stays where he was on it
+    place(l) {
+      const u = land ? x / was(d) : 0; land = l; L = .9 * (l.wide(1) / .524) ** .43; const w1 = l.wide(1); was = (D) => w1 * D; chart();
+      if (group.visible) { x = u * wide(d); const c = near(x, d); if (!c.ok || reduce) { const o = pick((k) => open(k), (k) => -Math.hypot(k.x - x, k.d - d)); if (o) ({ x, d } = o); } lift = 0; busy = false; api.hunting = false; if (!reduce) script = roam(); } else begin();
+    },
+    // the pointer: { x, y } per metre off, from the eye. Or null when it's gone
+    lure(p, moved) { if (reduce) return; if (!p) { lure = null; seen = null; return; } lure = p; if (moved) stirred = 1; },
+    poke() { poked = !reduce && !busy; },
+    state: () => ({ x, d, L, pose, lift, face, shown, armed, rest, bored, busy, last, front, h: near(x, d).h, veil: near(x, d).veil, hunting: api.hunting, tilt, cells }), hunting: false,
+    // where he is, for the button over him; nothing when a hill's got most of him
+    at() { if (!group.visible || !shown || pose === 'peek' || cover(x, d) > .3 * L) return null; const g = land.y(x, d) + (busy ? Math.max(0, lift - .3 * L) : 0), tall = { sit: .62, look: .62, crouch: .45 }[pose] || (front ? .62 : .46); return { x, d, y: g + tall * .5 * L, r: .46 * L, tx: x + face * (pose === 'sit' ? .22 : front ? 0 : .36) * L, top: g + tall * L }; },
+    render(time) {
+      if (!group.visible) return; dt = Math.min(time, .05);
+      if (!reduce) {
+        // what the pointer's been up to: how fast, how long it's been still, and whether that's worth getting up for
+        rest = Math.max(0, rest - dt); bored = Math.max(0, bored - dt); still += dt; rush *= Math.exp(-dt * 6);
+        if (lure) { const far = (p) => Math.hypot(lure.x - p[0], lure.y - p[1]) * d / L; if (!seen) { seen = [lure.x, lure.y]; still = 0; armed = true; if (!stirred) calm = seen; } const by = far(seen); if (by > .06) { still = 0; rush = Math.max(rush, by / Math.max(dt, .008) * .25); seen = [lure.x, lure.y]; } if (!armed && caught && far(caught) > .9) armed = true; if (calm && far(calm) > 1 && !bored) calm = null; } stirred = 0;
+        if (!busy) { if (poked) { poked = false; const then = api.hunting; script = (function* () { yield* hold(1.3, 'look'); if (then) yield* hunt(); api.hunting = false; script = roam(); })(); lift = 0; } else if (lure && !calm && !bored && !api.hunting) { api.hunting = true; script = (function* () { yield* hunt(); api.hunting = false; script = roam(); })(); } }
+        script.next();
+      }
+      // and there he is
+      const [w, h, ax, ay, size, leans] = POSE[pose], k = size * PX * L, a = .20 * L, ya = land.y(x - a, d), yb = land.y(x + a, d), slope = Math.atan2(yb - ya, 2 * a), g = lift || !leans ? land.y(x, d) : mix(land.y(x, d), (ya + yb) / 2, leans);
+      tilt += (clamp(slope, -.30, .30) * leans - tilt) * Math.min(1, dt * 9); const m = group.children[1], s = group.children[0]; m.visible = shown; s.visible = shown && pose !== 'peek';
+      self.pic.value = pics[pose]; self.box.value.set(ax / w, 1 - ay / h, w * k, h * k); self.flip.value = front && pose.startsWith('d') ? 1 : face; self.lean.value.set(Math.cos(tilt), Math.sin(tilt)); self.at.value.set(x, g + lift, -d);
+      self.sun.value += ((pose === 'peek' ? .85 : land.sun(x, d)) - self.sun.value) * Math.min(1, dt * 5); self.haze.value = .16 * clamp((d - 11) / 14);
+      const high = busy && lift ? clamp((lift - (LOW[pose] || 0) * L) / L) : 0, sw = (pose.startsWith('d') ? .46 : pose === 'sit' ? .80 : .98) * L * (1 - .42 * high), sh = (pose.startsWith('d') ? .15 : .135) * L * (1 - .3 * high); shade.box.value.set(.5, .5, sw, sh); shade.at.value.set(x + .03 * L, land.y(x, d) + .012 * L, -d); shade.lean.value.set(Math.cos(slope), Math.sin(slope)); shade.dark.value = mix(.62, .22, high) * (.6 + .4 * self.sun.value);
+    },
+  };
+  let was = (D) => D; return api;
 }
