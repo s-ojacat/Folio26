@@ -100,7 +100,7 @@ export function pabo({ reduce }) {
     },
   };
   function* roam() {
-    if (last === '') { last = 'start'; shown = false; yield* hold(.5); yield* A.wanderOut(); for (const s of ['ridge', 'inspect', 'hide', 'comedown', 'cross', 'flowers', 'rest', 'wander']) { yield* A[last = s](); if (R() < .25) yield* A.inspect(); } }
+    if (last === '') { last = 'start'; yield* hold(.7, 'look'); for (const s of ['cross', 'flowers', 'rest', 'ridge', 'wander', 'hide', 'comedown']) { yield* A[last = s](); if (R() < .25) yield* A.inspect(); } }
     for (;;) {
       const c = near(x, d), list = !open(c) && !hid(c) ? ['ridge', 'comedown'] : hid(c) ? ['comedown', 'comedown', 'wanderOut', 'ridge'] : d < 9.2 ? ['cross', 'flowers', 'flowers', 'rest', 'rest', 'wander', 'wander', 'hide'] : ['ridge', 'ridge', 'hide', 'hide', 'comedown', 'flowers', 'rest'];
       const next = any(list.filter((s) => s !== last)); yield* A[last = next](); yield* hold(R(.15, .6));      // (whatever happens, a frame goes by)
@@ -152,7 +152,8 @@ export function pabo({ reduce }) {
   function begin() {
     if (!ready || !land || group.visible) return; group.visible = true;
     if (reduce) { const c = pick((c) => open(c) && c.d < 9, (c) => -Math.abs(Math.abs(c.x / wide(c.d)) - .45) - Math.abs(c.d - 8.2)); if (c) ({ x, d } = c); set('sit'); face = x > 0 ? -1 : 1; return; }
-    const c = pick((c) => hid(c) && c.d > 10, (c) => R(3) - Math.abs(c.h - 1)) || pick(open); ({ x, d } = c); script = roam();
+    // he's out on the near grass from the start, off to one side and facing in, so he comes into view with the hills
+    const c = pick((c) => open(c) && c.d < 9, (c) => R(.12) - Math.abs(Math.abs(c.x / wide(c.d)) - .5) - Math.abs(c.d - 8.2) * .3) || pick(open); ({ x, d } = c); face = x > 0 ? -1 : 1; set('look'); script = roam();
   }
   const api = {
     mesh: group, load, pics,

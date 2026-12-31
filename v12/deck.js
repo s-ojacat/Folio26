@@ -253,9 +253,10 @@ export function deck({ reduce, fine, seek }) {
   function flight(dt, s) {
     const root = document.documentElement.classList;
     // in from the left, by itself; a scroll hurries it along
+    if (ready && !land.early) { land.early = true; import('./field.js').catch(() => {}); }      // the hills' code comes down while he flies in, so they and Pabo are up sooner
     if (ready && flown < 1) flown = Math.min(1, flown + dt * (s > .01 ? 2.4 : 1) / FLY_IN);
     if (flown > .2 && said < 1) said = hello === false ? 1 : hello ? Math.min(1, said + dt * (s > .01 ? 2.4 : 1) / HEY) : 0;      // the greeting gathers while he's still on his way
-    if (flown === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); hey(end.querySelector('.ground__title canvas'), TALK).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce ? 0 : 700); }
+    if (flown === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); hey(end.querySelector('.ground__title canvas'), TALK).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
     const fell = span(s, DROP, SCREENS), feet = FEET(P) * (1 - fell);
 
     // the line

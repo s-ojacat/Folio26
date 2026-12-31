@@ -137,7 +137,8 @@ export async function hill(box, { small, reduce }) {
     // high: how far we still have to come down, 1 → 0
     render(dt, clock, ptr, high) {
       if (!reduce && (wait -= 1) < 0) { slow = slow * .95 + dt * .05; if (slow > .036 && q > .75) { q -= .15; slow = .012; wait = 30; fit(); } }
-      U.T.value = clock; cat.lure(mouse && { x: (mouse.x / W * 2 - 1) * TAN * cam.aspect, y: (1 - mouse.y / H * 2 + U.lift.value) * TAN }, stir); stir = false; if (high < .1) cat.render(dt); if (turn++ % 4 === 0) { out.setRenderTarget(air); out.render(weather, cam); out.setRenderTarget(null); } cam.position.set(ptr.x * .30, EYE + high * 1.6 - ptr.y * .06, 0); out.render(scene, cam);
+      U.T.value = clock; cat.lure(mouse && { x: (mouse.x / W * 2 - 1) * TAN * cam.aspect, y: (1 - mouse.y / H * 2 + U.lift.value) * TAN }, stir); stir = false; cat.render(high < .3 ? dt : 0);      // (he's there all the way down, and gets going as we land)
+      if (turn++ % 4 === 0) { out.setRenderTarget(air); out.render(weather, cam); out.setRenderTarget(null); } cam.position.set(ptr.x * .30, EYE + high * 1.6 - ptr.y * .06, 0); out.render(scene, cam);
       const [x0, y0] = api.where(0, 0), [x1] = api.where(1, 0); man.style.width = `${(x1 - x0).toFixed(2)}px`; man.style.transform = `translate(${x0.toFixed(2)}px, ${y0.toFixed(2)}px)`;
     },
   };
