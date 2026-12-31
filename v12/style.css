@@ -1,6 +1,12 @@
 /* V12 · 30,000 ft, the way down, and the hill we land on (from ../v11/style.css). The cards and the intro are V9's (../v9/style.css) */
 .ride { overflow: clip; }
 [data-wait] .world::after { background: linear-gradient(#3a7ac8, #6faee4); }
+/* body text, subtext, buttons: Lab Grotesque (Letters from Sweden). Headlines stay in --sans.
+   There's no web licence yet, so only a copy installed on the computer is used, and Helvetica otherwise. With the licence: add url("assets/…woff2") to each src */
+@font-face { font-family: "Lab Grotesque"; font-weight: 400; src: local("Lab Grotesque Regular"), local("LabGrotesque-Regular"), local("Lab Grotesque"); }
+@font-face { font-family: "Lab Grotesque"; font-weight: 500; src: local("Lab Grotesque Medium"), local("LabGrotesque-Medium"); }
+@font-face { font-family: "Lab Grotesque"; font-weight: 700; src: local("Lab Grotesque Bold"), local("LabGrotesque-Bold"); }
+:root { --body: "Lab Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .ride__sky, .story__blue { -webkit-mask: none; mask: none; }      /* the clouds go all the way to the top */
 
 /* HEY THERE in cloud, behind her head, and under it the name, in the headline font, as far from her on one side as on the other, and just behind her arms (deck.js moves it with her) */
@@ -14,7 +20,7 @@
 :is([data-wait], .is-climbing) .stage__name--first { translate: 90px 0; } :is([data-wait], .is-climbing) .stage__name--last { translate: -90px 0; }
 
 /* the intro: clear of the egg above it and the altitude on the right */
-.story { left: 11vw; right: 11vw; top: 53%; font-size: min(3.4vw, 5.6vh); letter-spacing: -.06em; }
+.story { left: 11vw; right: 11vw; top: 53%; font-family: var(--body); font-stretch: 100%; font-size: min(3.4vw, 5.6vh); letter-spacing: -.04em; }
 
 /* the cards are frosted glass: the sky shows through, blurred, with light along the rim */
 .card__front, .card__back {
@@ -22,7 +28,8 @@
   -webkit-backdrop-filter: blur(22px) saturate(1.05); backdrop-filter: blur(22px) saturate(1.05);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1.5px 1px rgba(255, 255, 255, .55), 0 18px 40px -14px rgba(10, 32, 78, .42);
 }
-.card__metric span { opacity: 1; }
+.card__metric span { opacity: 1; font-family: var(--body); font-stretch: 100%; font-size: 5.2cqw; letter-spacing: -.02em; }
+.card__words p { font-family: var(--body); font-stretch: 100%; letter-spacing: -.01em; }
 
 /* ── how high we are: a line with a stop for each part, and a marker that rides down it ── */
 .alt { --a: 0; position: absolute; z-index: 8; right: clamp(18px, 2vw, 34px); top: 38%; height: 40%; width: 12px; color: #fff; pointer-events: none; transition: opacity 400ms ease; }
@@ -30,7 +37,7 @@
 .alt button { all: unset; position: absolute; right: -8px; top: calc((1 - var(--at)) * 100%); width: 28px; height: 28px; margin-top: -14px; cursor: pointer; pointer-events: auto; }
 .alt button::before { content: ""; position: absolute; right: 8px; top: 13px; width: 7px; height: 1.5px; background: #fff; transition: width 200ms ease; }
 @media (hover: hover) and (pointer: fine) { .alt button:hover::before { width: 14px; } } .alt button:focus-visible { outline: 2px solid #fff; border-radius: 6px; }
-.alt__now { position: absolute; right: 0; top: calc((1 - var(--a)) * 100%); margin: 0 26px 0 0; padding: 7px 12px 8px; border-radius: 12px; background: rgba(24, 58, 112, .42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); translate: 0 -50%; text-align: right; white-space: nowrap; font: 500 clamp(12px, .95vw, 16px)/1.2 var(--sans); font-stretch: 118%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.alt__now { position: absolute; right: 0; top: calc((1 - var(--a)) * 100%); margin: 0 26px 0 0; padding: 7px 12px 8px; border-radius: 12px; background: rgba(24, 58, 112, .42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); translate: 0 -50%; text-align: right; white-space: nowrap; font: 500 clamp(12px, .95vw, 16px)/1.2 var(--body); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .alt__now::before { content: ""; position: absolute; right: -26px; top: 50%; width: 18px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: #fff; }
 .alt__now b { display: block; font-weight: 600; } .alt__now span { display: block; font-size: .86em; opacity: .8; }
 /* the gull (gull.js): each wing is squeezed towards the line where it joins the body, which reads as a wingbeat */
@@ -43,8 +50,12 @@
 @keyframes gull-near { 0%, 11%, 22%, 33%, 48%, 100% { transform: rotate(var(--a)) scaleY(1) rotate(calc(var(--a) * -1)); animation-timing-function: ease-in-out; } 5.500%, 16.500%, 27.500% { transform: rotate(var(--a)) scaleY(.45) rotate(calc(var(--a) * -1)); animation-timing-function: ease-in-out; } 74% { transform: rotate(var(--a)) scaleY(1.05) rotate(calc(var(--a) * -1)); animation-timing-function: ease-in-out; } }
 /* over a card that opens, the cursor says so (cursor.js) */
 .read-cursor { position: fixed; z-index: 45; left: 0; top: 0; pointer-events: none; will-change: transform; }
-.read-cursor span { display: flex; align-items: center; gap: .5em; padding: .82em 1.25em .88em; border-radius: 99px; background: #fff; color: #111214; font: 500 clamp(14px, 1.1vw, 19px)/1 var(--sans); font-stretch: 118%; letter-spacing: -.03em; white-space: nowrap; opacity: 0; scale: .5; transition: scale 160ms ease-in, opacity 120ms ease; } .read-cursor i { font-style: normal; }
-.read-cursor.is-on span { opacity: 1; scale: 1; transition: scale 380ms cubic-bezier(.3, 1.5, .5, 1), opacity 120ms ease; } .read-cursor.is-on.is-down span { scale: .92; transition-duration: 120ms; }
+.read-cursor span { display: flex; align-items: center; gap: .72em; padding: .36em .36em .36em 1.1em; border-radius: 99px; background: rgba(34, 37, 44, .8); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5), inset 0 0 .5em .05em rgba(255, 255, 255, .22); color: #fff; font: 500 clamp(14px, 1.05vw, 18px)/1 var(--body); letter-spacing: -.015em; white-space: nowrap; opacity: 0; scale: .9; transition: scale 140ms ease-out, opacity 120ms ease; }
+.read-cursor i { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: #fff; color: #111214; overflow: hidden; }
+.read-cursor svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; translate: -1.7em 1.7em; transition: translate 0s 140ms; }
+.read-cursor.is-on span { opacity: 1; scale: 1; transition: scale 260ms cubic-bezier(.23, 1, .32, 1), opacity 120ms ease; } .read-cursor.is-on svg { translate: 0 0; transition: translate 380ms 60ms cubic-bezier(.23, 1, .32, 1); }
+.read-cursor.is-on.is-down span { scale: .96; transition-duration: 120ms; }
+@media (prefers-reduced-motion: reduce) { .read-cursor span, .read-cursor.is-on span { scale: 1; } .read-cursor svg, .read-cursor.is-on svg { translate: 0 0; transition: none; } }
 @media (hover: hover) and (pointer: fine) { .deck.is-ready:not(.is-held) .card[data-case] :is(.card__turn, .card__turn *, h3, h3 *) { cursor: none; } }
 .deck__head { z-index: 9; } .deck__nav[hidden] { display: none; }
 
@@ -69,7 +80,7 @@
 .ground__links { position: absolute; left: 0; right: 0; top: calc(11% + min(13vw, 25vh) * 1.1 + .6vh); display: flex; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .ground__links a { position: relative; display: block; }
 /* liquid glass: clear, with a thick rim. glass.js bends what's behind it (--lens), and it gives a little when it's touched (deck.js adds is-jiggling) */
-.glass { padding: .78em 1.25em .84em; border-radius: 1.75em / 50%; color: #fff; font: 500 clamp(12.5px, 1.1vw, 19px)/1.1 var(--sans); font-stretch: 118%; letter-spacing: -.02em;
+.glass { padding: .78em 1.25em .84em; border-radius: 1.75em / 50%; color: #fff; font: 500 clamp(12.5px, 1.1vw, 19px)/1.1 var(--body); letter-spacing: -.01em;
   background: linear-gradient(180deg, rgba(10, 48, 130, .10), rgba(10, 48, 130, .02)); -webkit-backdrop-filter: blur(3px) saturate(1.7) brightness(.9); backdrop-filter: blur(3px) saturate(1.7) brightness(.9);
   box-shadow: inset 0 0 0 .22em rgba(255, 255, 255, .10), inset 0 0 .32em .06em rgba(255, 255, 255, .34); transition: scale 320ms cubic-bezier(.23, 1, .32, 1); }
 .glass.is-lens { backdrop-filter: var(--lens) saturate(1.6) brightness(.9); }
@@ -114,7 +125,7 @@
 .xp__grid button { display: grid; gap: 6px; width: 100%; padding: 7px; border: 0; background: none; text-align: center; } .xp__grid img { width: 100%; height: 112px; padding: 7px; border: 1px solid #cfd6e4; object-fit: contain; background: #fff; } .xp__grid span { justify-self: center; padding: 1px 5px; }
 .xp__grid button:is(:hover, :focus-visible) { outline: 0; } .xp__grid button:is(:hover, :focus-visible) img { border-color: #2a5bd0; } .xp__grid button:is(:hover, :focus-visible) span { background: #2a5bd0; color: #fff; }
 .xp__big { width: 100%; height: 100%; min-height: 0; padding: 16px; object-fit: contain; } .xp :is(.xp__x, .xp__back):focus-visible { outline: 2px solid #ffb700; }
-.ground .foot__base { position: absolute; left: 0; right: 0; bottom: 0; }
+.ground .foot__base { position: absolute; left: 0; right: 0; bottom: 0; font-family: var(--body); font-stretch: 100%; letter-spacing: -.01em; }
 .ground > * { opacity: 0; transition: opacity 180ms ease; } .ground.is-there > * { opacity: 1; transition: opacity 500ms ease-out; } .ground.is-there > :is(.desk, .ground__links) { transition-delay: 120ms; } .ground.is-there > .foot__base { transition-delay: 220ms; }
 
 @media (max-width: 760px) {
