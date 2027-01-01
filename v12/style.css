@@ -110,14 +110,12 @@
   .ground__links { top: calc(11% + 19vw * 1.1 + 1.6vh); }
   .ground .foot__base { flex-direction: row; justify-content: space-between; gap: 8px; padding: 0 var(--pad) 66px; font-size: 9.6px; white-space: nowrap; }
 }
-/* a glass bubble, and the small ones that lead to it (bubble.js) */
-.bubble > * { position: fixed; z-index: 30; left: 0; top: 0; scale: 0; visibility: hidden; transition: scale 150ms cubic-bezier(.4, 0, 1, 1), visibility 0s 150ms; }
-.bubble.is-on > * { scale: 1; visibility: visible; transition: scale 520ms cubic-bezier(.34, 1.56, .64, 1) var(--d, 0ms), visibility 0s var(--d, 0ms); }
-.bubble > :nth-child(2) { --d: 90ms; } .bubble > :nth-child(3) { --d: 180ms; } .bubble > :nth-child(4) { --d: 290ms; }
-.bubble__body { width: max-content; max-width: calc(100vw - 24px); } .bubble__pane.glass { display: block; margin: 0; padding: .85em 1.9em .95em; border: 0; border-radius: 99px; font: 500 clamp(15px, 1.2vw, 20px)/1.25 var(--body); text-align: center; }
-.bubble__dot { border-radius: 50%; pointer-events: none; -webkit-backdrop-filter: blur(1px) saturate(1.5) brightness(.95); backdrop-filter: blur(1px) saturate(1.5) brightness(.95); background: radial-gradient(circle at 32% 28%, #fff 0 9%, transparent 24%), radial-gradient(circle at 50% 50%, transparent 40%, rgba(38, 92, 190, .34) 72%); box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, .95); }
-.bubble__pane.glass { -webkit-backdrop-filter: blur(3px) saturate(1.2) brightness(.94); backdrop-filter: blur(3px) saturate(1.2) brightness(.94); background: linear-gradient(180deg, rgba(255, 255, 255, .16), transparent 45%); } .bubble__pane.is-lens { backdrop-filter: var(--lens) saturate(1.2) brightness(.94); }
-@media (prefers-reduced-motion: reduce) { .bubble > *, .bubble.is-on > * { transition: none; } .hero *, .ground > * { transition: none !important; } }
+/* Pabo's speech bubble (bubble.js) */
+.bubble { position: fixed; z-index: 30; left: 0; top: 0; padding-bottom: 16px; pointer-events: none; scale: .3; opacity: 0; visibility: hidden; transition: scale 150ms cubic-bezier(.4, 0, 1, 1), opacity 120ms ease, visibility 0s 150ms; }
+.bubble.is-on { scale: 1; opacity: 1; visibility: visible; transition: scale 380ms cubic-bezier(.34, 1.4, .64, 1), opacity 90ms ease, visibility 0s; }
+.bubble__pane { width: max-content; max-width: calc(100vw - 24px); margin: 0; padding: .78em 1.3em .84em; border-radius: 1.6em; background: #fff; color: #111214; font: 500 clamp(16px, 1.25vw, 21px)/1.2 "Lab Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.015em; }
+.bubble__tail { position: absolute; bottom: 0; width: 26px; height: 18px; fill: #fff; }
+@media (prefers-reduced-motion: reduce) { .bubble, .bubble.is-on { transition: none; } .hero *, .ground > * { transition: none !important; } }
 
 /* ── the INDmoney case study, opened from its card (case.js). It's V6's, with V6's type; here the card grows into it, so there's no drawer to slide ── */
 .drawer--card { --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --mono: "DM Mono", ui-monospace, monospace; font-stretch: 100%; }

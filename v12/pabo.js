@@ -13,7 +13,7 @@ const POSE = {
   launch: [512, 387, 270, 200, .95, 0], reach: [512, 581, 255, 330, .72, 0], land: [512, 466, 270, 230, .92, 0],
 }, LONG = 455;      // he's this many pixels long, walking
 const PX = 1 / LONG, LOW = { launch: 182 * .95 * PX, reach: 245 * .72 * PX, land: 231 * .92 * PX }, PAWS = [230 * .72 * PX, 300 * .72 * PX], CROUCHED = .24;      // LOW: how far his lowest paw is under his middle. PAWS: his front paws, from his middle, as he reaches
-const STROLL = { v: .47, step: .062 }, DOWN = { v: .76, step: .101 }, HURRY = { v: 1.3, step: .124 }, TROT = { v: 1.15, step: .112 }, CHASE = { v: 1.75, step: .155 };      // v: lengths a second. step: how far one picture takes him, so his paws keep to the ground
+const STROLL = { v: .38, step: .062 }, DOWN = { v: .55, step: .101 }, HURRY = { v: .70, step: .101 }, TROT = { v: .58, step: .068 }, CHASE = { v: .72, step: .076 };      // v: lengths a second. step: how far one picture takes him, so his paws keep to the ground
 const COLS = 57, ROWS = 23, SIDE = .90, NEAR = 7.0, FAR = 1.048;
 
 export function pabo({ reduce }) {
@@ -73,7 +73,7 @@ export function pabo({ reduce }) {
   function move(way, gait, brake) {
     const to = way[0], X = to.x - x, D = to.d - d, far = Math.hypot(X, D); let left = far; for (let i = 1; i < way.length; i++) left += Math.hypot(way[i].x - way[i - 1].x, way[i].d - way[i - 1].d);
     const steep = -D / (Math.abs(X) + 1e-6); front = steep > (front ? .85 : 1.35); if (!front && Math.abs(X) > .02) face = Math.sign(X);
-    const g = front && gait === STROLL ? DOWN : gait, top = g.v * L * (brake ? clamp(left / (g.v * L * .45), .35, 1) : 1); pace += clamp(top - pace, -dt * 4 * L, dt * 2.6 * L);
+    const g = front && gait === STROLL ? DOWN : gait, top = g.v * L * (brake ? clamp(left / (g.v * L * .45), .35, 1) : 1); pace += clamp(top - pace, -dt * 1.8 * L, dt * .9 * L);
     const go = Math.min(far, pace * dt); if (far > 1e-4) { x += X / far * go; d += D / far * go; } step = (step + go / L / g.step) % 6; set(`${front ? 'downhill' : 'walk'}-0${Math.floor(step) + 1}`); if (far - go < .015) way.shift(); return !way.length;
   }
   function* go(to, gait = STROLL, spell = Infinity) { const way = to && route(to); if (!way) return false; let t = 0, stop = R(3.5, 7); while (way.length) { move(way, gait, true); yield; t += dt; if (t > spell) break; if (gait === STROLL && t > stop && open(near(x, d))) { yield* hold(R(.9, 1.7), any(['look', 'look', 'sniff'])); stop = t + R(3.5, 7); } } pace = 0; return true; }
@@ -96,7 +96,7 @@ export function pabo({ reduce }) {
     // (the grass on the crest covers the bottom of the picture. Further off it's thinner, so he comes up less)
     *peek(quick) {
       let edge = 1e9; for (let k = -4; k <= 4; k++) { const X = x + k / 4 * .16 * L; edge = Math.min(edge, land.y(X, d) + cover(X, d)); } const g = land.y(x, d), up = (n) => { lift = edge - g - (n + 38 * clamp((d - 11.5) / 3)) * .6 * PX * L; };
-      for (const [n, s] of [[130, .13], [72, quick ? .2 : R(.4, .8)], [40, .13], [14, .13], [-12, quick ? .45 : R(1.1, 2)], [24, .12], [74, .12], [130, .12]]) { up(n); yield* hold(s, 'peek'); } lift = 0; shown = false;
+      for (const [n, s] of [[130, .18], [72, quick ? .3 : R(.5, .9)], [40, .18], [14, .18], [-12, quick ? .6 : R(1.3, 2.2)], [24, .17], [74, .17], [130, .17]]) { up(n); yield* hold(s, 'peek'); } lift = 0; shown = false;
     },
   };
   function* roam() {
@@ -109,42 +109,45 @@ export function pabo({ reduce }) {
   // out from behind the hill, onto the nearest open grass
   A.wanderOut = function* () { yield* go(pick((c) => open(c) && Math.hypot(c.x - x, c.d - d) > 1.6 * L, (c) => R(1.5) - Math.hypot(c.x - x, c.d - d))); };
 
+  // he only jumps at what's above him: clear of his head, and high enough that his paws, off the ground, come up to it and not past it
+  const OVER = .90;
   // where the pointer is, at his distance: [across, up]
   const spot = (D = d) => [land.cam.x + lure.x * D, land.cam.y + lure.y * D];
   // the grass to go to for it: under it, with it just over his head if that can be
   function stand() {
     const side = Math.sign(spot()[0] - x) || face; let best = null, top = 1e9;
-    for (let j = 0; j < ROWS; j++) { const D = rowD(j), [X, Y] = spot(D), E = wide(D) * SIDE; for (const s of [side, -side]) { const at = clamp(X - s * .48 * L, -E, E), c = near(at, D); if (!open(c)) continue; const up = (Y - land.y(at, D)) / L, bad = Math.min(3, Math.max(0, up - 1.25)) * 2 + Math.max(0, .5 - up) * 5 + Math.abs(D - d) * .22 + (s !== side) * .5 + Math.abs(D - 8.5) * .06; if (bad < top) { top = bad; best = { x: at, d: D }; } } }
+    for (let j = 0; j < ROWS; j++) { const D = rowD(j), [X, Y] = spot(D), E = wide(D) * SIDE; for (const s of [side, -side]) { const at = clamp(X - s * .48 * L, -E, E), c = near(at, D); if (!open(c)) continue; const up = (Y - land.y(at, D)) / L, bad = Math.min(3, Math.max(0, up - 1.3)) * 2 + Math.max(0, OVER - up) * 5 + Math.abs(D - d) * .22 + (s !== side) * .5 + Math.abs(D - 8.5) * .06; if (bad < top) { top = bad; best = { x: at, d: D }; } } }
     return best;
   }
   // the armchair's in front of anything he does under it, so he doesn't jump up into it
   const roof = (s, up) => { const { half, foot, far } = land.chair, X = x + s * .5 * L; return d < far + .4 && Math.abs(X / d) < half / far + .75 * L / d && (land.y(x, d) + (Math.max(up, 1) + .12) * L - land.eye) / d > (foot + .1 - land.eye) / far; };
-  const reach = () => { const [X, Y] = spot(); return { dx: (X - x) / L, dy: (Y - land.y(x, d)) / L }; }, able = ({ dx, dy }) => Math.abs(dx) < .8 && dy > .3 && dy < 1.5;
+  const reach = () => { const [X, Y] = spot(); return { dx: (X - x) / L, dy: (Y - land.y(x, d)) / L }; }, able = ({ dx, dy }) => Math.abs(dx) < .65 && dy > OVER && dy < 1.5;
   function* pounce() {
-    busy = true; pace = 0; let [X, Y] = spot(); turn(X - x); yield* hold(R(.15, .22), 'crouch');
+    busy = true; pace = 0; let [X, Y] = spot(); turn(X - x); yield* hold(R(.5, .75), 'crouch');
+    if (!lure || !able(reach())) { busy = false; return false; }      // it's gone, or it's come down: he lets it be
     // everything's settled as he leaves the ground: where he reaches to, and where he comes down
-    if (lure) { const [a, b] = spot(); if (Math.hypot(a - X, b - Y) < .6 * L) [X, Y] = [a, b]; } const x0 = x, g0 = land.y(x0, d), xa = x0 + face * clamp((X - x0) * face - PAWS[0] * L, .10 * L, .60 * L), ya = g0 + clamp(Y - g0 - PAWS[1] * L, .50 * L, 1.15 * L);
+    if (lure) { const [a, b] = spot(); if (Math.hypot(a - X, b - Y) < .6 * L) [X, Y] = [a, b]; } const x0 = x, g0 = land.y(x0, d), xa = x0 + face * clamp((X - x0) * face - PAWS[0] * L, .10 * L, .60 * L), ya = g0 + clamp(Y - g0 - PAWS[1] * L, LOW.reach * L, 1.05 * L);
     let x1 = xa; for (const k of [.62, .45, .3, .15]) { const c = near(xa + face * k * L, d); if (open(c) && Math.abs(xa + face * k * L) < wide(d) * SIDE) { x1 = xa + face * k * L; break; } } const g1 = land.y(x1, d);
-    const T = [R(.15, .18), R(.15, .18), R(.20, .25)], peak = T[0] + T[1] * .5, all = T[0] + T[1] + T[2];
+    const T = [R(.24, .28), R(.24, .28), R(.32, .38)], peak = T[0] + T[1] * .5, all = T[0] + T[1] + T[2];
     for (let t = 0; t < all; t += dt) {
       const name = t < T[0] ? 'launch' : t < T[0] + T[1] ? 'reach' : 'land', up = t < peak, k = up ? t / peak : (t - peak) / (all - peak); set(name); x = up ? mix(x0, xa, k) : mix(xa, x1, k);
       const mid = up ? mix(g0 + CROUCHED * L, ya, 1 - (1 - k) ** 2) : mix(ya, g1 + LOW.land * L, k * k), g = land.y(x, d); lift = Math.max(mid - g, LOW[name] * L); yield;
     }
-    x = x1; lift = 0; armed = false; caught = lure && [lure.x, lure.y]; rest = R(1.6, 2.5); busy = false; yield* hold(R(.17, .25), 'crouch'); yield* hold(R(.3, .7), 'look');
+    x = x1; lift = 0; armed = false; caught = lure && [lure.x, lure.y]; rest = R(3.5, 6); busy = false; yield* hold(R(.35, .5), 'crouch'); yield* hold(R(.9, 1.6), 'look'); return true;
   }
   function* hunt() {
     if (hid(near(x, d))) { lift = 0; if (near(x, d).h < 1.5) yield* A.peek(true); shown = false; yield* hold(R(.2, .4)); }      // he was hiding: he looks first, then comes out the way he'd walk
-    else { yield* hold(R(.3, .5), 'look'); if (lure) turn(spot()[0] - x); yield* hold(R(.25, .45), 'look'); }
+    else { yield* hold(R(.6, 1), 'look'); if (lure) turn(spot()[0] - x); yield* hold(R(.4, .7), 'look'); }
     let way = null, aim = null, think = 0, settled = 0, startle = 2, t = 0; const enough = R(20, 34), dull = R(4.5, 8);
     while (lure) {
       t += dt; think -= dt; startle -= dt; const c = near(x, d), at = reach(), out = open(c);
       if (out && armed && rest <= 0 && able(at) && !roof(Math.sign(at.dx), at.dy)) { yield* pounce(); way = null; settled = 0; continue; }
       if (still > dull || t > enough) { bored = R(3, 6); calm = [lure.x, lure.y]; yield* hold(R(.5, 1), 'look'); return; }      // that's enough of that
       if (rush > 4.5 && startle < 0 && way && R() < .5) { startle = R(3, 6); yield* hold(R(.25, .4), 'look'); turn(spot()[0] - x); continue; }
-      if (think <= 0) { think = .28; const to = stand(); if (to && (!aim || !way || Math.hypot(to.x - aim.x, to.d - aim.d) > .35 * L)) { const far = Math.hypot(to.x - x, to.d - d); aim = to; way = far > (way ? .1 : .45) * L ? route(to) : null; } }
+      if (think <= 0) { think = .45; const to = stand(); if (to && (!aim || !way || Math.hypot(to.x - aim.x, to.d - aim.d) > .35 * L)) { const far = Math.hypot(to.x - x, to.d - d); aim = to; way = far > (way ? .1 : .45) * L ? route(to) : null; } }
       if (way?.length) { settled = 0; const far = Math.abs(at.dx); if (move(way, front ? HURRY : far > 2.5 ? TROT : CHASE, true)) way = null; yield; continue; }
       // there's nothing to do but watch it
-      pace = 0; settled += dt; turn(spot()[0] - x); set(!out || settled < .35 ? 'look' : settled < 1.3 && at.dy > .3 ? 'crouch' : 'sit'); yield;
+      pace = 0; settled += dt; turn(spot()[0] - x); set(!out || settled < .6 ? 'look' : settled < 1.6 && at.dy > OVER ? 'crouch' : 'sit'); yield;
     }
     yield* hold(R(.5, 1), 'look');
   }
@@ -174,7 +177,7 @@ export function pabo({ reduce }) {
         // what the pointer's been up to: how fast, how long it's been still, and whether that's worth getting up for
         rest = Math.max(0, rest - dt); bored = Math.max(0, bored - dt); still += dt; rush *= Math.exp(-dt * 6);
         if (lure) { const far = (p) => Math.hypot(lure.x - p[0], lure.y - p[1]) * d / L; if (!seen) { seen = [lure.x, lure.y]; still = 0; armed = true; if (!stirred) calm = seen; } const by = far(seen); if (by > .06) { still = 0; rush = Math.max(rush, by / Math.max(dt, .008) * .25); seen = [lure.x, lure.y]; } if (!armed && caught && far(caught) > .9) armed = true; if (calm && far(calm) > 1 && !bored) calm = null; } stirred = 0;
-        if (!busy) { if (poked) { poked = false; const then = api.hunting; script = (function* () { yield* hold(1.3, 'look'); if (then) yield* hunt(); api.hunting = false; script = roam(); })(); lift = 0; } else if (lure && !calm && !bored && !api.hunting) { api.hunting = true; script = (function* () { yield* hunt(); api.hunting = false; script = roam(); })(); } }
+        if (!busy) { if (poked) { poked = false; const then = api.hunting; script = (function* () { yield* hold(2.2, 'look'); if (then) yield* hunt(); api.hunting = false; script = roam(); })(); lift = 0; } else if (lure && !calm && !bored && !api.hunting) { api.hunting = true; script = (function* () { yield* hunt(); api.hunting = false; script = roam(); })(); } }
         script.next();
       }
       // and there he is
