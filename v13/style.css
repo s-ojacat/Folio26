@@ -222,6 +222,12 @@
 [data-cards="5c"] .card__phone { top: -2cqw; width: 108cqw; margin-left: -54cqw; border-radius: 0; box-shadow: none; } [data-cards="5c"] .card--ind .card__phone { top: -7.5cqw; width: 117cqw; margin-left: -58.5cqw; } [data-cards="5c"] .card--ind .case__phone { filter: none; } [data-cards="5c"] .card--zee .card__phone { top: -5cqw; width: 108cqw; margin-left: -54cqw; }
 [data-cards="5c"] .cafe-now > img { visibility: hidden; } [data-cards="5c"] .cafe-now__screen { border-radius: 0; } [data-cards="5c"] .zee-now img:first-child { border-radius: 0; } [data-cards="5c"] .zee-now img + img { top: 32.6%; left: 14%; width: 72%; }
 [data-cards="5c"] .card__front::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); pointer-events: none; }
+/* the card you're on comes forward a touch, and the other two step back, so it's clear which one's being talked about */
+[data-cards] .card__turn { transition: scale 600ms var(--in), translate 700ms var(--in); } [data-cards] .deck .card { transition: opacity 380ms ease 60ms; }
+@media (hover: hover) and (pointer: fine) {
+  [data-cards] .deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible)) .card__turn { scale: 1.025; }
+  [data-cards] .deck.is-ready:not(.is-held):has(.card:not(.is-lifted):is(:hover, :has(a:focus-visible))) .card:not(.is-lifted, :hover, :has(a:focus-visible)) { opacity: .72; }
+}
 @media (prefers-reduced-motion: reduce) { .card__out i, .deck.is-ready .card .card__out i { transition-duration: 1ms !important; transition-delay: 0s !important; } .card__out span { animation: none; } }
 /* while we're choosing: which cards. Not on the live site */
 .try { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 99px; background: rgba(20, 22, 28, .82); font: 500 13px/1 var(--body); color: #fff; } .try span { padding: 0 4px 0 12px; opacity: .6; white-space: nowrap; } .try button { all: unset; min-width: 12px; padding: 8px 9px; border-radius: 99px; text-align: center; cursor: pointer; } .try button[aria-pressed="true"] { background: #fff; color: #14181f; } .try button:focus-visible { outline: 2px solid #fff; }
