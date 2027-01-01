@@ -14,7 +14,7 @@ const PLACES = {
 const root = document.documentElement, cards = [...document.querySelectorAll('.deck .card[data-case]')];
 // each one's name, its shape (width / height, then on a phone), whether its name is on the card, how far its phone comes out over the top (as a share of the width), and whether it takes all the room there is
 export const KINDS = {
-  2: ['Name first', .7, .66, true, 0], '2b': ['Turns to face you', .7, .66, true, 0], '2c': ['Out of the card', .76, .72, true, .17], '2d': ['Poster', .64, .62, true, 0, true],
+  2: ['Name first', .7, .66, true, 0], '2b': ['Turns to face you', .7, .66, true, 0], '2c': ['Out of the card', .76, .72, true, .17], '2d': ['Poster', .7, .66, true, 0], '2e': ['Poster, roomier', .64, .62, true, 0, true],
   5: ['Product first', .76, .69, false, 0], '5b': ['Glass shelf', .7, .66, true, 0], '5c': ['The card is the screen', .76, .69, false, 0],
 };
 
@@ -28,14 +28,14 @@ const parts = cards.map((el) => {
 });
 
 const scatter = (c) => { const all = PLACES[c.id], way = all[c.turns = ((c.turns ?? -1) + 1) % all.length]; [...c.out.children].forEach((n, i) => ['--x', '--y', '--s', '--r'].forEach((k, j) => n.style.setProperty(k, way[i][j]))); };
-for (const c of parts) c.el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && root.dataset.cards === '2d') scatter(c); });
+for (const c of parts) c.el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && root.dataset.cards === '2e') scatter(c); });
 
 export function order(mode) {
   if (mode) root.dataset.cards = mode; else delete root.dataset.cards;
   for (const c of parts) {
     (KINDS[mode]?.[3] ? c.front : c.el).append(c.words); c.line.textContent = mode ? SAY[c.id] : c.said;      // (where the name is on the card itself, it's there from the pile on)
     if (mode) c.turn.append(c.out); else c.out.remove();
-    if (mode === '2d') scatter(c); else [...c.out.children].forEach((n) => ['--x', '--y', '--s', '--r'].forEach((k) => n.style.removeProperty(k)));
+    if (mode === '2e') scatter(c); else [...c.out.children].forEach((n) => ['--x', '--y', '--s', '--r'].forEach((k) => n.style.removeProperty(k)));
     c.front.querySelector('.card__phone')[mode ? 'after' : 'before'](c.metric);      // (the result goes over the phone)
   }
   dispatchEvent(new Event('resize'));

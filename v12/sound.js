@@ -94,6 +94,10 @@ export const forms = (what, i) => { if (on && R) form(R, what, i); };
 export const hop = (what) => { if (on && R) spring(R, what); };
 export const tap = () => { if (on && R) knock(R); };
 
+// "CLICK FOR", or "TAP FOR", in the same small pixels as the button's own word: it stands in front of it until there's sound. Each letter is seven rows, five dots across
+const DOTS = { C: [14, 17, 16, 16, 16, 17, 14], L: [16, 16, 16, 16, 16, 16, 31], I: [14, 4, 4, 4, 4, 4, 14], K: [17, 18, 20, 24, 20, 18, 17], F: [31, 16, 16, 30, 16, 16, 16], O: [14, 17, 17, 17, 17, 17, 14], R: [30, 17, 17, 30, 20, 18, 17], T: [31, 4, 4, 4, 4, 4, 4], A: [14, 17, 17, 31, 17, 17, 17], P: [30, 17, 17, 30, 16, 16, 16], ' ': [0, 0, 0, 0, 0, 0, 0] };
+const cue = (text) => { let d = '', x = 0; for (const c of text) { DOTS[c].forEach((row, y) => { for (let i = 0; i < 5; i++) if (row >> (4 - i) & 1) d += `M${x + i} ${y + 1}h1v1h-1z`; }); x += c === ' ' ? 4 : 6; } return `<svg class="sound__cue" viewBox="0 0 ${x} 9" width="${x * 1.5}" height="13.5" aria-hidden="true"><path d="${d}"/></svg>`; };
+
 const button = document.querySelector('.sound'), drawer = document.querySelector('.drawer');
 if (button && (window.AudioContext || window.webkitAudioContext)) {
   const fade = (to, s) => { const g = R.music.gain, t = R.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, s / 3); }, level = () => (on && drawer?.hidden !== false ? .62 : 0);
@@ -116,9 +120,10 @@ if (button && (window.AudioContext || window.webkitAudioContext)) {
   // it's on unless they've turned it off here before. Browsers keep a page quiet until it's been clicked, tapped or typed at, so it starts with the first of those, whatever it's on; or right away, where that's allowed
   const keep = (v) => { try { if (v === undefined) return localStorage.getItem('sound'); localStorage.setItem('sound', v); } catch { return null; } }, FIRST = ['pointerdown', 'pointerup', 'keydown', 'click'];
   let waiting = keep() !== 'off', woke = 0;
-  const wake = (e) => { if (!waiting || document.hidden || (e && navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; waiting = false; FIRST.forEach((n) => removeEventListener(n, wake, true)); if (e && button.contains(e.target)) woke = performance.now(); button.classList.remove('is-waiting'); set(true); };
+  const wake = (e) => { if (!waiting || document.hidden || (e && navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; waiting = false; FIRST.forEach((n) => removeEventListener(n, wake, true)); if (e && button.contains(e.target)) woke = performance.now(); button.classList.remove('is-waiting'); button.setAttribute('aria-label', 'Sound'); set(true); };
   if (waiting) {
-    button.classList.add('is-waiting'); button.setAttribute('aria-pressed', true); FIRST.forEach((n) => addEventListener(n, wake, true));
+    const touch = matchMedia('(hover: none)').matches; button.insertAdjacentHTML('afterbegin', cue(touch ? 'TAP FOR ' : 'CLICK FOR ')); button.classList.add('is-waiting'); button.setAttribute('aria-label', `${touch ? 'Tap' : 'Click'} anywhere for sound`);      // (nothing says it's on until it is)
+    FIRST.forEach((n) => addEventListener(n, wake, true));
     try { const { ctx } = open(), go = () => ctx.state === 'running' && wake(); ctx.addEventListener('statechange', go); go(); } catch (e) { console.warn('V12: no sound', e); }
   }
   // (if that first click was on this very button, it has just started the sound, so it doesn't also turn it off)
