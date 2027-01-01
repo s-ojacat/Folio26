@@ -22,3 +22,9 @@ for (const el of cards) {
   front.append(words); words.querySelector('p').textContent = SAY[id];      // (the name is on the card itself, so it's there from the pile on)
   const phone = front.querySelector('.card__phone'); phone.before(out); phone.after(el.querySelector('.card__metric'));      // (what comes out stays behind the phone, and the result goes over it)
 }
+
+// while we're choosing: how the "Explore the Look" nudge moves on the Zee5 video (?nudge=)
+const NUDGES = { now: 'Now', fade: 'Fade', slide: 'Slide', once: 'Once', shine: 'Shine', ring: 'Ring' }, asked = new URLSearchParams(location.search).get('nudge'), picks = Object.assign(document.createElement('div'), { className: 'try' });
+const nudge = (id) => { root.dataset.nudge = id; picks.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.value === id)); };
+picks.innerHTML = `<span>Nudge</span>${Object.entries(NUDGES).map(([id, say]) => `<button type="button" value="${id}">${say}</button>`).join('')}`; document.body.append(picks); nudge(asked in NUDGES ? asked : 'slide');
+picks.addEventListener('click', (e) => { const id = e.target.value; if (!id) return; root.removeAttribute('data-nudge'); void root.offsetWidth; nudge(id); const u = new URL(location); u.searchParams.set('nudge', id); history.replaceState(history.state, '', u); });

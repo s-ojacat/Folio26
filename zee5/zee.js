@@ -76,7 +76,7 @@ const SCENES = [['00:09', 'taj-her', ['jacket', 'choker', 'silver-matha-patti', 
 const say = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
 
 export const zee = () => `<div class="eq zc zv">
-  <header class="cs-top eq-top"><h1>Zee5</h1><p class="eq-lead">Shopping the outfits on screen,<br class="sm" /> <b>without leaving the show</b></p>
+  <header class="cs-top eq-top"><h1>Shop the look</h1><p class="eq-lead">Shopping the outfits on screen,<br class="sm" /> <b>without leaving the show</b></p>
     <div class="eq-fan"><div class="eq-turn"><div class="eq-face" role="img" aria-label="The Zee5 app: an episode plays, a bag on the video opens a list of the clothes in the scene, and the episode keeps playing">${phone(app)}</div></div></div></header>
 
   <section class="zv-story" data-story data-beat="0"><div class="eq-pin">
