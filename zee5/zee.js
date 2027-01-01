@@ -26,11 +26,11 @@ const item = (n, cls = '', [t, now, was] = SHOP[n]) => `<div class="za-item ${cl
 // the show: a few seconds that loop, over their first frame, and the bag on top. The bag says its line, folds away, and says it again
 const still = (n, alt = '') => pic(`taj-${n}`, alt, 1280, 720);
 const film = `${still('show')}<video src="${A}taj.mp4" muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
-const show = `<div class="za-video">${film}<div class="za-nudge"><em>Explore the Look</em><i>${I.bag}</i></div></div>`;
+const show = `<div class="za-video">${film}<div class="za-nudge"><em><span>Explore the Look</span></em><i>${I.bag}</i></div></div>`;
 const bar = '<div class="za-bar"><b>9:41</b><span><svg viewBox="0 0 60 16" aria-hidden="true"><path d="M1 11h2.5v4H1zM5.5 8.5H8V15H5.5zM10 5.5h2.5V15H10zM14.5 2H17v13h-2.5z"/><path transform="translate(1.6 0) scale(.94)" transform-origin="28 9" d="M27.5 15l3-3.5a4.5 4.5 0 0 0-6 0zM22.5 9a7.5 7.5 0 0 1 10 0l1.5-1.7a10 10 0 0 0-13 0zM19.5 5.5a12 12 0 0 1 16 0L37 4a14 14 0 0 0-19 0z"/><rect x="40.7" y="2.7" width="15.6" height="10.6" rx="3" fill="none" stroke="#fff" opacity=".5"/><rect x="42.2" y="4.2" width="12.6" height="7.6" rx="1.7"/></svg></span></div>';
 const tabs = `<div class="za-tabs"><span>${I.bag}Explore Looks</span><span>${I.heart}Wishlist</span><em></em></div>`;
-// the banner is the one on the Zee5 card on the landing page
-const banner = `<div class="za-banner"><img src="${new URL('../v12/assets/zee-looks.jpg', import.meta.url).href}" alt="" width="719" height="294" decoding="async" /></div>`;
+// the banner: the cast, with its words and buttons drawn on top so they stay sharp
+const banner = `<div class="za-banner"><img src="${A}banner.jpg" alt="" width="995" height="401" decoding="async" /><p>Watch, shop and dress as<br />your favourite character!</p><div><span>${I.bag}Explore Looks</span><span>Wishlist</span></div></div>`;
 // the final app: the player, and the looks that come up under it. data-at says what it's doing: watch, tap, shop, down, saved, wish
 const app = `<div class="za" data-at="watch">${bar}${show}
   <div class="za-page"><h4>Taj: Reign of Revenge</h4><p>E1 • 12 May 2023 • 45m • Hindi <em>more</em></p><div class="za-acts"><span>${I.like}12k Likes</span><span>${I.share}Share</span></div><div class="za-btns"><span>${I.add}Watchlist</span><span>${I.get}Download</span></div>${banner}

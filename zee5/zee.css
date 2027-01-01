@@ -8,14 +8,34 @@
 .eq.zv .za b, .eq.zv .za span { margin: 0; max-width: none; font: inherit; letter-spacing: 0; color: inherit; }
 .za-bar { display: flex; justify-content: space-between; align-items: center; height: 11.6cqw; padding: 1.4cqw 7cqw 0 8.4cqw; } .eq.zv .za .za-bar b { font-weight: 600; font-size: 4cqw; } .za .za-bar svg { width: 17cqw; height: auto; fill: #fff; stroke: none; }
 .za-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0f0518; } .zv .zc-screen .za-video > *, .za-video > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.za-video { container-type: inline-size; } .za-video video { opacity: 0; } .za-video video.is-on { opacity: 1; } .za-video.is-on .za-nudge > * { animation-play-state: running; }
+.za-video { container-type: inline-size; } .za-video video { opacity: 0; } .za-video video.is-on { opacity: 1; } .za-video.is-on .za-nudge :is(em, span, i) { animation-play-state: running; }
 .zv .zc-screen .za-video { clip-path: inset(1px 0 2.5px); }
-.zv .za-video .za-nudge.za-nudge { inset: 2.6cqw 2.6cqw auto auto; z-index: 2; display: flex; align-items: center; width: auto; height: 8.6cqw; transition: opacity 300ms ease; } .za-nudge em { padding: 1.35cqw 6.4cqw 1.35cqw 2cqw; margin-right: -4.6cqw; border-radius: 1.2cqw 0 0 1.2cqw; background: rgba(30, 26, 38, .86); font-style: normal; font-size: 3.1cqw; line-height: 1.3; white-space: nowrap; color: #fff; animation: za-say 6s cubic-bezier(.4, 0, .1, 1) infinite both paused; } .za-nudge i { position: relative; display: grid; place-items: center; width: 8.6cqw; height: 8.6cqw; border-radius: 50%; background: #8a2be8; color: #fff; animation: za-flip 6s cubic-bezier(.4, 0, .1, 1) infinite both paused; } .za-nudge svg { width: 5.2cqw; height: 5.2cqw; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-@keyframes za-say { 0%, 8% { clip-path: inset(0 0 0 100%); } 16%, 68% { clip-path: inset(0); } 76%, 100% { clip-path: inset(0 0 0 100%); } } @keyframes za-flip { 0% { transform: rotateY(-180deg); } 9%, 100% { transform: none; } } .is-still .za-nudge > * { animation: none; }
+.zv .za-video .za-nudge.za-nudge { inset: 2.6cqw 2.6cqw auto auto; z-index: 2; display: flex; align-items: center; width: auto; height: 8.6cqw; transition: opacity 300ms ease; } .za-nudge em { padding: 1.35cqw 6.4cqw 1.35cqw 2cqw; margin-right: -4.6cqw; border-radius: 1.2cqw 0 0 1.2cqw; background: rgba(30, 26, 38, .86); font-style: normal; font-size: 3.1cqw; line-height: 1.3; white-space: nowrap; color: #fff; animation: za-say 6s infinite both paused; } .za-nudge em span { display: block; animation: za-words 6s infinite both paused; } .za-nudge i { position: relative; display: grid; place-items: center; width: 8.6cqw; height: 8.6cqw; border-radius: 50%; background: #8a2be8; color: #fff; animation: za-flip 6s infinite both paused; } .za-nudge svg { width: 5.2cqw; height: 5.2cqw; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* the bag turns over like a coin, and the label slides out from behind it as it comes round, its words just after. Then the words go, the label tucks back in, and the bag gives a little as it lands. It ends as it began, so the loop doesn't show */
+@keyframes za-flip {
+  0%, 4% { transform: perspective(26cqw) rotateY(0) scale(1); animation-timing-function: cubic-bezier(.5, 0, .7, .4); }
+  9% { transform: perspective(26cqw) rotateY(-150deg) scale(1.1); animation-timing-function: cubic-bezier(.2, .6, .25, 1); }
+  21%, 79% { transform: perspective(26cqw) rotateY(-360deg) scale(1); animation-timing-function: ease-out; }
+  81.5% { transform: perspective(26cqw) rotateY(-360deg) scale(1.07); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  88%, 100% { transform: perspective(26cqw) rotateY(-360deg) scale(1); }
+}
+@keyframes za-say {
+  0%, 9% { clip-path: inset(0 0 0 100% round 1.2cqw 0 0 1.2cqw); animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  20%, 73% { clip-path: inset(0 0 0 0% round 1.2cqw 0 0 1.2cqw); animation-timing-function: cubic-bezier(.6, 0, .3, 1); }
+  81%, 100% { clip-path: inset(0 0 0 100% round 1.2cqw 0 0 1.2cqw); }
+}
+@keyframes za-words {
+  0%, 10.5% { opacity: 0; transform: translateX(5cqw); animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  25%, 72% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  78%, 100% { opacity: 0; transform: translateX(4cqw); }
+}
+.is-still .za-nudge :is(em, span, i) { animation: none; }
 .za-page { padding: 4.2cqw 4.2cqw 0; transition: opacity 300ms ease; } .eq .za-page h4 { font-size: 4.6cqw; font-weight: 600; } .eq .za-page > p { margin-top: 1.2cqw; font-size: 3.1cqw; color: #b9b3c2; } .za-page em { font-style: normal; font-weight: 600; color: #a883f0; }
 .za-acts { display: flex; gap: 8cqw; margin: 4.4cqw 2cqw; } .eq.zv .za-acts span { display: grid; justify-items: center; gap: 1cqw; font-size: 2.7cqw; color: #a9a3b3; } .za-acts svg { width: 5.4cqw; height: 5.4cqw; color: #fff; }
 .za-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2cqw; } .eq.zv .za-btns span { display: flex; align-items: center; justify-content: center; gap: 1.6cqw; padding: 2.1cqw; border: .3cqw solid #6d6677; border-radius: 1.4cqw; font-size: 3.4cqw; font-weight: 600; }
-.za-banner { margin-top: 4.4cqw; aspect-ratio: 713 / 288; overflow: hidden; border-radius: 1.8cqw; background: #000; } .zv .zc-screen .za-banner img { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.012; }
+.za-banner { position: relative; container-type: inline-size; margin-top: 4.4cqw; aspect-ratio: 704 / 284; overflow: hidden; border-radius: 1.8cqw; background: #000; } .zv .zc-screen .za-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.za-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #000 6%, rgb(10 4 15 / .78) 24%, rgb(38 16 52 / .56) 46%, rgb(60 30 78 / .3) 62%, rgb(60 30 78 / 0) 78%); } .za-banner > :is(p, div) { position: absolute; z-index: 1; left: 3.6cqw; margin: 0; color: #fff; }
+.za .za-banner > p { top: 4.4cqw; font-size: 4.4cqw; line-height: 1.42; letter-spacing: 0; color: #fff; } .za-banner > div { bottom: 4.1cqw; display: flex; gap: 3.6cqw; } .eq.zv .za-banner span { display: flex; align-items: center; justify-content: center; gap: 1.7cqw; box-sizing: border-box; width: 42.2cqw; height: 10.8cqw; border-radius: .5cqw; background: #8a2be8; font-size: 3.7cqw; font-weight: 600; line-height: 1; white-space: nowrap; } .eq.zv .za-banner span + span { width: 24.9cqw; background: none; box-shadow: inset 0 0 0 .32cqw #fff; } .eq.zv .za-banner svg { width: 4.6cqw; height: 4.6cqw; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .eq .za h5 { font-size: 3.7cqw; font-weight: 500; } .za-page h5 { margin: 5.4cqw 0 2.4cqw !important; } .za-next { display: flex; gap: 2.2cqw; } .zv .zc-screen .za-next img { flex: none; width: 38cqw; height: 24cqw; object-fit: cover; border-radius: 1.4cqw; }
 /* the looks: they come up under the video, never over it */
 .za-sheet { position: absolute; z-index: 3; inset: 67.8cqw 0 0; overflow: hidden; background: #241f2a; transform: translateY(101%); visibility: hidden; transition: transform 520ms cubic-bezier(.32, .72, 0, 1), visibility 0s 520ms; } .za:not([data-at="watch"], [data-at="tap"]) .za-sheet { transform: none; visibility: visible; transition: transform 520ms cubic-bezier(.32, .72, 0, 1); }
