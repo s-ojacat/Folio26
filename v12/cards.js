@@ -2,7 +2,7 @@
 // the roll of INDmoney's number, Zepto's page scrolling in the phone, Zee5's strip. It lets the project's own things out when you point at a card. style.css draws it.
 const COIN = '../v6/equity/coins/air-', FOOD = '../zepto-cafe/assets/food/', LOOK = '../zee5/assets/';
 const OUT = { wealth: ['gold', 'us-stocks', 'equity', 'mutual-funds'].map((n) => [`${COIN}${n}.webp`]), cafe: ['coffee', 'croissant', 'pizza', 'samosa'].map((n) => [`${FOOD}${n}.webp`]), zee: [['choker', '1,899'], ['achkan', '6,999'], ['jacket', '7,499'], ['plum-angrakha', '8,999']].map(([n, p]) => [`${LOOK}${n}.jpg`, `₹${p}`]) };
-const SAY = { wealth: 'All investments in one place', cafe: 'A revamp for ten-minute delivery', zee: 'Shop the looks as you watch' };
+const SAY = { wealth: 'All investments in one place', cafe: 'Revamping 10 min food delivery', zee: 'Shop the looks as you watch' };
 const root = document.documentElement, cards = [...document.querySelectorAll('.deck .card[data-case]')];
 // each one's name, its shape (width / height, then on a phone), whether its name is on the card, how far its phone comes out over the top (as a share of the width), and whether it takes all the room there is
 export const KINDS = {
