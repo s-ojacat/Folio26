@@ -16,7 +16,6 @@ import { hey, TALK } from './hey.js';
 import { glass } from './glass.js';
 import { bubble } from './bubble.js';
 import { readCursor } from './cursor.js';
-import { gull } from './gull.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -140,7 +139,6 @@ export function deck({ reduce, fine, seek }) {
 
   /* ───────── a card with a case study opens it ───────── */
   readCursor(box, { reduce });
-  const bird = reduce ? null : gull(box);      // one gull goes by behind the cards (gull.js)
   function open(c, from) {
     if (view.busy() || !settled()) return;
     view.open(c.el, from);
@@ -212,7 +210,7 @@ export function deck({ reduce, fine, seek }) {
     }
     box.classList.toggle('is-ready', settled());
     bar();
-    flight(dt, s); bird?.(s > ROW - .15 && s < DROP + .12);
+    flight(dt, s);
   }
   /* ───────── up, and down: the climb, how high we are, and the landing ───────── */
   const alt = sec.querySelector('.alt'), now = alt.querySelector('.alt__now'), num = now.querySelector('b'), what = now.querySelector('span'), sky = () => sec.querySelector('.ride__sky');
