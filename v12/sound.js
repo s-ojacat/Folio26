@@ -1,5 +1,5 @@
 // V12 · sound: quiet music for the way down, the wind as we fly, a tap when a card opens, and Pabo's voice. All of it is made here, note by note, so there are no recordings and nothing to download.
-// Nothing plays until it's asked for: the music and the wind by their button, Pabo by clicking him. It goes quiet in a case study, and when the tab is away.
+// The music and the wind are on from the first click or key (browsers allow nothing sooner), until their button turns them off. Pabo speaks when he's clicked. It goes quiet in a case study, and when the tab is away.
 const hz = (n) => 440 * 2 ** ((n - 69) / 12), pick = (a) => a[Math.floor(Math.random() * a.length)];
 const CHORDS = [[36, 55, 59, 62, 64], [33, 55, 57, 60, 64], [29, 53, 57, 60, 67], [31, 53, 57, 60, 62]], NOTES = [72, 74, 76, 79, 81, 84, 86, 88], BAR = 8;
 const noise = (ctx, s, shape = () => 1) => { const b = ctx.createBuffer(2, ctx.sampleRate * s, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * shape(i / d.length); } return b; };
@@ -80,7 +80,16 @@ if (button && (window.AudioContext || window.webkitAudioContext)) {
   // one gust, for what moves without a scroll: a case study's card flying up to us, and back
   const gust = (size, down, s = .32) => { if (!on || !blow) return; fly(size, down); clearTimeout(calm); calm = setTimeout(() => fly(0, down), s * 1000); };
   const set = (now) => { on = now; button.setAttribute('aria-pressed', on); button.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'; if (!on) fly(0); if (on) { open(); blow ||= wind(R); ahead(); gust(.6, false, .7); clearInterval(timer); timer = setInterval(ahead, 1000); } else clearInterval(timer); fade(level(), on ? 2.2 : .5); };
-  button.addEventListener('click', () => set(!on)); button.hidden = false;
+  // it's on unless they've turned it off here before. Browsers keep a page quiet until it's been clicked, tapped or typed at, so it starts with the first of those, whatever it's on; or right away, where that's allowed
+  const keep = (v) => { try { if (v === undefined) return localStorage.getItem('sound'); localStorage.setItem('sound', v); } catch { return null; } }, FIRST = ['pointerdown', 'pointerup', 'keydown', 'click'];
+  let waiting = keep() !== 'off', woke = 0;
+  const wake = (e) => { if (!waiting || document.hidden || (e && navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; waiting = false; FIRST.forEach((n) => removeEventListener(n, wake, true)); if (e && button.contains(e.target)) woke = performance.now(); button.classList.remove('is-waiting'); set(true); };
+  if (waiting) {
+    button.classList.add('is-waiting'); button.setAttribute('aria-pressed', true); button.querySelector('span').textContent = 'Sound on'; FIRST.forEach((n) => addEventListener(n, wake, true));
+    try { const { ctx } = open(), go = () => ctx.state === 'running' && wake(); ctx.addEventListener('statechange', go); go(); } catch (e) { console.warn('V12: no sound', e); }
+  }
+  // (if that first click was on this very button, it has just started the sound, so it doesn't also turn it off)
+  button.addEventListener('click', () => { if (woke && performance.now() - woke < 800) { woke = 0; return; } set(!on); keep(on ? 'on' : 'off'); }); button.hidden = false;
   if (drawer) new MutationObserver(() => { if (!R) return; fade(level(), 1.2); gust(.5, drawer.hidden, .5); }).observe(drawer, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('visibilitychange', () => { if (!R) return; if (document.hidden) R.ctx.suspend(); else if (on) R.ctx.resume(); });
 }
