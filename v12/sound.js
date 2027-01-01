@@ -1,4 +1,4 @@
-// V12 · sound: quiet music for the way down, the wind as we fly, and Pabo's voice. All of it is made here, note by note, so there are no recordings and nothing to download.
+// V12 · sound: quiet music for the way down, the wind as we fly, a tap when a card opens, and Pabo's voice. All of it is made here, note by note, so there are no recordings and nothing to download.
 // Nothing plays until it's asked for: the music and the wind by their button, Pabo by clicking him. It goes quiet in a case study, and when the tab is away.
 const hz = (n) => 440 * 2 ** ((n - 69) / 12), pick = (a) => a[Math.floor(Math.random() * a.length)];
 const CHORDS = [[36, 55, 59, 62, 64], [33, 55, 57, 60, 64], [29, 53, 57, 60, 67], [31, 53, 57, 60, 62]], NOTES = [72, 74, 76, 79, 81, 84, 86, 88], BAR = 8;
@@ -53,10 +53,19 @@ export function voice({ ctx, pabo }, name, at = ctx.currentTime + .02, level = 1
   breath.connect(air); for (const f of mouth) { o.connect(f); air.connect(f); } for (const n of [o, shake, breath]) { n.start(at); n.stop(at + v.s + .05); }
 }
 
+// a soft tap, like a fingertip on wood: a small round knock that drops in pitch, and the faintest touch at the start of it
+export function knock({ ctx, air }, at = ctx.currentTime + .005) {
+  const o = ctx.createOscillator(), g = gain(ctx, 0, air), s = ctx.createBufferSource(), e = gain(ctx, 0, filter(ctx, 'lowpass', 1800, .3, air));
+  o.frequency.setValueAtTime(430, at); o.frequency.exponentialRampToValueAtTime(190, at + .05); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.17, at + .003); g.gain.exponentialRampToValueAtTime(.0001, at + .11); o.connect(g); o.start(at); o.stop(at + .13);
+  s.buffer = noise(ctx, .03); e.gain.setValueAtTime(.05, at); e.gain.exponentialRampToValueAtTime(.0001, at + .018); s.connect(e); s.start(at);
+}
+
 let R = null, on = false, n = 0, next = 0, timer = 0; const open = () => { R ||= room(new (window.AudioContext || window.webkitAudioContext)()); if (R.ctx.state !== 'running') R.ctx.resume(); return R; };
 // Pabo, by himself, whether or not there's music: it's he who was clicked
 export const meow = (name, level) => { try { voice(open(), name, undefined, level); } catch (e) { console.warn('V12: no sound', e); } };
 export const playing = () => on;
+// a card's been clicked and its case study is opening
+export const tap = () => { if (on && R) knock(R); };
 
 const button = document.querySelector('.sound'), drawer = document.querySelector('.drawer');
 if (button && (window.AudioContext || window.webkitAudioContext)) {

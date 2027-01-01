@@ -14,7 +14,7 @@ import { caseView } from './case.js';
 import { clouds } from './clouds.js';
 import { hey, TALK } from './hey.js';
 import { glass } from './glass.js';
-import { meow } from './sound.js';
+import { meow, tap } from './sound.js';
 import { bubble } from './bubble.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -140,7 +140,7 @@ export function deck({ reduce, fine, seek }) {
   /* ───────── a card with a case study opens it ───────── */
   function open(c, from) {
     if (view.busy() || !settled()) return;
-    view.open(c.el, from);
+    tap(); view.open(c.el, from);
   }
   for (const c of cards) {
     if (!c.hasCase) continue;
