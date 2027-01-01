@@ -185,6 +185,7 @@ export function deck({ reduce, fine, seek }) {
     if (show) {
       if (!from) sources();
       row.pan = clamp((s - ROW) / PAN);
+      const star = fine && !reduce && !drag && document.documentElement.dataset.cards && settled() ? cards.findIndex((c) => c.el.matches(':hover, :has(a:focus-visible)')) : -1;      // the card you're on: the others turn to it, only just
       cards.forEach((c, i) => {
         // out of the icon: the whole card, from a point in the middle of it, swelling over it first, then travelling to the pile
         const u = play.out[i] ?? play.out[0], v = clamp((play.deal - c.deep * GAP) / OPEN), under = i > 2 ? LIE[2] : null, f = smooth(play.fan);
@@ -201,6 +202,7 @@ export function deck({ reduce, fine, seek }) {
         // then all of them slide apart into the row at once, straightening and growing on the way, leaning a little into the move
         x = mix(x, row.x + i * (row.w + row.gap) - row.pan * row.run, out); y = mix(y, row.y, out);
         rz = mix(rz, 0, out); ry += way * clamp((row.x + i * (row.w + row.gap) - W / 2) / W, -.5, .5) * 14; k = mix(k, 1, out);
+        c.gaze = mix(c.gaze ?? 0, star < 0 ? 0 : Math.sign(star - i) * 3.5, 1 - Math.exp(-dt * 5.5)); ry += out * c.gaze;
         if (!reduce) { ry += out * ptr.x * 3.5; rx += out * -ptr.y * 2.5; }
         c.el.style.zIndex = c.late + 1; if (!fine) c.el.classList.toggle('is-near', settled() && Math.abs(x - W / 2) < row.w * .4);      // (no pointer: the card in the middle is the one that opens up)
         c.el.style.transform = `translate(${px(x - row.w / 2)}px, ${px(y - row.h / 2)}px)`;

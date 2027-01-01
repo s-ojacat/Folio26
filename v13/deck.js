@@ -17,7 +17,6 @@ import { glass } from './glass.js';
 import { KINDS } from './cards.js';
 import { meow, tap, forms, hop, listen } from './sound.js';
 import { bubble } from './bubble.js';
-import { pen } from './pen.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -25,7 +24,7 @@ const smooth = (t) => t * t * (3 - 2 * t), ease = (t) => (t < .5 ? 4 * t ** 3 : 
 const settle = (t) => 1 - (1 - t ** 1.6) ** 4;      // leaves gently, and takes most of its time arriving
 
 const PILE = 1.7, NEXT = .1, FAN = 2.12, DEAL = 2.2, ROW = 2.95, PAN = innerWidth < 960 ? .9 : .65, DROP = ROW + PAN, SCREENS = DROP + 1;      // when each part starts, and how long the row takes to go by
-const at = (s) => s / SCREENS, FLY_IN = 2.9, HEY = 1.5, SIGN = .3;      // (SIGN: how far the greeting has come when the name starts to write itself)
+const at = (s) => s / SCREENS, FLY_IN = 2.3, HEY = 1.3, SIGN = .72, NAME = 1.1;      // the opening, one thing leading to the next: she glides in, the greeting gathers, and then the name (SIGN: how far the greeting has come by then)
 export const RIDE = { screens: SCREENS, first: at(ROW), about: at(1.62) };
 // how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN: the order on the pile, bottom first.
 const LIE = [[4, .02, 0], [-6, -.07, .02], [11, .10, .01], [-13, -.13, .03]], BORN = [0, 1, 2], SMALL = .6;
@@ -186,6 +185,7 @@ export function deck({ reduce, fine, seek }) {
     if (show) {
       if (!from) sources();
       row.pan = clamp((s - ROW) / PAN);
+      const star = fine && !reduce && !drag && document.documentElement.dataset.cards && settled() ? cards.findIndex((c) => c.el.matches(':hover, :has(a:focus-visible)')) : -1;      // the card you're on: the others turn to it, only just
       cards.forEach((c, i) => {
         // out of the icon: the whole card, from a point in the middle of it, swelling over it first, then travelling to the pile
         const u = play.out[i] ?? play.out[0], v = clamp((play.deal - c.deep * GAP) / OPEN), under = i > 2 ? LIE[2] : null, f = smooth(play.fan);
@@ -202,6 +202,7 @@ export function deck({ reduce, fine, seek }) {
         // then all of them slide apart into the row at once, straightening and growing on the way, leaning a little into the move
         x = mix(x, row.x + i * (row.w + row.gap) - row.pan * row.run, out); y = mix(y, row.y, out);
         rz = mix(rz, 0, out); ry += way * clamp((row.x + i * (row.w + row.gap) - W / 2) / W, -.5, .5) * 14; k = mix(k, 1, out);
+        c.gaze = mix(c.gaze ?? 0, star < 0 ? 0 : Math.sign(star - i) * 3.5, 1 - Math.exp(-dt * 5.5)); ry += out * c.gaze;
         if (!reduce) { ry += out * ptr.x * 3.5; rx += out * -ptr.y * 2.5; }
         c.el.style.zIndex = c.late + 1; if (!fine) c.el.classList.toggle('is-near', settled() && Math.abs(x - W / 2) < row.w * .4);      // (no pointer: the card in the middle is the one that opens up)
         c.el.style.transform = `translate(${px(x - row.w / 2)}px, ${px(y - row.h / 2)}px)`;
@@ -223,8 +224,8 @@ export function deck({ reduce, fine, seek }) {
   // how much faster than the scroll each part of the first screen goes up: near things faster, far things slower
   const LAYERS = [[part('.stage__name--first'), .56, 0], [part('.stage__name--last'), .56, 0], [part('.stage__hey'), .62, 0]];
   // the cloud in front of him: how wide (as a share of the height), where its middle is, seconds to cross, where it starts, how solid
-  const PASS = [[.48, .72, 9, .55, .8]], passing = [...sec.querySelectorAll('.pass')];
-  let travel = 0, pace = 1;
+  const PASS = [[.48, .72, 9, 0, .8]], passing = [...sec.querySelectorAll('.pass')];
+  let travel = 0, across = 0, pace = 1;
   let bye = null, told = 0, hello = null, said = reduce ? 1 : 0, flown = reduce ? 1 : 0, ready = false, there = false, shown = '', called = '', bank = 0, was = null;
   // the six poses, and how long each is held (in seconds): she stands, sinks into it, throws an arm up, and finds her feet again.
   // Only while the egg's really going somewhere: once it's parked she finishes the move she's in, and stands, with just the ends of her hair
@@ -257,8 +258,8 @@ export function deck({ reduce, fine, seek }) {
   }
   // where the egg is (its middle, in px), how big, and how it tips
   function path(s) {
-    const t = 1 - (1 - flown) ** 2.1, left = 1 - t, wave = Math.sin(t * Math.PI * 2.6 + .5) * left ** .8 * H * .21;      // in from the left, in waves that die down
-    let x = rest.x - left * (W * .5 + 620 * k), y = rest.y + wave, z = 1 - left * .22;
+    const t = 1 - (1 - flown) ** 3, left = 1 - t, wave = left * H * .07;      // in from the left, in one long glide, coming up a little as it slows
+    let x = rest.x - left * (W * .5 + 620 * k), y = rest.y + wave, z = 1 - left * .1;
     // down with us, in one long curve, to its place over the intro
     const e = smooth(span(s, .06, 1.02)), over = Math.min(.8, H * .148 / (627 * k)); if (e) { x = mix(x, W * .5, e) + Math.sin(e * Math.PI) * W * .23; y = mix(y, H * (W < 761 ? .155 : .160), e) + Math.sin(e * Math.PI) * H * .17; z = mix(z, over, 1 - (1 - e) ** 1.5); }
     // and away, up to the right
@@ -273,17 +274,21 @@ export function deck({ reduce, fine, seek }) {
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') lure(e); }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => lure(null)); addEventListener('blur', () => lure(null));
   addEventListener('click', (e) => { if ((e.pointerType ? e.pointerType === 'mouse' : fine) || !there || e.target.closest('a, button')) return; clearTimeout(tapped); lure(e); tapped = setTimeout(lure, 9000); });
   cat.addEventListener('click', (e) => { e.stopPropagation(); grass?.poke(); const [words, sound] = LINES[line++ % LINES.length]; purr.show(true, words); meow(sound); hush = performance.now() + 2000; });
-  // the name writes itself (pen.js), while the greeting's still gathering
-  const names = [part('.stage__name--first'), part('.stage__name--last')]; let write = null, wrote = reduce;
-  if (!reduce) pen(names).then((go) => { write = go; }).catch((e) => { console.warn('V13: the name just appears', e); names.forEach((p) => { p.classList.remove('is-writing'); p.querySelector('.pen')?.remove(); }); });
+  // the name: once the greeting's there and she's nearly still, it comes into view in one soft sweep, from "i'm" to the last l. It's the real text all along, and it never moves
+  const names = [part('.stage__name--first'), part('.stage__name--last')]; let named = reduce ? 1 : 0, font = reduce, sweep = null; const SOFT = 420;
+  const reveal = (k) => {
+    if (!sweep) { const pad = parseFloat(getComputedStyle(names[0]).paddingLeft), left = names.map((p) => p.offsetLeft); sweep = { left, from: left[0] + pad - 90, to: left[1] + names[1].offsetWidth - pad * .4 + SOFT }; }
+    names.forEach((p, i) => { if (k < 1) p.style.setProperty('--in', `${px(mix(sweep.from, sweep.to, k) - sweep.left[i])}px`); else p.style.removeProperty('--in'); });
+  };
+  if (!reduce) { names.forEach((p) => p.style.setProperty('--in', '0px')); document.fonts.load('100px "Sloop Script"').catch(() => {}).then(() => { font = true; }); }
   function flight(dt, s) {
-    if (!wrote && write && said >= SIGN) { wrote = true; write(); }
     const root = document.documentElement.classList;
     // in from the left, by itself; a scroll hurries it along
     if (ready && !land.early) { land.early = true; import('./field.js').catch(() => {}); }      // the hills' code comes down while he flies in, so they and Pabo are up sooner
     if (ready && flown < 1) flown = Math.min(1, flown + dt * (s > .01 ? 2.4 : 1) / FLY_IN);
-    if (flown > .2 && said < 1) said = hello === false ? 1 : hello ? Math.min(1, said + dt * (s > .01 ? 2.4 : 1) / HEY) : 0;      // the greeting gathers while he's still on his way
-    if (flown === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); hey(end.querySelector('.ground__title canvas'), TALK).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); listen(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
+    if (named < 1 && font && said >= SIGN) { named = Math.min(1, named + dt * (s > .01 ? 2.4 : 1) / NAME); reveal(named < 1 ? smooth(named) : 1); }
+    if (flown > .12 && said < 1) said = hello === false ? 1 : hello ? Math.min(1, said + dt * (s > .01 ? 2.4 : 1) / HEY) : 0;      // the greeting gathers while he's still on his way
+    if (flown === 1 && named === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); hey(end.querySelector('.ground__title canvas'), TALK).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); listen(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
     const fell = span(s, DROP, SCREENS), feet = FEET(P) * (1 - fell);
 
     // the line
@@ -293,9 +298,9 @@ export function deck({ reduce, fine, seek }) {
 
     // he's on the go: everything streams past him, fastest as he flies in, and it eases off as we come down to read
     const calm = 1 - smooth(span(s, .05, 1));
-    pace = mix(pace, (.22 + .78 * calm) * (1 + 1.6 * (1 - flown) * +ready), .05); if (!reduce) travel += dt * pace;
+    pace = mix(pace, (.22 + .78 * calm) * (1 + .5 * (1 - flown) * +ready), .05); if (!reduce) { travel += dt * pace; if (named === 1) across += dt * pace; }      // (the cloud in front waits until the opening's done)
     passing.forEach((el, i) => {
-      const [wide, high, time, from, solid] = PASS[i], small = W < 761, w = wide * H * (small ? .62 : 1), lap = travel / time + from, u = lap % 1, on = s < 1 && air && !reduce;
+      const [wide, high, time, from, solid] = PASS[i], small = W < 761, w = wide * H * (small ? .62 : 1), lap = across / time + from, u = lap % 1, on = s < 1 && air && !reduce;
       el.style.visibility = on ? 'visible' : 'hidden'; if (!on) return;
       if (el.w !== w) el.style.width = `${px(el.w = w)}px`;
       const y = (small ? .5 + (high - .5) * .62 : high) * H + Math.sin(Math.floor(lap) * 2.4 + i) * H * .018 - s * (1 + i * .15) * H;
@@ -308,15 +313,14 @@ export function deck({ reduce, fine, seek }) {
     if (seen) {
       const a = path(s), b = was ?? a, vx = (a.x - b.x) / Math.max(dt, .004), vy = (a.y - b.y) / Math.max(dt, .004); was = a;
       bank = mix(bank, clamp(vy / W * 26, -13, 13) + clamp(vx / W * 5, -4, 6), .12);      // it leans into its flight
-      egg.style.transform = `translate(${px((a.x - rest.x) / k + ptr.x * 16 + (reduce ? 0 : Math.sin(clock * .43) * 22 * calm))}px, ${px((a.y - rest.y) / k + ptr.y * 10 + (reduce ? 0 : Math.sin(clock * .9) * 12 + Math.sin(clock * 2.3) * 2.5) + give.y)}px) scale(${a.z.toFixed(4)}) rotate(${(reduce ? 0 : Math.sin(clock * .6) * 1.1 + 1.6 * calm + bank + give.r).toFixed(2)}deg)`;
+      egg.style.transform = `translate(${px((a.x - rest.x) / k + ptr.x * 10 + (reduce ? 0 : Math.sin(clock * .43) * 11 * calm))}px, ${px((a.y - rest.y) / k + ptr.y * 6 + (reduce ? 0 : Math.sin(clock * .9) * 10) + give.y)}px) scale(${a.z.toFixed(4)}) rotate(${(reduce ? 0 : Math.sin(clock * .6) * 1.1 + 1.6 * calm + bank + give.r).toFixed(2)}deg)`;
       if (posed && !reduce && !jump(Math.min(dt, .04))) {
-        moved = Math.hypot(vx, vy) > W * .035 ? 0 : moved + dt; const going = moved < .2;
+        moved = Math.hypot(vx, vy) > W * .035 ? 0 : moved + dt; const going = moved < .2 && flown === 1;      // (she stands still on the way in)
         if (going && !surf) surf = HOLD[0]; else if (surf) { surf += dt; if (surf >= LAP) surf = going ? surf - LAP + .001 : 0; }
         let t = surf, i = 0; while (i < 5 && t >= HOLD[i]) t -= HOLD[i++]; idle = surf ? 0 : idle + dt;
         const now = surf ? poses[i] : wind[Math.floor(idle / BREEZE) % wind.length]; show(now); }
       const go = s < 1.1 ? Math.max(0, s) : 1.1;
-      const sway = ptr.x * 3 + (reduce ? 0 : Math.sin(clock * .43) * 4 * calm);      // the name only just gives as she drifts
-      LAYERS.forEach(([el, v, side], i) => { el.style.transform = go || i < 2 ? `translate(${px(i < 2 ? sway : (side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; if (i < 2) { const off = go && said >= SIGN; el.style.transition = off ? 'none' : ''; el.style.opacity = off ? (1 - span(go, .01, .1)).toFixed(3) : ''; } });      // the name is gone as soon as you leave
+      LAYERS.forEach(([el, v, side], i) => { el.style.transform = go ? `translate(${px(i < 2 ? 0 : (side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; if (i < 2) { const off = go > 0; el.style.transition = off ? 'none' : ''; el.style.opacity = off ? (1 - span(go, .01, .1)).toFixed(3) : ''; } });      // the name is gone as soon as you leave
       if (hello && s < 1.05) hello.draw(smooth(said) * (1 - smooth(span(s, .04, .7))), clock, ptr);      // scrolling blows it away
       stage.classList.toggle('is-gone', s > 1.05);
     } else was = null;

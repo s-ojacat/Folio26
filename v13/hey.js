@@ -8,7 +8,7 @@ const PATHS = { H: ['M0 0V100M62 0V100M0 50H62', 62], E: ['M54 0H0V100H54M0 50H4
   L: ['M0 0V100H50', 50], S: ['M55 15C47 -3 5 -7 4 25C3 55 56 45 56 75C56 107 8 105 0 84', 56], A: ['M0 100L35 0L70 100M15 68H55', 70], K: ['M0 0V100M58 0L4 56M24 38L60 100', 60], '’': ['M3 0L-2 20', 0] };
 const TALL = 2.3, FAT = 72, GAP = 77, SPACE = 62;
 // how far each one leans (degrees), how much it's lowered, and how much closer the next one comes. Then how wide the letters are drawn, and the canvas
-const HEY = { W: 1760, H: 600, alive: true, wide: 1.74, letters: [['H', -8, -6], ['E', 5, 10], ['Y', -4, -8], [' '], ['T', 6, 4], ['H', -4, -10], ['E', 6, 8], ['R', -5, -6], ['E', 7, 10]] };
+const HEY = { W: 1760, H: 600, alive: true, calm: .5, wide: 1.74, letters: [['H', -8, -6], ['E', 5, 10], ['Y', -4, -8], [' '], ['T', 6, 4], ['H', -4, -10], ['E', 6, 8], ['R', -5, -6], ['E', 7, 10]] };
 export const TALK = { W: 1600, H: 460, alive: true, wide: 1.6, letters: [['L', -6, -4, 26], ['E', 4, 8], ['T', -4, -8, 34], ['’', 4, -4, 14], ['S', 5, 6], [' '], ['T', -5, 6, 40], ['A', 3, -6], ['L', -4, 8, 18], ['K', 6, -4]] };
 
 // how far each pixel is from the nearest one of the others, squared (Felzenszwalb)
@@ -64,7 +64,7 @@ const frag = ({ W, H, alive }, N) => `
   }`;
 
 export async function hey(canvas, text = HEY) {
-  const MAP = map(text), { W, H, alive } = text;
+  const MAP = map(text), { W, H, alive, calm = 1 } = text;      // (calm: how much the letters float)
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) throw new Error('no webgl');
   const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const pr = gl.createProgram(); gl.attachShader(pr, make(gl.VERTEX_SHADER, 'attribute vec2 a; varying vec2 uv; void main(){ uv = a*.5+.5; gl_Position = vec4(a,0.,1.); }')); gl.attachShader(pr, make(gl.FRAGMENT_SHADER, frag(text, MAP.mid.length))); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); gl.useProgram(pr);
@@ -77,7 +77,7 @@ export async function hey(canvas, text = HEY) {
     // (it's drawn at the size it's seen, up to one and a half times)
     resize() { const wide = canvas.getBoundingClientRect().width * Math.min(devicePixelRatio, 1.5); canvas.width = Math.round(Math.min(1600, Math.max(320, wide))); canvas.height = Math.round(canvas.width * H / W); gl.viewport(0, 0, canvas.width, canvas.height); },
     draw(k, clock, ptr) {
-      if (alive) { mid.forEach((_, i) => { const a = i * 2.4; sway[i * 3] = Math.sin(clock * .53 + a * 1.7) * 6; sway[i * 3 + 1] = Math.sin(clock * (.8 + i % 3 * .13) + a) * 10 + Math.sin(clock * 1.7 + a * 2) * 2; sway[i * 3 + 2] = Math.sin(clock * (.62 + i % 2 * .17) + a * 1.3) * .035; }); gl.uniform3fv(uL, sway); }
+      if (alive) { mid.forEach((_, i) => { const a = i * 2.4; sway[i * 3] = Math.sin(clock * .53 + a * 1.7) * 6 * calm; sway[i * 3 + 1] = (Math.sin(clock * (.8 + i % 3 * .13) + a) * 10 + Math.sin(clock * 1.7 + a * 2) * 2) * calm; sway[i * 3 + 2] = Math.sin(clock * (.62 + i % 2 * .17) + a * 1.3) * .035 * calm; }); gl.uniform3fv(uL, sway); }
       gl.uniform1f(uT, alive ? clock * 2.2 : clock); gl.uniform1f(uk, k); gl.uniform2f(ul, ptr.x, ptr.y); gl.drawArrays(gl.TRIANGLES, 0, 3); },
   };
 }
