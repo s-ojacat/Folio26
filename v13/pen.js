@@ -21,7 +21,7 @@ function along(ch, family) {
   return { d, w, h, pad, base, far };
 }
 
-export async function pen(lines, { time = 2.3 } = {}) {
+export async function pen(lines, { time = 1.05 } = {}) {
   await document.fonts.load('100px "Sloop Script"'); const probe = document.createElement('canvas').getContext('2d'); if (!('letterSpacing' in probe)) throw new Error('no letter spacing');
   const maps = {}, sheets = []; let clock = 0;
   for (const p of lines) {
@@ -50,7 +50,7 @@ export async function pen(lines, { time = 2.3 } = {}) {
   }
   return () => new Promise((done) => {
     let t0 = 0; const soft = last * SOFT, frame = (now) => {
-      t0 ||= now; const u = Math.min(1, (now - t0) / 1000 / time), t = (u < 1 ? .25 * u + .75 * (u * u * (3 - 2 * u)) : 1) * (last + soft);      // it sets off gently, and slows into the last loop
+      t0 ||= now; const u = Math.min(1, (now - t0) / 1000 / time), t = (u < 1 ? .4 * u + .6 * (1 - (1 - u) ** 3) : 1) * (last + soft);      // it sets off at once, and slows into the last loop
       for (const s of sheets) { let i = s.from; for (; i < s.order.length; i++) { const j = s.order[i], a = u === 1 ? 1 : (t - s.when[j]) / soft; if (a <= 0) break; s.img.data[j * 4 + 3] = s.full[j] * Math.min(1, a); if (a >= 1 && i === s.from) s.from++; } if (i) s.g.putImageData(s.img, 0, 0); }
       if (u < 1) requestAnimationFrame(frame); else { sheets.forEach(({ p, c }) => { p.classList.remove('is-writing'); c.remove(); }); done(); }
     }; requestAnimationFrame(frame);

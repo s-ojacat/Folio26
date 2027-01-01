@@ -11,7 +11,7 @@ const HEAD = .13, RISE = .3, clamp = (v) => Math.min(1, Math.max(0, v)), percent
 
 export const grew = (img) => `<section class="gr" data-grew><div class="eq-pin">
     <div class="gr-top"><p class="eq-tag">What came next</p><div class="gr-lines"><div class="gr-main on"><h2>We solved the<br class="sm" /> other<br class="lg" /> trackers<br class="sm" /> the same way</h2><p>And more people now use every one of them</p></div>
-      ${TRACKERS.map(([name, n, a, b]) => `<div><h3>${name}<br class="sm" /> <b data-grow="${n}">${percent(n, n)}</b></h3><p>From ${a} to ${b} people a month</p></div>`).join('')}</div></div>
+      ${TRACKERS.map(([name, n, a, b]) => `<div><h3>${name}<br class="sm" /> <b data-grow="${n}" data-full="${percent(n, n)}">${percent(n, n)}</b></h3><p>From ${a} to ${b} people a month</p></div>`).join('')}</div></div>
     <div class="gr-stage"><div>${[4, 5].map((side) => `<figure><figcaption>${TRACKERS.map((t) => `<span>${t[side][0]}</span>`).join('')}</figcaption><div class="gr-flip"><div>${TRACKERS.map((t) => img(t[side][1], `${t[0]}, ${t[side][0].toLowerCase()}`)).join('')}</div></div></figure>`).join('')}</div></div>
     <nav aria-label="The other trackers">${TRACKERS.map(([name]) => `<button type="button" aria-label="${name}"><i></i></button>`).join('')}</nav></div></section>`;
 
@@ -28,7 +28,7 @@ function flipper(card, reduce) {
 export function mountGrew(root, scroller, reduce) {
   const sec = root.querySelector('[data-grew]'), $$ = (s) => [...sec.querySelectorAll(s)], main = sec.querySelector('.gr-main'), says = $$('.gr-lines > div:not(.gr-main)'), bars = $$('nav button');
   const phones = $$('figure').map((f) => ({ flip: flipper(f.querySelector('.gr-flip > div'), reduce), shots: [...f.querySelectorAll('img')], names: [...f.querySelectorAll('span')] }));
-  let at = -2, on = -1, raf = 0, ready = false;
+  let at = -2, on = -1, raf = 0, ready = false, want = -1, free = 0, timer = 0;
   function count(e, wait) {
     const n = +e.dataset.grow, t0 = performance.now(); cancelAnimationFrame(raf);
     (function go(t) { const k = clamp((t - t0 - wait) / 900); e.textContent = percent(n * (1 - (1 - k) ** 3), n); if (k < 1) raf = requestAnimationFrame(go); })(t0);
@@ -42,8 +42,14 @@ export function mountGrew(root, scroller, reduce) {
     if (t !== on) { phones.forEach(({ flip, names }) => { flip(from < 0 ? -1 : on, t); names.forEach((s, n) => s.classList.toggle('on', n === t)); }); on = t; }
     if (i > 0 && !reduce) count(says[t].querySelector('b'), 250);
   }
+  // one move at a time, however fast the scroll: a move is let to finish, and then it goes on to wherever the scroll has got to. The first old screen always comes up before the new one comes out from behind it
+  const LONG = [920, 900, 940];      // (the phone rises, or sinks; the two part, or close; they turn over)
+  function go(i) {
+    want = i; if (reduce) return show(i); if (want === at || timer) return; const left = free - performance.now(); if (left > 0) { timer = setTimeout(() => { timer = 0; go(want); }, left); return; }
+    const to = at < 0 && want > 0 ? 0 : at > 0 && want < 0 ? 0 : want; free = performance.now() + LONG[at < 0 || to < 0 ? 0 : at < 1 || to < 1 ? 1 : 2]; show(to); if (to !== want) go(want);
+  }
   show(reduce ? 1 : -1);
   const step = (1 - RISE) / TRACKERS.length;
   bars.forEach((b, i) => b.addEventListener('click', () => (reduce ? show(i + 1) : scroller.scrollTo({ top: sec.offsetTop + (sec.offsetHeight - scroller.clientHeight) * (RISE + step * (i + .5)), behavior: 'smooth' }))));
-  return { tick(q) { if (q !== null) show(q < HEAD ? -1 : q < RISE ? 0 : Math.min(TRACKERS.length, 1 + Math.floor((q - RISE) / step))); }, stop: () => cancelAnimationFrame(raf) };
+  return { tick(q) { if (q !== null) go(q < HEAD ? -1 : q < RISE ? 0 : Math.min(TRACKERS.length, 1 + Math.floor((q - RISE) / step))); }, stop: () => { cancelAnimationFrame(raf); clearTimeout(timer); } };
 }

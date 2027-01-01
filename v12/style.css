@@ -220,4 +220,5 @@
 
 /* the end of a case study, when there's another to read */
 .cs-end__tag { margin: 0 0 5px; font-size: 13px; font-weight: 500; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: #9a9da4; }
-.drawer .cs-end__links { align-items: baseline; } .drawer button.cs-link { font-size: 15px; font-weight: 500; padding: 10px 0; }
+.cs-end__ways { display: flex; justify-content: center; gap: 12px; margin-top: 44px; } .drawer .cs-end__ways .cs-next { margin-top: 0; white-space: nowrap; } .drawer .cs-next--back { padding: 11px 26px 11px 11px; }
+@media (max-width: 760px) { .cs-end__ways { gap: 8px; } .drawer .cs-end__ways .cs-next { gap: 10px; padding: 7px 7px 7px 16px; font-size: 16px; } .drawer .cs-end__ways .cs-next--back { padding: 7px 16px 7px 7px; } .cs-end__ways .cs-next i { width: 34px; height: 34px; } .cs-end__ways .cs-next svg { width: 17px; height: 17px; } }

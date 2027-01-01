@@ -16,6 +16,7 @@
   padding: .3em 1.3em .45em; margin: -.3em -1.3em -.45em; -webkit-text-stroke: .007em #fff; -webkit-mask: linear-gradient(#000 28%, rgba(0, 0, 0, .62) 62%); mask: linear-gradient(#000 28%, rgba(0, 0, 0, .62) 62%); }      /* white at the top, and the sky comes through further down. (the padding is for its loops: they go far outside the line) */
 .stage__hey { -webkit-mask: linear-gradient(#000 46%, rgba(0, 0, 0, .34) 76%); mask: linear-gradient(#000 46%, rgba(0, 0, 0, .34) 76%); }
 .stage__name--first { left: auto; right: 1004px; } .stage__name small { position: absolute; left: 4.5em; top: 1.48em; font-size: .3em; line-height: 1; letter-spacing: .01em; -webkit-text-stroke-width: .014em; transform-origin: 0 .636em; rotate: -44deg; }      /* (it lies on the slope of the S) */
+.ride .stage__name { transition: opacity 120ms ease-out; }
  .stage__name--last { left: 1016px; right: auto; }
 .ride .stage__hey { left: 112px; top: 47px; width: 1716px; height: 585px; will-change: transform; }
 .stage__egg { position: absolute; left: 536px; top: 343px; width: 868px; height: 627px; will-change: transform; } .stage__egg > * { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .stage__egg > .is-on { opacity: 1; } .stage__egg > .stage__hop { z-index: 1; inset: 2% 27% 20% 26%; width: auto; height: auto; padding: 0; border: 0; background: none; opacity: 1; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; } .stage__hop:focus-visible { outline: 2px solid #fff; border-radius: 24px; }
@@ -229,4 +230,5 @@
 
 /* the end of a case study, when there's another to read */
 .cs-end__tag { margin: 0 0 5px; font-size: 13px; font-weight: 500; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: #9a9da4; }
-.drawer .cs-end__links { align-items: baseline; } .drawer button.cs-link { font-size: 15px; font-weight: 500; padding: 10px 0; }
+.cs-end__ways { display: flex; justify-content: center; gap: 12px; margin-top: 44px; } .drawer .cs-end__ways .cs-next { margin-top: 0; white-space: nowrap; } .drawer .cs-next--back { padding: 11px 26px 11px 11px; }
+@media (max-width: 760px) { .cs-end__ways { gap: 8px; } .drawer .cs-end__ways .cs-next { gap: 10px; padding: 7px 7px 7px 16px; font-size: 16px; } .drawer .cs-end__ways .cs-next--back { padding: 7px 16px 7px 7px; } .cs-end__ways .cs-next i { width: 34px; height: 34px; } .cs-end__ways .cs-next svg { width: 17px; height: 17px; } }
