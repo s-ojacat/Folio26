@@ -71,11 +71,20 @@ export function knock({ ctx, air }, at = ctx.currentTime + .005) {
   s.buffer = noise(ctx, .03); e.gain.setValueAtTime(.03, at); e.gain.exponentialRampToValueAtTime(.0001, at + .018); s.connect(e); s.start(at);
 }
 
+// the cards, as they form. Each has its own note, and together they're a chord the music is at home with. 'pop': out of its icon, a bubble of a sound that goes up. 'tuck': back into it, going down. 'land': into its place, a felt thud with the note ringing softly after
+const CARD = [67, 72, 76];
+export function form({ ctx, air }, what, i, at = ctx.currentTime + .005) {
+  const f = hz(CARD[i % 3]), soft = filter(ctx, 'lowpass', 1600, .3, air);
+  const note = (a, b, bend, v, rise, d) => { const o = ctx.createOscillator(), g = gain(ctx, 0, soft); o.frequency.setValueAtTime(a, at); o.frequency.exponentialRampToValueAtTime(b, at + bend); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + rise); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); o.start(at); o.stop(at + d + .02); };
+  if (what === 'pop') note(f * .55, f, .07, .07, .012, .20); else if (what === 'tuck') note(f, f * .5, .09, .045, .012, .16); else { note(150, 82, .06, .09, .005, .15); note(f, f, .01, .034, .012, .9); note(f * 2, f * 2, .01, .007, .008, .4); }
+}
+
 let R = null, on = false, n = 0, next = 0, timer = 0; const open = () => { R ||= room(new (window.AudioContext || window.webkitAudioContext)()); if (R.ctx.state !== 'running') R.ctx.resume(); return R; };
 // Pabo, by himself, whether or not there's music: it's he who was clicked
 export const meow = (name, level) => { try { voice(open(), name, undefined, level); } catch (e) { console.warn('V12: no sound', e); } };
 export const playing = () => on;
-// a card's been clicked and its case study is opening
+// a card forms (see form), and a card's been clicked and its case study is opening
+export const forms = (what, i) => { if (on && R) form(R, what, i); };
 export const tap = () => { if (on && R) knock(R); };
 
 const button = document.querySelector('.sound'), drawer = document.querySelector('.drawer');

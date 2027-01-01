@@ -14,7 +14,7 @@ import { caseView } from './case.js';
 import { clouds } from './clouds.js';
 import { hey, TALK } from './hey.js';
 import { glass } from './glass.js';
-import { meow, tap } from './sound.js';
+import { meow, tap, forms } from './sound.js';
 import { bubble } from './bubble.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -189,6 +189,8 @@ export function deck({ reduce, fine, seek }) {
         const e = u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2, o = from[i] ?? from[0], out = settle(v), way = out * (1 - out) * 4;
         const lay = (n) => (under ? mix(under[n], LIE[c.deep][n], f) : LIE[c.deep][n]);
         let x = mix(o.x, W / 2 + lay(1) * row.w, e), y = mix(o.y, H * .5 + lay(2) * row.h, e), rz = lay(0) * (.75 + f * .45) * e, ry = 0, rx = 0, k = Math.max(.001, SMALL * (1 - (1 - u) ** 2));
+        // what's heard: once as it lets go of its icon (or goes back in), and once as it's in its place. Not for a page that opens halfway down
+        const loose = u > .05, home = v > .62; if (!reduce && i < 3 && c.loose !== undefined && s < DROP) { if (loose !== c.loose) forms(loose ? 'pop' : 'tuck', i); if (home && !c.home) forms('land', i); } c.loose = loose; c.home = home;
         if (u !== c.u) {
           c.u = u; c.turn.style.opacity = u > 0 && (!under || u === 1) ? 1 : 0;
           // the icon swells as it lets go, then settles
