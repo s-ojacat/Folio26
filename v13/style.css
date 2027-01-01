@@ -175,10 +175,15 @@
 [data-cards="2d"] .zee-now img + img { top: 38%; } [data-cards="2d"] .card__metric { text-align: center; } [data-cards="2d"] .card__metric b { margin-left: 0; }
 [data-cards="2d"] .card__out i:nth-child(1) { --y: -17; } [data-cards="2d"] .card__out i:nth-child(2) { --y: -22; }
 /* the card you're on comes forward a touch, and the other two step back, so it's clear which one's being talked about */
-[data-cards] .card__turn { transition: scale 600ms var(--in), translate 700ms var(--in); } [data-cards] .deck .card { transition: opacity 380ms ease 60ms; }
+[data-cards] .card__turn { transition: scale 600ms var(--in), translate 700ms var(--in); } [data-cards] .deck .card { transition: opacity 380ms ease 60ms, filter 380ms ease 60ms; }
 @media (hover: hover) and (pointer: fine) {
   [data-cards] .deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible)) .card__turn { scale: 1.025; }
-  [data-cards] .deck.is-ready:not(.is-held):has(.card:not(.is-lifted):is(:hover, :has(a:focus-visible))) .card:not(.is-lifted, :hover, :has(a:focus-visible)) { opacity: .72; }
+  [data-cards] .deck.is-ready:not(.is-held):has(.card:not(.is-lifted):is(:hover, :has(a:focus-visible))) .card:not(.is-lifted, :hover, :has(a:focus-visible)) { opacity: .7; filter: blur(1.5px); }
+  /* and a soft light from above finds it: a beam behind it, widest at the card, and where it lands, on the glass */
+  [data-cards] .card::before, [data-cards] .card__front::before { content: ""; position: absolute; pointer-events: none; opacity: 0; transition: opacity 600ms var(--in); }
+  [data-cards] .card::before { left: -70%; right: -70%; top: -105%; height: 235%; background: conic-gradient(from 160deg at 50% 0, transparent, rgba(255, 255, 255, .06) 4deg, rgba(255, 255, 255, .30) 13deg, rgba(255, 255, 255, .36) 20deg, rgba(255, 255, 255, .30) 27deg, rgba(255, 255, 255, .06) 36deg, transparent 40deg); -webkit-mask: linear-gradient(transparent 8%, #000 40%, rgba(0, 0, 0, .7) 62%, transparent 94%); mask: linear-gradient(transparent 8%, #000 40%, rgba(0, 0, 0, .7) 62%, transparent 94%); }
+  [data-cards] .card__front::before { inset: 0; border-radius: inherit; background: radial-gradient(95% 62% at 50% 0, rgba(255, 255, 255, .30), rgba(255, 255, 255, .10) 55%, transparent); }
+  [data-cards] .deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible))::before, [data-cards] .deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible)) .card__front::before { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .card__out i, .deck.is-ready .card .card__out i { transition-duration: 1ms !important; transition-delay: 0s !important; } .card__out span { animation: none; } }
 
@@ -186,3 +191,9 @@
 .cs-end__tag { margin: 0 0 5px; font-size: 13px; font-weight: 500; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: #9a9da4; }
 .cs-end__ways { display: flex; justify-content: center; gap: 12px; margin-top: 44px; } .drawer .cs-end__ways .cs-next { margin-top: 0; white-space: nowrap; } .drawer .cs-next--back { padding: 11px 26px 11px 11px; }
 @media (max-width: 760px) { .cs-end__ways { gap: 8px; } .drawer .cs-end__ways .cs-next { gap: 10px; padding: 7px 7px 7px 16px; font-size: 16px; } .drawer .cs-end__ways .cs-next--back { padding: 7px 16px 7px 7px; } .cs-end__ways .cs-next i { width: 34px; height: 34px; } .cs-end__ways .cs-next svg { width: 17px; height: 17px; } }
+/* while we're choosing: what comes out of a card stays behind its phone. The card lets it past its edges, and it comes from further in, so the phone covers a good part of it */
+[data-out="behind"] .deck.is-ready .card__front { overflow: visible; } [data-out="behind"] .card__out { z-index: 0; transform: none; }
+[data-out="behind"] .card__out i:nth-child(1) { --x: -35; --y: -16; --s: 33; } [data-out="behind"] .card__out i:nth-child(2) { --x: 35; --y: -20; --s: 32; } [data-out="behind"] .card__out i:nth-child(3) { --x: 36; --y: 13; --s: 35; } [data-out="behind"] .card__out i:nth-child(4) { --x: -36; --y: 12; --s: 32; }
+[data-out="behind"] .card--ind .card__out i:nth-child(1) { --x: -40; } [data-out="behind"] .card--ind .card__out i:nth-child(2) { --x: 40; } [data-out="behind"] .card--ind .card__out i:nth-child(3) { --x: 40; } [data-out="behind"] .card--ind .card__out i:nth-child(4) { --x: -40; }
+.try { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 99px; background: rgba(20, 22, 28, .82); font: 500 13px/1 var(--body); color: #fff; } .try span { padding: 0 4px 0 12px; opacity: .6; } .try button { all: unset; padding: 8px 12px; border-radius: 99px; cursor: pointer; white-space: nowrap; } .try button[aria-pressed="true"] { background: #fff; color: #14181f; } .try button:focus-visible { outline: 2px solid #fff; }
+html:has(.view:not([hidden]), .drawer:not([hidden])) .try { display: none; } @media (max-width: 760px) { .try { bottom: 62px; } }

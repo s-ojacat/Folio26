@@ -17,3 +17,13 @@ for (const el of cards) {
   front.append(words); words.querySelector('p').textContent = SAY[id];      // (the name is on the card itself, so it's there from the pile on)
   el.querySelector('.card__turn').append(out); front.querySelector('.card__phone').after(el.querySelector('.card__metric'));      // (the result goes over the phone)
 }
+
+// while we're choosing: what comes out is in front of the phone, or behind it (?out=behind)
+const now = () => new URLSearchParams(location.search).get('out') === 'behind' ? 'behind' : 'front', bar = Object.assign(document.createElement('div'), { className: 'try' });
+const put = (way) => {
+  root.dataset.out = way; for (const el of cards) { const out = el.querySelector('.card__out'); if (way === 'behind') el.querySelector('.card__front .card__phone').before(out); else el.querySelector('.card__turn').append(out); }
+  bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.value === way));
+};
+bar.innerHTML = '<span>Pieces</span><button type="button" value="front">In front</button><button type="button" value="behind">Behind the phone</button>';
+bar.addEventListener('click', (e) => { const way = e.target.value; if (!way) return; put(way); const u = new URL(location); if (way === 'behind') u.searchParams.set('out', way); else u.searchParams.delete('out'); history.replaceState(history.state, '', u); });
+document.body.append(bar); put(now());
