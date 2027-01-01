@@ -16,7 +16,6 @@ import { hey, TALK } from './hey.js';
 import { glass } from './glass.js';
 import { KINDS } from './cards.js';
 import { meow, tap, forms, hop, listen } from './sound.js';
-import { written } from './scripts.js';
 import { bubble } from './bubble.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -281,7 +280,7 @@ export function deck({ reduce, fine, seek }) {
     if (!sweep) { const pad = parseFloat(getComputedStyle(names[0]).paddingLeft), left = names.map((p) => p.offsetLeft); sweep = { left, from: left[0] + pad - 90, to: left[1] + names[1].offsetWidth - pad * .4 + SOFT }; }
     names.forEach((p, i) => { if (k < 1) p.style.setProperty('--in', `${px(mix(sweep.from, sweep.to, k) - sweep.left[i])}px`); else p.style.removeProperty('--in'); });
   };
-  if (!reduce) { names.forEach((p) => p.style.setProperty('--in', '0px')); written.then(() => { font = true; }); }
+  if (!reduce) { names.forEach((p) => p.style.setProperty('--in', '0px')); document.fonts.load('100px "Sloop Script"').catch(() => {}).then(() => { font = true; }); }
   function flight(dt, s) {
     const root = document.documentElement.classList;
     // in from the left, by itself; a scroll hurries it along

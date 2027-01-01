@@ -141,7 +141,7 @@
 /* Zee5's card: the phone, and what pops up over it, wider than the phone. A touch smaller than the others, so the pop-up is whole */
 .card--zee .card__phone { width: 49cqw; margin-left: -24.5cqw; aspect-ratio: 567 / 1176; border-radius: 17.3% / 8.35%; } .zee-now img { position: absolute; display: block; }
 .zee-now img:first-child { inset: 0; width: 100%; height: 100%; border-radius: 17.3% / 8.35%; } .zee-now img + img { left: -14.3%; top: 59.8%; width: 126.8%; height: auto; border-radius: 3.1% / 7.5%; box-shadow: 0 6px 18px rgba(10, 6, 24, .32); }
-/* ── the two new orders for the cards (cards.js) ── */
+/* ── the other order for the cards: the poster (cards.js) ── */
 [data-cards] .card { --in: cubic-bezier(.23, 1, .32, 1); } [data-cards] .card:is(:hover, :has(a:focus-visible), .is-near) { z-index: 8 !important; }
 [data-cards] .card__words p { font-weight: 400; }
 /* what comes out: each thing starts in the phone, springs out to its place at the edge of the card, a little nearer to us than the card, and floats there. Leaving, they all go straight back */
@@ -152,7 +152,6 @@
 .card__out img { display: block; width: 100%; height: auto; filter: drop-shadow(0 2.4cqw 2.6cqw rgba(8, 22, 56, .34)); }
 .card__out .is-look { padding: 1.1cqw 1.1cqw 0; border-radius: 4.4cqw; background: #fff; color: #17131c; box-shadow: 0 2.6cqw 5.5cqw rgba(8, 22, 56, .36); } .card__out .is-look img { aspect-ratio: 1; object-fit: cover; border-radius: 3.4cqw; filter: none; } .card__out b { display: block; padding: 1.5cqw 1cqw 1.8cqw; font: 600 3.9cqw/1 var(--body); letter-spacing: -.02em; }
 [data-cards] .card__phone { transition: translate 700ms var(--in); } @media (hover: hover) and (pointer: fine) { [data-cards] .card__turn:hover .card__phone { translate: 0 -2.5cqw; } }
-
 /* 2 · whose it is, what it is, how it went. The phone comes up out of the mist, and the result stands in it */
 [data-cards^="2"] :is(.card__front, .card__back) { border-radius: 9.5% / 6.65%; }
 [data-cards] :is(.card__front, .lifted) > .card__words { position: absolute; z-index: 2; left: 8cqw; right: 6cqw; top: 8.6cqw; display: block; padding: 0; opacity: 1 !important; visibility: inherit !important; } [data-cards] .is-lifted .card__front > .card__words { visibility: hidden !important; }
@@ -161,57 +160,11 @@
 [data-cards^="2"] .card__phone { top: 34cqw; width: 58cqw; margin-left: -29cqw; box-shadow: none; } [data-cards^="2"] .card--ind .card__phone { top: 32.8cqw; width: 62.6cqw; margin-left: -31.3cqw; } [data-cards^="2"] .card--zee .card__phone { top: 34cqw; width: 53cqw; margin-left: -26.5cqw; }
 [data-cards^="2"] :is(.card--ind, .card--cafe) .case__phone, [data-cards^="2"] .zee-now img:first-child { -webkit-mask: linear-gradient(#000 42%, rgba(0, 0, 0, .82) 48%, rgba(0, 0, 0, .28) 57%, transparent 64%); mask: linear-gradient(#000 42%, rgba(0, 0, 0, .82) 48%, rgba(0, 0, 0, .28) 57%, transparent 64%); } [data-cards^="2"] .zee-now img + img { top: 40.5%; } [data-cards^="2"] .card--ind .card__phone .case__phone { filter: none; } [data-cards] .card__phone { z-index: 0; isolation: isolate; }
 [data-cards^="2"] .card__out i:nth-child(1) { --x: -40; --y: -21; --s: 31; --r: -9; } [data-cards^="2"] .card__out i:nth-child(2) { --x: 42; --y: -29; --s: 29; --r: 9; } [data-cards^="2"] .card__out i:nth-child(3) { --x: 41; --y: 20; --s: 34; --r: 6; } [data-cards^="2"] .card__out i:nth-child(4) { --x: -41; --y: 17; --s: 29; --r: -6; }
-
-/* 5 · the product, as big as it goes. The result is on it, in liquid glass; the name is under the card */
-[data-cards^="5"] :is(.card__front, .card__back) { border-radius: 9.5% / 7.2%; }
-[data-cards^="5"] .card__phone { top: 8cqw; width: 66cqw; margin-left: -33cqw; } [data-cards^="5"] .card--ind .card__phone { top: 6.6cqw; width: 71.2cqw; margin-left: -35.6cqw; } [data-cards^="5"] .card--zee .card__phone { top: 8cqw; width: 63cqw; margin-left: -31.5cqw; } [data-cards^="5"] .zee-now img + img { top: 49.6%; left: -7%; width: 114%; }
-[data-cards^="5"] .card__metric { z-index: 2; left: 5cqw; right: 5cqw; top: auto; bottom: 5cqw; display: flex; align-items: center; justify-content: space-between; gap: 3cqw; padding: 5.4cqw 6cqw; border-radius: 1000px; border-radius: 7.2cqw; text-align: left; background: rgba(12, 22, 48, .16); -webkit-backdrop-filter: blur(9px) saturate(1.5) brightness(.62); backdrop-filter: blur(9px) saturate(1.5) brightness(.62); box-shadow: inset 0 0 3cqw .4cqw rgba(255, 255, 255, .14); }
-[data-cards^="5"] .card__metric.is-lens { backdrop-filter: blur(5px) var(--lens) saturate(1.5) brightness(.62); }
-[data-cards^="5"] .card__metric::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.25px; background: linear-gradient(160deg, rgba(255, 255, 255, .58), rgba(255, 255, 255, .26) 32%, rgba(255, 255, 255, .18) 64%, rgba(255, 255, 255, .46)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-[data-cards^="5"] .card__metric b { font-size: 12.6cqw; line-height: .9; white-space: nowrap; } [data-cards^="5"] .card__metric span { margin: 0; max-width: 29cqw; font-size: 4.5cqw; font-weight: 400; line-height: 1.16; text-align: right; text-wrap: balance; }
-[data-cards^="5"] .card__out i:nth-child(1) { --x: -42; --y: -30; --s: 31; --r: -9; } [data-cards^="5"] .card__out i:nth-child(2) { --x: 43; --y: -41; --s: 29; --r: 9; } [data-cards^="5"] .card__out i:nth-child(3) { --x: 42; --y: 9; --s: 34; --r: 6; } [data-cards^="5"] .card__out i:nth-child(4) { --x: -43; --y: 15; --s: 29; --r: -6; }
-/* 2b · the phone's turned away a little, like something on a shelf, and turns to face you when you point at it */
-[data-cards="2b"] .card__phone { left: 53%; transform-origin: 50% 30%; transform: perspective(170cqw) rotateX(13deg) rotateY(-25deg) rotateZ(6deg) scale(1.05); transition: translate 700ms var(--in), transform 900ms var(--in); will-change: transform; } [data-cards="2b"] .card:is(:hover, :has(a:focus-visible), .is-near) .card__phone { transform: none; left: 53%; translate: -3% -1cqw; }
-[data-cards="2b"] .card--ind .case__phone, [data-cards="2b"] .card--cafe .case__phone { filter: drop-shadow(-3cqw 3cqw 4cqw rgba(8, 22, 56, .3)); }
-
-[data-cards="2b"] .zee-now img + img { top: 36%; }
-
-/* 2c · the phone comes up out of the top of the card */
-[data-cards="2c"] .card__front { overflow: visible; } [data-cards="2c"] :is(.card__front, .card__back) { border-radius: 9.5% / 7.2%; }
-[data-cards="2c"] .card__phone { top: -17cqw; width: 60cqw; margin-left: -30cqw; } [data-cards="2c"] .card--ind .card__phone { top: -18.2cqw; width: 64.8cqw; margin-left: -32.4cqw; } [data-cards="2c"] .card--zee .card__phone { top: -17cqw; width: 56cqw; margin-left: -28cqw; }
-[data-cards="2c"] :is(.card__front, .lifted) > .card__words { top: 73cqw; } [data-cards="2c"] .card__metric { bottom: 8cqw; display: flex; align-items: flex-end; justify-content: space-between; gap: 3cqw; } [data-cards="2c"] .card__metric b { font-size: 14cqw; white-space: nowrap; } [data-cards="2c"] .card__metric span { margin: 0; flex: none; max-width: 29cqw; font-size: 4.4cqw; line-height: 1.16; text-align: right; text-wrap: balance; }
-[data-cards="2c"] .card__metric::before { content: ""; position: absolute; left: 0; right: 0; top: -6.5cqw; height: 1px; background: rgba(255, 255, 255, .26); }
-[data-cards="2c"] .card__out i:nth-child(1) { --y: -57; } [data-cards="2c"] .card__out i:nth-child(2) { --y: -67; } [data-cards="2c"] .card__out i:nth-child(3) { --y: -18; } [data-cards="2c"] .card__out i:nth-child(4) { --y: -20; }
-
 /* 2d · a poster: everything on the middle line. The result is the loudest thing on it; the name is smaller and a little fainter */
 [data-cards="2d"] :is(.card__front, .lifted) > .card__words { z-index: 0; left: 4cqw; right: 4cqw; top: 7.2cqw; display: flex; flex-direction: column-reverse; align-items: center; text-align: center; } [data-cards="2d"] :is(.card__front, .lifted) > .card__words h3 { margin: 2.6cqw 0 0; font-size: 11.2cqw; letter-spacing: -.065em; white-space: nowrap; opacity: .8; } [data-cards="2d"] :is(.card__front, .lifted) > .card__words p { margin: 0; font-size: 4.7cqw; opacity: .8; }
 [data-cards="2d"] .card__phone { z-index: 1; top: 31.5cqw; width: 60cqw; margin-left: -30cqw; } [data-cards="2d"] .card--ind .card__phone { top: 30.3cqw; width: 64.8cqw; margin-left: -32.4cqw; } [data-cards="2d"] .card--zee .card__phone { top: 32.5cqw; width: 56cqw; margin-left: -28cqw; }
 [data-cards="2d"] .zee-now img + img { top: 38%; } [data-cards="2d"] .card__metric { text-align: center; } [data-cards="2d"] .card__metric b { margin-left: 0; }
 [data-cards="2d"] .card__out i:nth-child(1) { --y: -17; } [data-cards="2d"] .card__out i:nth-child(2) { --y: -22; }
-
-/* 2e · the same poster with air in it: the name right across, the phone under it, the result under that, all on the middle line with air between them.
-   Point at it and the card lifts, and the phone comes up and nearer, and the name makes room for it. The things that come out are placed by cards.js */
-[data-cards="2e"] :is(.card__front, .card__back) { border-radius: 9.5% / 6.08%; }
-[data-cards="2e"] :is(.card__front, .lifted) > .card__words { z-index: 0; left: 4cqw; right: 4cqw; top: 9.5cqw; display: flex; flex-direction: column-reverse; align-items: center; text-align: center; }
-[data-cards="2e"] :is(.card__front, .lifted) > .card__words h3 { margin: 3.6cqw 0 0; font-size: 13.6cqw; letter-spacing: -.07em; white-space: nowrap; } [data-cards="2e"] :is(.card__front, .lifted) > .card__words p { margin: 0; font-size: 4.5cqw; }
-[data-cards="2e"] .card__phone { z-index: 1; top: 38cqw; width: 54cqw; margin-left: -27cqw; transform-origin: 50% 45%; transition: translate 800ms var(--in), scale 800ms var(--in); } [data-cards="2e"] .card--ind .card__phone { top: 36.9cqw; width: 58.3cqw; margin-left: -29.15cqw; } [data-cards="2e"] .card--zee .card__phone { top: 38cqw; width: 50cqw; margin-left: -25cqw; }
-[data-cards="2e"] .zee-now img + img { top: 39%; } [data-cards="2e"] .card__metric { bottom: 10cqw; text-align: center; } [data-cards="2e"] .card__metric b { margin-left: 0; font-size: 15.5cqw; } [data-cards="2e"] .card__metric span { margin-top: 3.6cqw; font-size: 4.5cqw; }
-[data-cards="2e"] .card__turn { transition: translate 700ms var(--in); } [data-cards="2e"] .deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible), .is-near) .card__phone { translate: 0 -5.6cqw; scale: 1.07; } [data-cards="2e"] .card__front > .card__words { transition: translate 800ms var(--in); } [data-cards="2e"] .deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible), .is-near) .card__front > .card__words { translate: 0 -3.2cqw; } [data-cards="2e"] .deck.is-ready:not(.is-held) .card:not(.is-lifted):hover .card__turn { translate: 0 -8px; }
-[data-cards="2e"] .card__out { transform-style: preserve-3d; transform: none; } [data-cards="2e"] .card__out i { translate: 0 0 calc(34px + var(--i) * 18px); }
-/* the cards have the whole width, so the altitude keeps just its marker while they're there */
-@media (min-width: 960px) { .alt__now > * { transition: opacity 300ms ease; } .alt__now { transition: background-color 300ms ease; } [data-cards="2e"] .deck.is-ready ~ .alt .alt__now { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; } [data-cards="2e"] .deck.is-ready ~ .alt .alt__now > * { opacity: 0; } }
-
-/* 5b · a shelf of glass across the bottom, with all the words on it, and the product behind */
-[data-cards="5b"] :is(.card__front, .card__back) { border-radius: 9.5% / 6.65%; } [data-cards="5b"] .card--zee .card__phone { width: 60cqw; margin-left: -30cqw; } [data-cards="5b"] .zee-now img + img { top: 46.5%; left: -9%; width: 118%; }
-[data-cards="5b"] .card__metric { left: 0; right: 0; bottom: 0; height: 50cqw; align-items: flex-end; padding: 0 8cqw 8cqw; border-radius: 0 0 9.5cqw 9.5cqw; } [data-cards="5b"] .card__metric.is-lens { backdrop-filter: blur(12px) saturate(1.5) brightness(.62); -webkit-backdrop-filter: blur(12px) saturate(1.5) brightness(.62); }
-[data-cards="5b"] .card__metric::after { padding: 1.25px 0 0; background: linear-gradient(90deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .2) 50%, rgba(255, 255, 255, .42)); } [data-cards="5b"] .card__metric b { font-size: 14cqw; line-height: .8; margin-left: -.035em; } [data-cards="5b"] .card__metric span { margin-bottom: -.1em; }
-[data-cards="5b"] :is(.card__front, .lifted) > .card__words { top: auto; bottom: 27.5cqw; z-index: 3; } [data-cards="5b"] :is(.card__front, .lifted) > .card__words h3 { font-size: 9.2cqw; }
-[data-cards="5b"] .card__out i:nth-child(1) { --y: -38; } [data-cards="5b"] .card__out i:nth-child(2) { --y: -48; } [data-cards="5b"] .card__out i:nth-child(3) { --y: -3; } [data-cards="5b"] .card__out i:nth-child(4) { --y: 3; }
-
-/* 5c · no phone: the card is the screen, edge to edge */
-[data-cards="5c"] .card__phone { top: -2cqw; width: 108cqw; margin-left: -54cqw; border-radius: 0; box-shadow: none; } [data-cards="5c"] .card--ind .card__phone { top: -7.5cqw; width: 117cqw; margin-left: -58.5cqw; } [data-cards="5c"] .card--ind .case__phone { filter: none; } [data-cards="5c"] .card--zee .card__phone { top: -5cqw; width: 108cqw; margin-left: -54cqw; }
-[data-cards="5c"] .cafe-now > img { visibility: hidden; } [data-cards="5c"] .cafe-now__screen { border-radius: 0; } [data-cards="5c"] .zee-now img:first-child { border-radius: 0; } [data-cards="5c"] .zee-now img + img { top: 32.6%; left: 14%; width: 72%; }
-[data-cards="5c"] .card__front::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); pointer-events: none; }
 /* the card you're on comes forward a touch, and the other two step back, so it's clear which one's being talked about */
 [data-cards] .card__turn { transition: scale 600ms var(--in), translate 700ms var(--in); } [data-cards] .deck .card { transition: opacity 380ms ease 60ms; }
 @media (hover: hover) and (pointer: fine) {

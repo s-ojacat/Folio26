@@ -1,7 +1,6 @@
 // V12 · as V11 (../v11/main.js): one screen holds still while the scroll plays the way down, from the name to the ground (deck.js).
 import Lenis from 'lenis';
 import './cards.js';
-import './scripts.js';
 import { deck, RIDE } from './deck.js';
 import './cursor.js';
 import './sound.js';
