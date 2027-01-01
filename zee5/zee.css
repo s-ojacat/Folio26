@@ -8,28 +8,20 @@
 .eq.zv .za b, .eq.zv .za span { margin: 0; max-width: none; font: inherit; letter-spacing: 0; color: inherit; }
 .za-bar { display: flex; justify-content: space-between; align-items: center; height: 11.6cqw; padding: 1.4cqw 7cqw 0 8.4cqw; } .eq.zv .za .za-bar b { font-weight: 600; font-size: 4cqw; } .za .za-bar svg { width: 17cqw; height: auto; fill: #fff; stroke: none; }
 .za-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0f0518; } .zv .zc-screen .za-video > *, .za-video > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.za-video { container-type: inline-size; } .za-video video { opacity: 0; } .za-video video.is-on { opacity: 1; } .za-video.is-on .za-nudge :is(em, span, i) { animation-play-state: running; }
+.za-video { container-type: inline-size; } .za-video video { opacity: 0; } .za-video video.is-on { opacity: 1; }
 .zv .zc-screen .za-video { clip-path: inset(1px 0 2.5px); }
-.zv .za-video .za-nudge.za-nudge { inset: 2.6cqw 2.6cqw auto auto; z-index: 2; display: flex; align-items: center; width: auto; height: 8.6cqw; transition: opacity 300ms ease; } .za-nudge em { padding: 1.35cqw 6.4cqw 1.35cqw 2cqw; margin-right: -4.6cqw; border-radius: 1.2cqw 0 0 1.2cqw; background: rgba(30, 26, 38, .86); font-style: normal; font-size: 3.1cqw; line-height: 1.3; white-space: nowrap; color: #fff; animation: za-say 6s infinite both paused; } .za-nudge em span { display: block; animation: za-words 6s infinite both paused; } .za-nudge i { position: relative; display: grid; place-items: center; width: 8.6cqw; height: 8.6cqw; border-radius: 50%; background: #8a2be8; color: #fff; animation: za-flip 6s infinite both paused; } .za-nudge svg { width: 5.2cqw; height: 5.2cqw; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-/* the bag turns over like a coin, and the label slides out from behind it as it comes round, its words just after. Then the words go, the label tucks back in, and the bag gives a little as it lands. It ends as it began, so the loop doesn't show */
-@keyframes za-flip {
-  0%, 4% { transform: perspective(26cqw) rotateY(0) scale(1); animation-timing-function: cubic-bezier(.5, 0, .7, .4); }
-  9% { transform: perspective(26cqw) rotateY(-150deg) scale(1.1); animation-timing-function: cubic-bezier(.2, .6, .25, 1); }
-  21%, 79% { transform: perspective(26cqw) rotateY(-360deg) scale(1); animation-timing-function: ease-out; }
-  81.5% { transform: perspective(26cqw) rotateY(-360deg) scale(1.07); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
-  88%, 100% { transform: perspective(26cqw) rotateY(-360deg) scale(1); }
-}
+.zv .za-video .za-nudge.za-nudge { inset: 2.6cqw 2.6cqw auto auto; z-index: 2; display: flex; align-items: center; width: auto; height: 8.6cqw; transition: opacity 300ms ease; } .za-nudge em { padding: 1.35cqw 6.4cqw 1.35cqw 2cqw; margin-right: -4.6cqw; border-radius: 1.2cqw 0 0 1.2cqw; background: rgba(30, 26, 38, .86); font-style: normal; font-size: 3.1cqw; line-height: 1.3; white-space: nowrap; color: #fff; clip-path: inset(0 0 0 100% round 1.2cqw 0 0 1.2cqw); } .za-nudge em span { display: block; } .za-nudge i { position: relative; z-index: 1; display: grid; place-items: center; width: 8.6cqw; height: 8.6cqw; border-radius: 50%; background: #8a2be8; color: #fff; } .za-nudge svg { width: 5.2cqw; height: 5.2cqw; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* each time the video comes into view: two rings spread from the bag while the label slides out from behind it. The label tucks back in, and from then on it's just the bag, still */
+.za-video.is-on .za-nudge i { animation: za-ring 1.15s ease-out 300ms 2 both; } .za-video.is-on .za-nudge em { animation: za-say 4.2s 600ms both; }
+@keyframes za-ring { from { box-shadow: 0 0 0 0 rgba(196, 140, 255, .95); } 85%, to { box-shadow: 0 0 0 2.4cqw rgba(196, 140, 255, 0); } }
 @keyframes za-say {
-  0%, 9% { clip-path: inset(0 0 0 100% round 1.2cqw 0 0 1.2cqw); animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-  20%, 73% { clip-path: inset(0 0 0 0% round 1.2cqw 0 0 1.2cqw); animation-timing-function: cubic-bezier(.6, 0, .3, 1); }
-  81%, 100% { clip-path: inset(0 0 0 100% round 1.2cqw 0 0 1.2cqw); }
+  0% { clip-path: inset(0 0 0 100% round 1.2cqw 0 0 1.2cqw); animation-timing-function: cubic-bezier(.32, .72, 0, 1); }
+  18%, 84% { clip-path: inset(0 0 0 0% round 1.2cqw 0 0 1.2cqw); animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  100% { clip-path: inset(0 0 0 100% round 1.2cqw 0 0 1.2cqw); }
 }
-@keyframes za-words {
-  0%, 10.5% { opacity: 0; transform: translateX(5cqw); animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-  25%, 72% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
-  78%, 100% { opacity: 0; transform: translateX(4cqw); }
-}
-.is-still .za-nudge :is(em, span, i) { animation: none; }
+/* (not before there's someone to see it: the first phone has to have turned round, and in the story the bag comes last) */
+.eq-face:not(.is-go) .za-nudge.za-nudge :is(em, i), .zv-story:not([data-beat="2"]) .za-nudge.za-nudge :is(em, i) { animation: none; }
+.is-still .za-nudge.za-nudge :is(em, i) { animation: none; clip-path: none; } @media (prefers-reduced-motion: reduce) { .za-nudge.za-nudge :is(em, i) { animation: none; clip-path: none; } }
 .za-page { padding: 4.2cqw 4.2cqw 0; transition: opacity 300ms ease; } .eq .za-page h4 { font-size: 4.6cqw; font-weight: 600; } .eq .za-page > p { margin-top: 1.2cqw; font-size: 3.1cqw; color: #b9b3c2; } .za-page em { font-style: normal; font-weight: 600; color: #a883f0; }
 .za-acts { display: flex; gap: 8cqw; margin: 4.4cqw 2cqw; } .eq.zv .za-acts span { display: grid; justify-items: center; gap: 1cqw; font-size: 2.7cqw; color: #a9a3b3; } .za-acts svg { width: 5.4cqw; height: 5.4cqw; color: #fff; }
 .za-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2cqw; } .eq.zv .za-btns span { display: flex; align-items: center; justify-content: center; gap: 1.6cqw; padding: 2.1cqw; border: .3cqw solid #6d6677; border-radius: 1.4cqw; font-size: 3.4cqw; font-weight: 600; }

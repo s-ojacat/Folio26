@@ -202,19 +202,3 @@
 [data-cards] .card--ind .card__out i:nth-child(1) { --x: -40; } [data-cards] .card--ind .card__out i:nth-child(2) { --x: 40; } [data-cards] .card--ind .card__out i:nth-child(3) { --x: 40; } [data-cards] .card--ind .card__out i:nth-child(4) { --x: -40; }
 :root[data-cards] .card--zee .card__out i:nth-child(1) { --x: -39; --y: -21; --s: 33; --r: -8; } :root[data-cards] .card--zee .card__out i:nth-child(2) { --x: 40; --y: -15; --s: 33; --r: 7; }
 :root[data-cards] .card--zee .card__out i:nth-child(1) { --x: -42; } :root[data-cards] .card--zee .card__out i:nth-child(2) { --x: 43; } :root[data-cards] .card--zee .card__out i:nth-child(2) b { text-align: right; }      /* (so the phone leaves the price clear) */
-/* while we're choosing: how the nudge moves (cards.js). In all but "now" the bag keeps still and never turns */
-.try { position: fixed; z-index: 90; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 99px; background: rgba(20, 22, 28, .82); font: 500 13px/1 var(--body); color: #fff; } .try span { padding: 0 4px 0 12px; opacity: .6; } .try button { all: unset; padding: 8px 12px; border-radius: 99px; cursor: pointer; white-space: nowrap; } .try button[aria-pressed="true"] { background: #fff; color: #14181f; } .try button:focus-visible { outline: 2px solid #fff; }
-@media (max-width: 760px) { .try { left: 16px; bottom: 62px; overflow-x: auto; scrollbar-width: none; } .hero__note { bottom: 168px; } .ride .alt { bottom: 118px; } }
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-nudge]:not([data-nudge="now"]) .za-nudge :is(em, span, i) { animation-name: none; animation-timing-function: ease; }
-  :root[data-nudge] .za-nudge i { z-index: 1; }
-  :root[data-nudge="fade"] .za-nudge.za-nudge em { animation-name: nudge-fade; animation-duration: 9s; }
-  :root[data-nudge="slide"] .za-nudge.za-nudge em { animation-name: nudge-slide; animation-duration: 9s; }
-  :root[data-nudge="once"] .za-nudge.za-nudge em { animation-name: nudge-slide; animation-duration: 9s; animation-iteration-count: 1; }
-  :root[data-nudge="shine"] .za-nudge.za-nudge em { background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .55) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat, rgba(30, 26, 38, .86); animation-name: nudge-shine; animation-duration: 6s; animation-timing-function: linear; }
-  :root[data-nudge="ring"] .za-nudge.za-nudge i { animation-name: nudge-ring; animation-duration: 4.5s; }
-}
-@keyframes nudge-fade { 0%, 8% { opacity: 0; } 15%, 55% { opacity: 1; } 62%, 100% { opacity: 0; } }
-@keyframes nudge-slide { 0%, 8% { clip-path: inset(0 0 0 100% round 1.2cqw 0 0 1.2cqw); animation-timing-function: cubic-bezier(.32, .72, 0, 1); } 17%, 55% { clip-path: inset(0 0 0 0% round 1.2cqw 0 0 1.2cqw); animation-timing-function: cubic-bezier(.5, 0, .2, 1); } 63%, 100% { clip-path: inset(0 0 0 100% round 1.2cqw 0 0 1.2cqw); } }
-@keyframes nudge-shine { 0%, 25% { background-position: 130% 0, 0 0; } 50%, 100% { background-position: -30% 0, 0 0; } }
-@keyframes nudge-ring { 0%, 20% { box-shadow: 0 0 0 0 rgba(196, 140, 255, .95); } 55%, 100% { box-shadow: 0 0 0 2.4cqw rgba(196, 140, 255, 0); } }

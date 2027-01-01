@@ -23,7 +23,7 @@ const SHOP = {
   'shop-blue-achkan': ['Royal Blue Zari Achkan', '6,999', '11,999'], 'shop-slate-jacket': ['Slate Velvet Jacket', '7,999', '13,499'], 'shop-pagdi': ['Silk Pagdi with Pearls', '1,999', '3,799'],
 };
 const item = (n, cls = '', [t, now, was] = SHOP[n]) => `<div class="za-item ${cls}">${pic(n)}<div><p><i>Ad</i>Flipkart</p><b>${t}</b><p class="za-price"><strong>₹${now}</strong><s>₹${was}</s></p><span class="za-buy">Buy now${I.out}</span></div><span class="za-heart">${I.heart}</span></div>`;
-// the show: a few seconds that loop, over their first frame, and the bag on top. The bag says its line, folds away, and says it again
+// the show: a few seconds that loop, over their first frame, and the bag on top. The bag says its line once, and folds it away
 const still = (n, alt = '') => pic(`taj-${n}`, alt, 1280, 720);
 const film = `${still('show')}<video src="${A}taj.mp4" muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
 const show = `<div class="za-video">${film}<div class="za-nudge"><em><span>Explore the Look</span></em><i>${I.bag}</i></div></div>`;
@@ -57,7 +57,7 @@ const READ = [
   [1, [88, 38.5, 9, 4.2], 'l', 'The wishlist', 'They thought it was for keeps', 'It cleared after every session, and people didn’t expect that'],
 ];
 const CHANGE = [
-  ['The nudge', 'Look first,<br />buy later', '“Buy what you see” became Explore the Look. The bag flips in, says its line and folds away'],
+  ['The nudge', 'Look first,<br />buy later', '“Buy what you see” became Explore the Look. The bag rings twice, says its line once, and stays out of the way'],
   ['The banner', 'The cast sells<br />it better', 'It now shows the people you’re watching, so it reads as part of the show. The extra Shop button is gone'],
   ['The list', 'This scene<br />comes first', 'What’s on screen now sits at the top. Everything from earlier in the episode waits below'],
   ['The wishlist', 'Saved, one<br />tab away', 'No more going back to the banner. And it says upfront that it clears when the episode ends'],
@@ -117,7 +117,7 @@ export function mountZee(root, scroller, reduce, wait = 0) {
   const first = $('.eq-face .za'), demo = user(first, [['watch', 2600], ['tap', 420], ['shop', 1900], ['down', 2200], ['watch', 900]]); off.push(demo.stop);
   const endOpening = reduce ? null : opening($('.eq-top'), wait, {
     load(delay) { const rows = [first.querySelector('.za-video'), ...first.querySelector('.za-page').children].map((el, i) => el.animate([{ opacity: 0, transform: 'translateY(7cqw)', filter: 'blur(1.4cqw)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 560, delay: delay + 40 + i * 75, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' })); return rows.at(-1).finished; },
-    start: demo.start });
+    start() { $('.eq-face').classList.add('is-go'); demo.start(); } });
 
   /* ── the story: the player, the looks that scatter, and the bag they end up in ── */
   const story = $('[data-story]'), told = $$('.zv-say'), typed = $('[data-type]'); let sb = -1, typing = 0;

@@ -47,7 +47,7 @@ export function caseView({ reduce, aside, reach }) {
   async function show(c, card, from, now = false) {
     if (cur || busy) return;
     busy = true; cur = { card, from }; document.title = `${c.name} case study — Saksham Jamwal`;
-    window.lenis?.stop(); root.style.overflow = 'hidden'; behind.forEach((n) => { n.inert = !n.matches('.try'); });
+    window.lenis?.stop(); root.style.overflow = 'hidden'; behind.forEach((n) => { n.inert = true; });
     el.hidden = false; sheet.setAttribute('aria-label', `${c.name} case study`); cs.innerHTML = c.page() + end(c); scroller.scrollTop = 0;
     const r = card && !reduce ? card.querySelector('.card__turn').getBoundingClientRect() : null;
     unmount = c.mount(cs, scroller, reduce, r ? GROW * .6 : 120);
