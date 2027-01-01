@@ -1,5 +1,5 @@
 <!doctype html><!-- the designer's cursor, three ways, on everything it would have to work on. Not published -->
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Designer’s cursor: three options</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Designer’s cursor: six options</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
 <style>
 *{box-sizing:border-box;margin:0} body{display:grid;grid-template-columns:repeat(3,minmax(0,390px));justify-content:center;gap:32px;padding:30px;background:#f3f4f6;color:#111214;font-family:"Lab Grotesque","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -17,6 +17,11 @@ section{cursor:none;position:relative} h2{font:500 24px/1 Archivo;font-stretch:1
 .glass span{color:#fff;-webkit-backdrop-filter:blur(8px) saturate(1.5) brightness(.42);backdrop-filter:blur(8px) saturate(1.5) brightness(.42);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.62),inset 0 1.5px 6px rgba(255,255,255,.4)}
 .yolk path{fill:#f6861f;stroke:#fff;stroke-width:3} .yolk span{background:#f6861f;color:#1d0f02} .white .yolk path{stroke:#fff}
 section.live .c:not(.me){opacity:0} .c.me{position:fixed;left:0;top:0;opacity:0} section.live .c.me{opacity:1}
+/* 4 to 6: not another colour, another behaviour */
+.ov{position:absolute;left:0;right:0;bottom:0;z-index:6;overflow:hidden;border-radius:24px;pointer-events:none} .ov .c{left:0;top:0} .ov .c.me{position:absolute;opacity:1}
+.box{position:absolute;left:0;top:0;border:1.5px solid var(--k,#fff);opacity:0;transition:transform 260ms cubic-bezier(.23,1,.32,1),width 260ms cubic-bezier(.23,1,.32,1),height 260ms cubic-bezier(.23,1,.32,1),opacity 120ms ease} .box.on{opacity:1} .box i{position:absolute;width:9px;height:9px;margin:-5px;background:#fff;border:1.5px solid var(--h,#111214)} .box i:nth-child(2){left:100%} .box i:nth-child(3){top:100%} .box i:nth-child(4){left:100%;top:100%} .box b{position:absolute;left:50%;bottom:10px;translate:-50% 0;padding:7px 11px 8px;border-radius:7px;background:#111214;color:#fff;font:500 14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;white-space:nowrap} .box.small b{display:none}
+.pin .say{position:absolute;left:4px;bottom:24px;display:flex;align-items:center;gap:9px;padding:5px 15px 5px 5px;border-radius:24px 24px 24px 4px;background:#fff;color:#111214;box-shadow:0 0 0 1px rgba(17,18,20,.1);font-size:15px;font-weight:500;letter-spacing:-.015em;white-space:nowrap;transform-origin:0 100%;scale:.3;opacity:0;transition:scale 260ms cubic-bezier(.23,1,.32,1),opacity 120ms ease} .pin .say u{width:36px;height:36px;border-radius:50%;background:#a9cdf3 url(../v12/assets/pabo/peek.webp) 50% 100%/92% no-repeat} .pin.on .say{scale:1;opacity:1} .pin>svg{transition:opacity 120ms ease,scale 180ms cubic-bezier(.23,1,.32,1)} .pin.on>svg{opacity:0}
+.gx,.gy{position:absolute;left:0;top:0;background:#fff;box-shadow:0 0 0 .5px rgba(17,18,20,.4)} .gx{width:100%;height:1px} .gy{width:1px;height:100%} .num{position:absolute;left:0;top:0;padding:7px 10px 8px;border-radius:7px;background:#111214;color:#fff;font-size:14px;line-height:1;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:900px){body{grid-template-columns:minmax(0,390px)}} @media(prefers-reduced-motion:reduce){.c *{transition:none!important}}
 </style><section data-k="ink"><h2>1. Ink</h2><p class="d">Black pointer, white tag. The plainest, and the easiest to see on everything</p>
 <div class="sky"><div class="card" data-tag="See what’s brewing"><b>+3.23%</b><small>product page to order</small><div class="ph"><div class="scr"><img src="../zepto-cafe/assets/after-long.webp" alt=""></div><img src="../zepto-cafe/assets/frame.webp" alt=""></div></div>
@@ -34,5 +39,18 @@ document.querySelectorAll('section').forEach((s)=>{
   const go=()=>{tx+=(x-tx)*.28;ty+=(y-ty)*.28;tag.style.translate=`${(tx-x).toFixed(1)}px ${(ty-y).toFixed(1)}px`;raf=Math.abs(x-tx)+Math.abs(y-ty)>.2?requestAnimationFrame(go):0};
   s.onpointermove=(e)=>{if(e.pointerType==='touch')return;if(!s.classList.contains('live')){tx=e.clientX;ty=e.clientY}x=e.clientX;y=e.clientY;s.classList.add('live');me.style.transform=`translate(${x}px,${y}px)`;const t=e.target.closest('[data-tag]');if(t)tag.textContent=t.dataset.tag;me.classList.toggle('on',!!t);me.classList.toggle('hit',!!e.target.closest('[data-hit],button'));if(!raf)raf=requestAnimationFrame(go)};
   s.onpointerleave=()=>s.classList.remove('live');s.onpointerdown=()=>me.classList.add('down');addEventListener('pointerup',()=>me.classList.remove('down'));
+});
+// 4 to 6 use the same card, buttons and page as the first three. At rest each one shows what it does on the card
+[['select','4. Select','A Figma frame snaps around whatever you’re on, handles and all'],['pin','5. Pabo’s note','The pointer turns into a comment, left by Pabo'],['guides','6. Guides','Ruler lines cross where you point, with the position, then the line for each project']].forEach(([k,h,d])=>{
+  const s=document.querySelector('section').cloneNode(true);s.querySelectorAll('.c').forEach((c)=>c.remove());s.classList.remove('live');s.dataset.k=k;s.querySelector('h2').textContent=h;s.querySelector('.d').textContent=d;document.body.append(s);
+  const ov=document.createElement('div');ov.className='ov';ov.style.top=s.querySelector('.sky').offsetTop+'px';const P='<svg viewBox="0 0 24 24"><path d="M5.3 3.5 19.7 9.1c1.05.4 1 1.9-.08 2.2l-5.5 1.600a1.7 1.7 0 0 0-1.15 1.15l-1.6 5.5c-.3 1.08-1.8 1.13-2.2.08L3.500 5.300C3.060 4.200 4.200 3.060 5.300 3.500Z"/></svg>';
+  ov.innerHTML={select:`<div class="box"><i></i><i></i><i></i><i></i><b></b></div><div class="c me ink">${P}</div>`,pin:`<div class="c me ink pin">${P}<div class="say"><u></u><em style="font-style:normal"></em></div></div>`,guides:'<div class="gx"></div><div class="gy"></div><div class="num"></div>'}[k];s.append(ov);const q=(a)=>ov.querySelector(a);
+  const show=(cx,cy,t)=>{const o=ov.getBoundingClientRect(),x=cx-o.left,y=cy-o.top,tag=t&&t.closest('[data-tag]'),hit=t&&t.closest('[data-tag],[data-hit]'),at=`translate(${x}px,${y}px)`;
+    if(k==='guides'){q('.gx').style.transform=`translateY(${y}px)`;q('.gy').style.transform=`translateX(${x}px)`;const n=q('.num');n.textContent=tag?tag.dataset.tag:`${Math.round(x)}, ${Math.round(y)}`;n.style.transform=`translate(${x+10+n.offsetWidth>o.width?x-10-n.offsetWidth:x+10}px,${y+10+n.offsetHeight>o.height?y-10-n.offsetHeight:y+10}px)`;return}
+    q('.me').style.transform=at;
+    if(k==='pin'){q('.me').classList.toggle('on',!!tag);if(tag)q('em').textContent=tag.dataset.tag}
+    else{const b=q('.box');b.classList.toggle('on',!!hit);if(hit){const r=hit.getBoundingClientRect(),g=5;b.style.width=r.width+g*2+'px';b.style.height=r.height+g*2+'px';b.style.transform=`translate(${r.left-o.left-g}px,${r.top-o.top-g}px)`;b.style.setProperty('--k',hit.closest('.white')?'#111214':'#fff');b.classList.toggle('small',r.height<80);q('b').textContent=hit.dataset.tag||''}}};
+  const rest=()=>{const c=s.querySelector('.card'),r=c.getBoundingClientRect();show(r.left+r.width*.24,r.top+r.height*.6,c)};
+  s.onpointermove=(e)=>{if(e.pointerType!=='touch')show(e.clientX,e.clientY,e.target)};s.onpointerleave=rest;addEventListener('load',rest);addEventListener('resize',rest);rest();
 });
 </script></html>
