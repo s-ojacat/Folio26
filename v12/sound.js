@@ -1,5 +1,5 @@
-// V12 · sound: quiet music for the way down, and Pabo's voice. All of it is made here, note by note, so there are no recordings and nothing to download.
-// Nothing plays until it's asked for: the music by its button, Pabo by clicking him. It goes quiet in a case study, and when the tab is away.
+// V12 · sound: quiet music for the way down, the wind as we fly, and Pabo's voice. All of it is made here, note by note, so there are no recordings and nothing to download.
+// Nothing plays until it's asked for: the music and the wind by their button, Pabo by clicking him. It goes quiet in a case study, and when the tab is away.
 const hz = (n) => 440 * 2 ** ((n - 69) / 12), pick = (a) => a[Math.floor(Math.random() * a.length)];
 const CHORDS = [[36, 55, 59, 62, 64], [33, 55, 57, 60, 64], [29, 53, 57, 60, 67], [31, 53, 57, 60, 62]], NOTES = [72, 74, 76, 79, 81, 84, 86, 88], BAR = 8;
 const noise = (ctx, s, shape = () => 1) => { const b = ctx.createBuffer(2, ctx.sampleRate * s, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * shape(i / d.length); } return b; };
@@ -11,7 +11,19 @@ export function room(ctx) {
   const hall = ctx.createConvolver(); hall.buffer = noise(ctx, 3.6, (t) => (1 - t) ** 3.2); const wet = gain(ctx, .5, limit); hall.connect(wet);
   const music = gain(ctx, 0, limit), pabo = gain(ctx, .6, limit); music.connect(hall); gain(ctx, .12, hall); pabo.connect(gain(ctx, .1, hall));
   const echo = ctx.createDelay(2), back = gain(ctx, .36, echo); echo.delayTime.value = .75; echo.connect(back); echo.connect(music);
-  return { ctx, music, pabo, echo };
+  const air = gain(ctx, 1, limit); air.connect(gain(ctx, .10, hall)); return { ctx, music, pabo, echo, air };
+}
+// the wind as he flies: deep and round, with no hiss in it (hiss is leaves, not air). The faster, the fuller; it swells slowly, dies away slower, and wanders a little in pitch and from side to side
+const deep = (ctx, s) => {      // each moment stays close to the one before, which leaves only the low part of the noise. Its end melts into its start, so the loop can't be heard
+  const rate = ctx.sampleRate, n = s * rate, over = rate, b = ctx.createBuffer(2, n, rate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c), a = new Float32Array(n + over); let v = 0; for (let i = 0; i < a.length; i++) { v = (v + .02 * (Math.random() * 2 - 1)) / 1.02; a[i] = v * 3.5; } for (let i = 0; i < n; i++) { const k = i / over; d[i] = k < 1 ? a[i] * Math.sqrt(k) + a[n + i] * Math.sqrt(1 - k) : a[i]; } } return b;
+};
+export function wind({ ctx, air }) {
+  const s = ctx.createBufferSource(), sway = ctx.createStereoPanner(), loud = gain(ctx, 0, sway), soft = filter(ctx, 'lowpass', 700, .3, filter(ctx, 'lowpass', 700, .3, loud)), body = filter(ctx, 'lowpass', 180, .4, gain(ctx, .55, soft)), tone = filter(ctx, 'bandpass', 300, 1.6, gain(ctx, 1.5, soft));
+  s.buffer = deep(ctx, 9); s.loop = true; s.connect(body); s.connect(tone); sway.connect(air); s.start();
+  for (const [f, by, to] of [[.13, .22, sway.pan], [.31, 45, tone.frequency], [.19, 30, tone.frequency]]) { const o = ctx.createOscillator(); o.frequency.value = f; o.connect(gain(ctx, by, to)); o.start(); }
+  // v: 0 to 1. down: is he going down? Then it's a little lower
+  return (v, down, t = ctx.currentTime) => { const k = v * v * (3 - 2 * v), to = (p, x, s) => { p.cancelScheduledValues(t); p.setTargetAtTime(x, t, s); }; to(loud.gain, k * .30, v > .02 ? .28 : .55); to(body.frequency, 150 + k * 130, .4); to(tone.frequency, (down ? 250 : 290) + k * 190, .4); };
 }
 // one bar: a soft chord that swells and goes, a low note under it, and a few bells over it, never the same ones
 export function bar({ ctx, music, echo }, n, at) {
@@ -50,8 +62,16 @@ const button = document.querySelector('.sound'), drawer = document.querySelector
 if (button && (window.AudioContext || window.webkitAudioContext)) {
   const fade = (to, s) => { const g = R.music.gain, t = R.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, s / 3); }, level = () => (on && drawer?.hidden !== false ? .62 : 0);
   const ahead = () => { if (next < R.ctx.currentTime) next = R.ctx.currentTime + .08; while (next < R.ctx.currentTime + 2.5) { bar(R, n++, next); next += BAR; } };
-  const set = (now) => { on = now; button.setAttribute('aria-pressed', on); button.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'; if (on) { open(); ahead(); clearInterval(timer); timer = setInterval(ahead, 1000); } else clearInterval(timer); fade(level(), on ? 2.2 : .5); };
+  // how fast we're going, in screens a second. A moment with no scroll, and it dies down
+  let blow = null, at = 0, y = scrollY, calm = 0, v = 0; const fly = (to, down) => { if (R && blow) blow(to, down); };
+  addEventListener('scroll', () => {
+    const t = performance.now(), by = scrollY - y, s = Math.min(.1, Math.max(.008, (t - at) / 1000)); at = t; y = scrollY; if (!on || drawer?.hidden === false || Math.abs(by) > innerHeight * 1.5) return;
+    v += (Math.min(1, Math.abs(by) / innerHeight / s / 4) - v) * .12; fly(v, by > 0); clearTimeout(calm); calm = setTimeout(() => { v = 0; fly(0, by > 0); }, 140);
+  }, { passive: true });
+  // one gust, for what moves without a scroll: a case study's card flying up to us, and back
+  const gust = (size, down, s = .32) => { if (!on || !blow) return; fly(size, down); clearTimeout(calm); calm = setTimeout(() => fly(0, down), s * 1000); };
+  const set = (now) => { on = now; button.setAttribute('aria-pressed', on); button.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'; if (!on) fly(0); if (on) { open(); blow ||= wind(R); ahead(); gust(.6, false, .7); clearInterval(timer); timer = setInterval(ahead, 1000); } else clearInterval(timer); fade(level(), on ? 2.2 : .5); };
   button.addEventListener('click', () => set(!on)); button.hidden = false;
-  if (drawer) new MutationObserver(() => { if (R) fade(level(), 1.2); }).observe(drawer, { attributes: true, attributeFilter: ['hidden'] });
+  if (drawer) new MutationObserver(() => { if (!R) return; fade(level(), 1.2); gust(.5, drawer.hidden, .5); }).observe(drawer, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('visibilitychange', () => { if (!R) return; if (document.hidden) R.ctx.suspend(); else if (on) R.ctx.resume(); });
 }
