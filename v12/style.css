@@ -30,7 +30,7 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1.5px 1px rgba(255, 255, 255, .55), 0 18px 40px -14px rgba(10, 32, 78, .42);
 }
 .card__metric span { opacity: 1; font-family: var(--body); font-stretch: 100%; font-size: 5.2cqw; letter-spacing: -.02em; }
-.card__words p { font-family: var(--body); font-stretch: 100%; letter-spacing: -.01em; }
+.card__words p { font-family: var(--body); font-stretch: 100%; font-size: clamp(15px, calc(var(--cw) * .043), 23px); font-weight: 400; letter-spacing: -.01em; }
 
 /* ── how high we are: a line with a stop for each part, and a marker that rides down it ── */
 .alt { --a: 0; position: absolute; z-index: 8; right: clamp(18px, 2vw, 34px); top: 38%; height: 40%; width: 12px; color: #fff; pointer-events: none; transition: opacity 400ms ease; }
@@ -44,7 +44,7 @@
 /* over a card that opens, the cursor says so (cursor.js) */
 .read-cursor { position: fixed; z-index: 45; left: 0; top: 0; pointer-events: none; will-change: transform; }
 .read-cursor span { display: flex; align-items: center; gap: .72em; padding: .36em .36em .36em 1.1em; border-radius: 99px; background: rgba(34, 37, 44, .8); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5), inset 0 0 .5em .05em rgba(255, 255, 255, .22); color: #fff; font: 500 clamp(14px, 1.05vw, 18px)/1 var(--body); letter-spacing: -.015em; white-space: nowrap; opacity: 0; scale: .9; transition: scale 140ms ease-out, opacity 120ms ease; }
-.read-cursor i { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: #fff; color: #111214; overflow: hidden; }
+.read-cursor b { font-weight: inherit; } .read-cursor i { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: #fff; color: #111214; overflow: hidden; }
 .read-cursor svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; translate: -1.7em 1.7em; transition: translate 0s 140ms; }
 .read-cursor.is-on span { opacity: 1; scale: 1; transition: scale 260ms cubic-bezier(.23, 1, .32, 1), opacity 120ms ease; } .read-cursor.is-on svg { translate: 0 0; transition: translate 380ms 60ms cubic-bezier(.23, 1, .32, 1); }
 .read-cursor.is-on.is-down span { scale: .96; transition-duration: 120ms; }
