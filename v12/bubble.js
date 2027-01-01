@@ -5,7 +5,7 @@ const tail = (x, y) => `${x + HALF} ${y}C${x + 8} ${y} ${x + 5} ${y + 6} ${x + 2
 
 export function bubble(still) {
   const el = document.createElement('div'); let on = false, soft = null, was = ''; el.className = 'bubble'; el.setAttribute('role', 'status');
-  el.innerHTML = '<i class="bubble__glass"></i><svg class="bubble__line" aria-hidden="true"><defs><linearGradient id="bubble-rim" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fff" /><stop offset=".32" stop-color="#fff" stop-opacity=".78" /><stop offset=".66" stop-color="#fff" stop-opacity=".62" /><stop offset="1" stop-color="#fff" stop-opacity=".95" /></linearGradient><clipPath id="bubble-cut"><path /></clipPath></defs><g clip-path="url(#bubble-cut)"><path class="bubble__glow" /><path class="bubble__rim" /></g></svg><p class="bubble__words"></p>';
+  el.innerHTML = '<i class="bubble__glass"></i><svg class="bubble__line" aria-hidden="true"><defs><linearGradient id="bubble-rim" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fff" stop-opacity=".58" /><stop offset=".32" stop-color="#fff" stop-opacity=".30" /><stop offset=".66" stop-color="#fff" stop-opacity=".22" /><stop offset="1" stop-color="#fff" stop-opacity=".48" /></linearGradient><clipPath id="bubble-cut"><path /></clipPath></defs><g clip-path="url(#bubble-cut)"><path class="bubble__glow" /><path class="bubble__rim" /></g></svg><p class="bubble__words"></p>';
   document.body.append(el); const [pane, svg, words] = el.children, lines = svg.querySelectorAll('path'), cut = cutGlass(pane);
   return {
     show(yes, text) { if (text) words.textContent = text; if (yes === on) return; on = yes; if (on) soft = null; el.classList.toggle('is-on', on); },

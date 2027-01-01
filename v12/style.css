@@ -27,7 +27,7 @@
 .card__front, .card__back {
   color: #fff; background: linear-gradient(160deg, rgba(255, 255, 255, .30), rgba(255, 255, 255, .15) 45%, rgba(255, 255, 255, .20));
   -webkit-backdrop-filter: blur(22px) saturate(1.05); backdrop-filter: blur(22px) saturate(1.05);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1.5px 1px rgba(255, 255, 255, .55), 0 18px 40px -14px rgba(10, 32, 78, .42);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 1.5px 1px rgba(255, 255, 255, .28), 0 18px 40px -14px rgba(10, 32, 78, .42);
 }
 .card__metric span { opacity: 1; font-family: var(--body); font-stretch: 100%; font-size: 5.2cqw; letter-spacing: -.02em; }
 .card__words p { font-family: var(--body); font-stretch: 100%; font-size: clamp(15px, calc(var(--cw) * .043), 23px); font-weight: 400; letter-spacing: -.01em; }
@@ -67,10 +67,10 @@
 /* liquid glass: clear, with a thick rim. glass.js bends what's behind it (--lens), and it gives a little when it's touched (deck.js adds is-jiggling) */
 .glass { padding: .78em 1.25em .84em; border-radius: 1.75em / 50%; color: #fff; font: 500 clamp(12.5px, 1.1vw, 19px)/1.1 var(--body); letter-spacing: -.01em;
   background: linear-gradient(180deg, rgba(10, 48, 130, .10), rgba(10, 48, 130, .02)); -webkit-backdrop-filter: blur(3px) saturate(1.7) brightness(.9); backdrop-filter: blur(3px) saturate(1.7) brightness(.9);
-  box-shadow: inset 0 0 0 .22em rgba(255, 255, 255, .10), inset 0 0 .32em .06em rgba(255, 255, 255, .34); transition: scale 320ms cubic-bezier(.23, 1, .32, 1); }
+  box-shadow: inset 0 0 0 .22em rgba(255, 255, 255, .05), inset 0 0 .32em .06em rgba(255, 255, 255, .20); transition: scale 320ms cubic-bezier(.23, 1, .32, 1); }
 .glass.is-lens { backdrop-filter: var(--lens) saturate(1.6) brightness(.9); }
 /* the light catches its rim, at the top left and the bottom right */
-.glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: linear-gradient(160deg, #fff, rgba(255, 255, 255, .72) 32%, rgba(255, 255, 255, .55) 64%, #fff); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: linear-gradient(160deg, rgba(255, 255, 255, .58), rgba(255, 255, 255, .30) 32%, rgba(255, 255, 255, .20) 64%, rgba(255, 255, 255, .48)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .glass::before { content: ""; position: absolute; inset: -5px -4px; } .glass:active { scale: .95; transition-duration: 120ms; } .glass:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) { .glass:hover:not(:active) { scale: 1.035; } }
 .glass.is-jiggling { animation: jiggle 760ms linear; }
@@ -117,7 +117,7 @@
 .bubble__words { position: relative; width: max-content; max-width: calc(100vw - 24px); margin: 0; padding: .85em 1.6em .95em; color: #fff; font: 500 clamp(16px, 1.25vw, 21px)/1.25 var(--body); text-align: center; }
 /* the same glass as the pills (.glass), in its own shape */
 .bubble__glass { position: absolute; inset: 0 0 -20px; background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .01)); -webkit-backdrop-filter: blur(3px) saturate(1.5) brightness(.9); backdrop-filter: blur(3px) saturate(1.5) brightness(.9); } .bubble__glass.is-lens { backdrop-filter: var(--lens) saturate(1.45) brightness(.9); }
-.bubble__line { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linejoin: round; } .bubble__glow { stroke: #fff; stroke-opacity: .30; stroke-width: 9; filter: blur(2.5px); } .bubble__rim { stroke: url(#bubble-rim); stroke-width: 3.6; }
+.bubble__line { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linejoin: round; } .bubble__glow { stroke: #fff; stroke-opacity: .18; stroke-width: 9; filter: blur(2.5px); } .bubble__rim { stroke: url(#bubble-rim); stroke-width: 3; }
 @media (prefers-reduced-motion: reduce) { .bubble, .bubble.is-on { transition: none; } .hero *, .ground > * { transition: none !important; } }
 
 /* ── the INDmoney case study, opened from its card (case.js). It's V6's, with V6's type; here the card grows into it, so there's no drawer to slide ── */
