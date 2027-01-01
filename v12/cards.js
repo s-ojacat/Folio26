@@ -4,7 +4,7 @@
 import { cutGlass } from './glass.js';
 const COIN = '../v6/equity/coins/air-', FOOD = '../zepto-cafe/assets/food/', LOOK = '../zee5/assets/';
 const OUT = { wealth: ['gold', 'us-stocks', 'equity', 'mutual-funds'].map((n) => [`${COIN}${n}.webp`]), cafe: ['coffee', 'croissant', 'pizza', 'samosa'].map((n) => [`${FOOD}${n}.webp`]), zee: [['choker', '1,899'], ['achkan', '6,999'], ['jacket', '7,499'], ['plum-angrakha', '8,999']].map(([n, p]) => [`${LOOK}${n}.jpg`, `₹${p}`]) };
-const SAY = { wealth: 'Eight trackers in one NetWorth View', cafe: 'A revamp for ten-minute delivery', zee: 'Shopping from inside the show' };
+const SAY = { wealth: 'All investments in one place', cafe: 'A revamp for ten-minute delivery', zee: 'Shop the looks as you watch' };
 // the poster's things: never in the same place twice running. Each project has its own ways to scatter them, mostly round the top: across and down from the middle of the card, how big (shares of its width), and a turn
 const PLACES = {
   wealth: [[[-27, -83, 31, -14], [45, -37, 27, 12], [40, 8, 37, 7], [-45, -14, 29, -8]], [[-44, -33, 35, -12], [25, -85, 27, 14], [45, -12, 36, 9], [-41, 18, 27, -10]], [[41, -40, 33, 12], [-30, -84, 26, -12], [-44, -2, 37, -8], [43, 14, 26, 10]]],
