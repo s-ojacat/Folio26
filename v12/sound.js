@@ -85,12 +85,19 @@ export function brush({ ctx, air }, i = 0, at = ctx.currentTime + .005) {
   const f = hz(STEPS[i % 5]), soft = filter(ctx, 'lowpass', 1500, .3, air); for (const [m, v, d] of [[1, .020, .20], [2, .004, .09]]) { const o = ctx.createOscillator(), g = gain(ctx, 0, soft); o.frequency.value = f * m; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .010); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); o.start(at); o.stop(at + d + .02); }
 }
 
+// she jumps on her egg: a soft push that goes up, and a low, round landing on something that gives
+export function spring({ ctx, air }, what, at = ctx.currentTime + .005) {
+  const soft = filter(ctx, 'lowpass', 900, .3, air), note = (a, b, bend, v, rise, d) => { const o = ctx.createOscillator(), g = gain(ctx, 0, soft); o.frequency.setValueAtTime(a, at); o.frequency.exponentialRampToValueAtTime(b, at + bend); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + rise); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); o.start(at); o.stop(at + d + .02); };
+  if (what === 'up') note(150, 330, .16, .05, .03, .26); else { note(140, 68, .09, .10, .006, .24); note(260, 170, .12, .02, .01, .2); }
+}
+
 let R = null, on = false, n = 0, next = 0, timer = 0; const open = () => { R ||= room(new (window.AudioContext || window.webkitAudioContext)()); if (R.ctx.state !== 'running') R.ctx.resume(); return R; };
 // Pabo, by himself, whether or not there's music: it's he who was clicked
 export const meow = (name, level) => { try { voice(open(), name, undefined, level); } catch (e) { console.warn('V12: no sound', e); } };
 export const playing = () => on;
 // a card forms (see form), and a card's been clicked and its case study is opening
 export const forms = (what, i) => { if (on && R) form(R, what, i); };
+export const hop = (what) => { if (on && R) spring(R, what); };
 export const tap = () => { if (on && R) knock(R); };
 
 const button = document.querySelector('.sound'), drawer = document.querySelector('.drawer');
@@ -106,18 +113,18 @@ if (button && (window.AudioContext || window.webkitAudioContext)) {
   // over the glass buttons and the cards, with a mouse. Once as it comes onto one, and never two in a hurry
   let over = null, last = 0;
   addEventListener('pointerover', (e) => {
-    const it = e.pointerType === 'mouse' && e.target.closest?.(':is(a, button).glass, .deck.is-ready .card'); if (it === over) return; over = it; if (!it || !on || !R || it === button || performance.now() - last < 90) return;
+    const it = e.pointerType === 'mouse' && e.target.closest?.(':is(a, button).glass, .deck.is-ready .card'); if (it === over) return; over = it; if (!it || !on || !R || performance.now() - last < 90) return;
     last = performance.now(); const row = it.closest('ul, nav, .deck, .dock') || it.parentElement; brush(R, Math.max(0, [...row.querySelectorAll('.glass, .card')].indexOf(it)));
   }, { passive: true });
   // one gust, for what moves without a scroll: a case study's card flying up to us, and back
   const gust = (size, down, s = .32) => { if (!on || !blow) return; fly(size, down); clearTimeout(calm); calm = setTimeout(() => fly(0, down), s * 1000); };
-  const set = (now) => { on = now; button.setAttribute('aria-pressed', on); button.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'; if (!on) fly(0); if (on) { open(); blow ||= wind(R); ahead(); gust(.6, false, .7); clearInterval(timer); timer = setInterval(ahead, 1000); } else clearInterval(timer); fade(level(), on ? 2.2 : .5); };
+  const set = (now) => { on = now; button.setAttribute('aria-pressed', on); if (!on) fly(0); if (on) { open(); blow ||= wind(R); ahead(); gust(.6, false, .7); clearInterval(timer); timer = setInterval(ahead, 1000); } else clearInterval(timer); fade(level(), on ? 2.2 : .5); };
   // it's on unless they've turned it off here before. Browsers keep a page quiet until it's been clicked, tapped or typed at, so it starts with the first of those, whatever it's on; or right away, where that's allowed
   const keep = (v) => { try { if (v === undefined) return localStorage.getItem('sound'); localStorage.setItem('sound', v); } catch { return null; } }, FIRST = ['pointerdown', 'pointerup', 'keydown', 'click'];
   let waiting = keep() !== 'off', woke = 0;
   const wake = (e) => { if (!waiting || document.hidden || (e && navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; waiting = false; FIRST.forEach((n) => removeEventListener(n, wake, true)); if (e && button.contains(e.target)) woke = performance.now(); button.classList.remove('is-waiting'); set(true); };
   if (waiting) {
-    button.classList.add('is-waiting'); button.setAttribute('aria-pressed', true); button.querySelector('span').textContent = 'Sound on'; FIRST.forEach((n) => addEventListener(n, wake, true));
+    button.classList.add('is-waiting'); button.setAttribute('aria-pressed', true); FIRST.forEach((n) => addEventListener(n, wake, true));
     try { const { ctx } = open(), go = () => ctx.state === 'running' && wake(); ctx.addEventListener('statechange', go); go(); } catch (e) { console.warn('V12: no sound', e); }
   }
   // (if that first click was on this very button, it has just started the sound, so it doesn't also turn it off)

@@ -14,7 +14,7 @@ import { caseView } from './case.js';
 import { clouds } from './clouds.js';
 import { hey, TALK } from './hey.js';
 import { glass } from './glass.js';
-import { meow, tap, forms } from './sound.js';
+import { meow, tap, forms, hop } from './sound.js';
 import { bubble } from './bubble.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -229,6 +229,29 @@ export function deck({ reduce, fine, seek }) {
   const HOLD = [.52, .17, .17, .40, .30, .21], LAP = HOLD.reduce((a, b) => a + b), poses = [...egg.children], wind = [poses[0]], BREEZE = .24; let frame = poses[0], idle = 0, posed = false, surf = 0, moved = 9;
   Promise.all(poses.map((p) => p.decode())).then(() => { posed = true; }).catch((e) => console.warn('V12: she stands still', e));
   if (!reduce) Promise.all([1, 2, 3].map(async (n) => { const m = new Image(); m.src = `assets/idle-${n}.webp`; await Promise.all([m.decode(), poses[0].decode()]); const c = Object.assign(document.createElement('canvas'), { width: 1368, height: 988 }), g = c.getContext('2d'); g.drawImage(poses[0], 0, 0); g.clearRect(474, 48, 200, 260); g.drawImage(m, 474, 48); return c; })).then((all) => { egg.append(...all); wind.push(...all); }).catch((e) => console.warn('V12: no wind', e));
+  // put the pointer on her and she feels for her balance, and the egg gives a little that way; press, and she jumps: a crouch, up off the egg and down again in one even curve, while it dips under her and rocks back.
+  // For that she's cut off the egg: the egg alone, her shadow on it, and her in the air (hop-*.webp, fetched once there's a reason to)
+  const CROUCH = .26, AIR = .74, HIGH = 168, SINK = HOLD[0] + HOLD[1] + HOLD[2], give = { y: 0, vy: 0, r: 0, vr: 0, lean: 0 }; let hopping = -1, apart = null, landed = false;
+  const cutouts = () => (apart ||= Promise.all(['egg', 'shade', 'up', 'top'].map(async (n) => { const m = new Image(); m.alt = ''; m.src = `assets/hop-${n}.webp`; await m.decode(); return m; })).then((all) => { all[1].style.transformOrigin = '45% 77%'; frame.before(...all); apart.all = all; }).catch((e) => { console.warn('V12: she can’t jump', e); apart = null; }));
+  if (!reduce) {
+    const her = Object.assign(document.createElement('button'), { type: 'button', className: 'stage__hop' }); her.setAttribute('aria-label', 'Jump'); egg.append(her);
+    her.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; cutouts(); if (!surf && hopping < 0) surf = HOLD[0]; });
+    her.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = her.getBoundingClientRect(); give.lean = clamp((e.clientX - r.left) / r.width, 0, 1) * 2 - 1; }); her.addEventListener('pointerleave', () => { give.lean = 0; });
+    her.addEventListener('click', async () => { if (hopping >= 0 || flown < 1 || !posed) return; await cutouts(); if (apart?.all && hopping < 0) { hopping = 0; landed = false; } });
+  }
+  const show = (el) => { if (el !== frame) { frame.classList.remove('is-on'); el.classList.add('is-on'); frame = el; } };
+  function jump(dt) {      // true while it's hers to say which picture is up
+    give.vy += (-190 * give.y - 11 * give.vy) * dt; give.y += give.vy * dt; give.vr += ((give.lean * 1.6 - give.r) * 60 - 9 * give.vr) * dt; give.r += give.vr * dt;
+    if (hopping < 0) return false; const was = hopping; hopping += dt; const [plate, shade, up, top] = apart.all, t = (hopping - CROUCH) / AIR;
+    if (t < 0) { show(poses[hopping < .09 ? 2 : 3]); give.vy += 260 * dt; return true; }
+    if (was < CROUCH) { hop('up'); give.vy += 190; give.vr -= 9; }
+    if (t < 1) {
+      const high = 4 * t * (1 - t), air = t > .24 && t < .72 ? top : up; show(air); plate.classList.add('is-on'); shade.classList.add('is-on'); (air === top ? up : top).classList.remove('is-on');
+      air.style.transform = `translateY(${px(-high * HIGH - give.y)}px) rotate(${((t - .5) * -5).toFixed(2)}deg)`; shade.style.opacity = (1 - high * .62).toFixed(3); shade.style.transform = `translateX(${px(-high * 46)}px) scale(${(1 - high * .22).toFixed(3)})`; return true;
+    }
+    // down: her knees take it, and she finds her feet again the way she always does
+    if (!landed) { landed = true; hop('down'); give.vy += 300; give.vr += 12; plate.classList.remove('is-on'); shade.classList.remove('is-on'); shade.style.opacity = ''; } hopping = -1; surf = SINK; return false;
+  }
   // where the egg is (its middle, in px), how big, and how it tips
   function path(s) {
     const t = 1 - (1 - flown) ** 2.1, left = 1 - t, wave = Math.sin(t * Math.PI * 2.6 + .5) * left ** .8 * H * .21;      // in from the left, in waves that die down
@@ -280,12 +303,12 @@ export function deck({ reduce, fine, seek }) {
     if (seen) {
       const a = path(s), b = was ?? a, vx = (a.x - b.x) / Math.max(dt, .004), vy = (a.y - b.y) / Math.max(dt, .004); was = a;
       bank = mix(bank, clamp(vy / W * 26, -13, 13) + clamp(vx / W * 5, -4, 6), .12);      // it leans into its flight
-      egg.style.transform = `translate(${px((a.x - rest.x) / k + ptr.x * 16 + (reduce ? 0 : Math.sin(clock * .43) * 22 * calm))}px, ${px((a.y - rest.y) / k + ptr.y * 10 + (reduce ? 0 : Math.sin(clock * .9) * 12 + Math.sin(clock * 2.3) * 2.5))}px) scale(${a.z.toFixed(4)}) rotate(${(reduce ? 0 : Math.sin(clock * .6) * 1.1 + 1.6 * calm + bank).toFixed(2)}deg)`;
-      if (posed && !reduce) {
+      egg.style.transform = `translate(${px((a.x - rest.x) / k + ptr.x * 16 + (reduce ? 0 : Math.sin(clock * .43) * 22 * calm))}px, ${px((a.y - rest.y) / k + ptr.y * 10 + (reduce ? 0 : Math.sin(clock * .9) * 12 + Math.sin(clock * 2.3) * 2.5) + give.y)}px) scale(${a.z.toFixed(4)}) rotate(${(reduce ? 0 : Math.sin(clock * .6) * 1.1 + 1.6 * calm + bank + give.r).toFixed(2)}deg)`;
+      if (posed && !reduce && !jump(Math.min(dt, .04))) {
         moved = Math.hypot(vx, vy) > W * .035 ? 0 : moved + dt; const going = moved < .2;
         if (going && !surf) surf = HOLD[0]; else if (surf) { surf += dt; if (surf >= LAP) surf = going ? surf - LAP + .001 : 0; }
         let t = surf, i = 0; while (i < 5 && t >= HOLD[i]) t -= HOLD[i++]; idle = surf ? 0 : idle + dt;
-        const now = surf ? poses[i] : wind[Math.floor(idle / BREEZE) % wind.length]; if (now !== frame) { frame.classList.remove('is-on'); now.classList.add('is-on'); frame = now; } }
+        const now = surf ? poses[i] : wind[Math.floor(idle / BREEZE) % wind.length]; show(now); }
       const go = s < 1.1 ? Math.max(0, s) : 1.1;
       const sway = ptr.x * 16 + (reduce ? 0 : Math.sin(clock * .43) * 22 * calm);      // the name drifts with her, so she stays in the middle of it
       LAYERS.forEach(([el, v, side], i) => { el.style.transform = go || i < 2 ? `translate(${px(i < 2 ? sway : (side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; if (i < 2) { const off = go && said >= .78; el.style.transition = off ? 'none' : ''; el.style.opacity = off ? (1 - span(go, .01, .1)).toFixed(3) : ''; } });      // the name is gone as soon as you leave
