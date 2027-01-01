@@ -1,6 +1,7 @@
 // V12 · as V11 (../v11/main.js): one screen holds still while the scroll plays the way down, from the name to the ground (deck.js).
 import Lenis from 'lenis';
 import { deck, RIDE } from './deck.js';
+import './cursor.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;

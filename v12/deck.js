@@ -15,7 +15,6 @@ import { clouds } from './clouds.js';
 import { hey, TALK } from './hey.js';
 import { glass } from './glass.js';
 import { bubble } from './bubble.js';
-import { readCursor } from './cursor.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -138,7 +137,6 @@ export function deck({ reduce, fine, seek }) {
   box.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !row.run || !settled()) return; e.preventDefault(); e.stopPropagation(); seek(pOf(row.pan + e.deltaX / row.run), { immediate: true }); }, { passive: false });
 
   /* ───────── a card with a case study opens it ───────── */
-  readCursor(box, { reduce });
   function open(c, from) {
     if (view.busy() || !settled()) return;
     view.open(c.el, from);

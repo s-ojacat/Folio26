@@ -41,15 +41,6 @@
 .alt__now { position: absolute; right: 0; top: calc((1 - var(--a)) * 100%); margin: 0 26px 0 0; padding: 7px 12px 8px; border-radius: 12px; background: rgba(24, 58, 112, .42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); translate: 0 -50%; text-align: right; white-space: nowrap; font: 500 clamp(12px, .95vw, 16px)/1.2 var(--body); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .alt__now::before { content: ""; position: absolute; right: -26px; top: 50%; width: 18px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: #fff; }
 .alt__now b { display: block; font-weight: 600; } .alt__now span { display: block; font-size: .86em; opacity: .8; }
-/* over a card that opens, the cursor says so (cursor.js) */
-.read-cursor { position: fixed; z-index: 45; left: 0; top: 0; pointer-events: none; will-change: transform; }
-.read-cursor span { display: flex; align-items: center; gap: .72em; padding: .36em .36em .36em 1.1em; border-radius: 99px; background: rgba(34, 37, 44, .8); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5), inset 0 0 .5em .05em rgba(255, 255, 255, .22); color: #fff; font: 500 clamp(14px, 1.05vw, 18px)/1 var(--body); letter-spacing: -.015em; white-space: nowrap; opacity: 0; scale: .9; transition: scale 140ms ease-out, opacity 120ms ease; }
-.read-cursor b { font-weight: inherit; } .read-cursor i { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: #fff; color: #111214; overflow: hidden; }
-.read-cursor svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; translate: -1.7em 1.7em; transition: translate 0s 140ms; }
-.read-cursor.is-on span { opacity: 1; scale: 1; transition: scale 260ms cubic-bezier(.23, 1, .32, 1), opacity 120ms ease; } .read-cursor.is-on svg { translate: 0 0; transition: translate 380ms 60ms cubic-bezier(.23, 1, .32, 1); }
-.read-cursor.is-on.is-down span { scale: .96; transition-duration: 120ms; }
-@media (prefers-reduced-motion: reduce) { .read-cursor span, .read-cursor.is-on span { scale: 1; } .read-cursor svg, .read-cursor.is-on svg { translate: 0 0; transition: none; } }
-@media (hover: hover) and (pointer: fine) { .deck.is-ready:not(.is-held) .card[data-case] :is(.card__turn, .card__turn *, h3, h3 *) { cursor: none; } }
 .deck__head { z-index: 9; } .deck__nav[hidden] { display: none; }
 
 /* clouds going past, near us */
