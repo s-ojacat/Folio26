@@ -24,8 +24,14 @@ export function pabo({ reduce }) {
       vec4 c = projectionMatrix*viewMatrix*vec4(w, 1.), n = projectionMatrix*viewMatrix*vec4(w+normalize(cameraPosition-w)*pull, 1.); gl_Position = vec4(c.xy, n.z/n.w*c.w, c.w); }`;
   const make = (pull, order, more, fragmentShader) => { const U = { box: { value: new THREE.Vector4() }, at: { value: new THREE.Vector3() }, lean: { value: new THREE.Vector2(1, 0) }, flip: { value: 1 }, pull: { value: pull }, ...more }; const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: U, vertexShader: card, fragmentShader, transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide })); m.renderOrder = order; m.frustumCulled = false; group.add(m); return U; };
   const shade = make(.12, 4, { dark: { value: .5 } }, 'precision highp float; varying vec2 u; uniform float dark; void main(){ vec2 p = u*2.-1.; float r = dot(p,p); float a = dark*(exp(-r*3.2)-.0408)*step(r,1.); gl_FragColor = vec4(vec3(.015,.05,.02)*a, a); }');
-  const self = make(.17, 5, { pic: { value: null }, sun: { value: 1 }, haze: { value: 0 } }, `precision highp float; varying vec2 u; uniform sampler2D pic; uniform float sun, haze;
-    void main(){ vec4 c = texture2D(pic, u); if (c.a < .01) discard; vec3 k = c.rgb*mix(vec3(.75,.77,.75), vec3(1.03,1.01,.95), sun); gl_FragColor = vec4(mix(k, vec3(.60,.76,.80)*c.a, haze), c.a); }`);
+  // his pictures were taken in flat light. Here he gets the sun the hills and the armchair have: low, golden, from the left and a little behind. From each point we look towards it through him: the less of him in the way, the sunnier it is.
+  // It's worked out on the screen, not on the picture, so it stays on the left whichever way he's turned. In a hill's shadow (sun: 0) he's evenly dim
+  const self = make(.17, 5, { pic: { value: null }, sun: { value: 1 }, haze: { value: 0 }, len: { value: 1 } }, `precision highp float; varying vec2 u; uniform sampler2D pic; uniform float sun, haze, len, flip; uniform vec4 box; uniform vec2 lean;
+    float way(vec2 to, float far){ to = vec2(to.x*lean.x+to.y*lean.y, to.y*lean.x-to.x*lean.y); to.x *= flip; to *= len/box.zw; float a = 0., w = 0.; for (int i = 1; i <= 9; i++) { float k = float(i)/9., q = 1.-k*.6; vec2 p = u+to*far*k; a += q*textureLod(pic, clamp(p, .002, .998), 2.+k*2.).a*step(0., p.x)*step(p.x, 1.)*step(p.y, 1.); w += q; } return a/w; }
+    void main(){ vec4 c = texture2D(pic, u); if (c.a < .01) discard;
+      float body = 1.-way(vec2(-.80,.60), .36), rim = 1.-way(vec2(-.88,.47), .075), fur = dot(c.rgb, vec3(.33))/max(c.a, .01)-dot(textureLod(pic, u, 3.5).rgb, vec3(.33))/max(textureLod(pic, u, 3.5).a, .05);
+      float lit = smoothstep(.04, .92, body+fur*.9); vec3 warm = mix(vec3(.67,.585,.525), vec3(1.11,1.035,.90), lit); rim = pow(clamp(rim, 0., 1.), 1.6);
+      vec3 k = c.rgb*mix(vec3(.66,.69,.70), warm, sun)+vec3(.27,.20,.10)*rim*sun*c.a; k = min(k, vec3(c.a)); gl_FragColor = vec4(mix(k, vec3(.60,.76,.80)*c.a, haze), c.a); }`);
   // all his pictures, decoded, before he's anywhere to be seen
   let ready = false; const load = Promise.all(Object.keys(POSE).map(async (name) => { const i = new Image(); i.src = new URL(`./assets/pabo/${name}.webp`, import.meta.url).href; await i.decode(); pics[name] = Object.assign(new THREE.Texture(i), { premultiplyAlpha: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4, needsUpdate: true }); })).then(() => { ready = true; begin(); });
 
@@ -143,7 +149,7 @@ export function pabo({ reduce }) {
       t += dt; think -= dt; startle -= dt; const c = near(x, d), at = reach(), out = open(c);
       if (out && armed && rest <= 0 && able(at) && !roof(Math.sign(at.dx), at.dy)) { yield* pounce(); way = null; settled = 0; continue; }
       if (still > dull || t > enough) { bored = R(3, 6); calm = [lure.x, lure.y]; yield* hold(R(.5, 1), 'look'); return; }      // that's enough of that
-      if (rush > 4.5 && startle < 0 && way && R() < .5) { startle = R(3, 6); yield* hold(R(.25, .4), 'look'); turn(spot()[0] - x); continue; }
+      if (rush > 4.5 && startle < 0 && way && R() < .5) { startle = R(3, 6); yield* hold(R(.25, .4), 'look'); if (lure) turn(spot()[0] - x); continue; }
       if (think <= 0) { think = .45; const to = stand(); if (to && (!aim || !way || Math.hypot(to.x - aim.x, to.d - aim.d) > .35 * L)) { const far = Math.hypot(to.x - x, to.d - d); aim = to; way = far > (way ? .1 : .45) * L ? route(to) : null; } }
       if (way?.length) { settled = 0; const far = Math.abs(at.dx); if (move(way, front ? HURRY : far > 2.5 ? TROT : CHASE, true)) way = null; yield; continue; }
       // there's nothing to do but watch it
@@ -184,8 +190,8 @@ export function pabo({ reduce }) {
       const [w, h, ax, ay, size, leans] = POSE[pose], k = size * PX * L, a = .20 * L, ya = land.y(x - a, d), yb = land.y(x + a, d), slope = Math.atan2(yb - ya, 2 * a), g = lift || !leans ? land.y(x, d) : mix(land.y(x, d), (ya + yb) / 2, leans);
       tilt += (clamp(slope, -.30, .30) * leans - tilt) * Math.min(1, dt * 9); const m = group.children[1], s = group.children[0]; m.visible = shown; s.visible = shown && pose !== 'peek';
       self.pic.value = pics[pose]; self.box.value.set(ax / w, 1 - ay / h, w * k, h * k); self.flip.value = front && pose.startsWith('d') ? 1 : face; self.lean.value.set(Math.cos(tilt), Math.sin(tilt)); self.at.value.set(x, g + lift, -d);
-      self.sun.value += ((pose === 'peek' ? .85 : land.sun(x, d)) - self.sun.value) * Math.min(1, dt * 5); self.haze.value = .16 * clamp((d - 11) / 14);
-      const high = busy && lift ? clamp((lift - (LOW[pose] || 0) * L) / L) : 0, sw = (pose.startsWith('d') ? .46 : pose === 'sit' ? .80 : .98) * L * (1 - .42 * high), sh = (pose.startsWith('d') ? .15 : .135) * L * (1 - .3 * high); shade.box.value.set(.5, .5, sw, sh); shade.at.value.set(x + .03 * L, land.y(x, d) + .012 * L, -d); shade.lean.value.set(Math.cos(slope), Math.sin(slope)); shade.dark.value = mix(.62, .22, high) * (.6 + .4 * self.sun.value);
+      self.sun.value += ((pose === 'peek' ? .85 : land.sun(x, d)) - self.sun.value) * Math.min(1, dt * 5); self.len.value = L; self.haze.value = .16 * clamp((d - 11) / 14);
+      const high = busy && lift ? clamp((lift - (LOW[pose] || 0) * L) / L) : 0, sw = (pose.startsWith('d') ? .46 : pose === 'sit' ? .80 : .98) * L * (1 - .42 * high), sh = (pose.startsWith('d') ? .15 : .135) * L * (1 - .3 * high); shade.box.value.set(.5, .5, sw, sh); shade.at.value.set(x + (.03 + .13 * self.sun.value) * L, land.y(x, d) + .012 * L, -d); shade.lean.value.set(Math.cos(slope), Math.sin(slope)); shade.dark.value = mix(.62, .22, high) * (.6 + .4 * self.sun.value);
     },
   };
   let was = (D) => D; return api;

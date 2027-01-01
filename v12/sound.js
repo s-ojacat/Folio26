@@ -79,6 +79,12 @@ export function form({ ctx, air }, what, i, at = ctx.currentTime + .005) {
   if (what === 'pop') note(f * .55, f, .07, .07, .012, .20); else if (what === 'tuck') note(f, f * .5, .09, .045, .012, .16); else { note(150, 82, .06, .09, .005, .15); note(f, f, .01, .034, .012, .9); note(f * 2, f * 2, .01, .007, .008, .4); }
 }
 
+// the pointer's over something: barely a sound, a fingertip on a glass. Things in a row go up a step each
+const STEPS = [72, 74, 76, 79, 81];
+export function brush({ ctx, air }, i = 0, at = ctx.currentTime + .005) {
+  const f = hz(STEPS[i % 5]), soft = filter(ctx, 'lowpass', 1500, .3, air); for (const [m, v, d] of [[1, .020, .20], [2, .004, .09]]) { const o = ctx.createOscillator(), g = gain(ctx, 0, soft); o.frequency.value = f * m; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .010); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); o.start(at); o.stop(at + d + .02); }
+}
+
 let R = null, on = false, n = 0, next = 0, timer = 0; const open = () => { R ||= room(new (window.AudioContext || window.webkitAudioContext)()); if (R.ctx.state !== 'running') R.ctx.resume(); return R; };
 // Pabo, by himself, whether or not there's music: it's he who was clicked
 export const meow = (name, level) => { try { voice(open(), name, undefined, level); } catch (e) { console.warn('V12: no sound', e); } };
@@ -96,6 +102,12 @@ if (button && (window.AudioContext || window.webkitAudioContext)) {
   addEventListener('scroll', () => {
     const t = performance.now(), by = scrollY - y, s = Math.min(.1, Math.max(.008, (t - at) / 1000)); at = t; y = scrollY; if (!on || drawer?.hidden === false || Math.abs(by) > innerHeight * 1.5) return;
     v += (Math.min(1, Math.abs(by) / innerHeight / s / 4) - v) * .12; fly(v, by > 0); clearTimeout(calm); calm = setTimeout(() => { v = 0; fly(0, by > 0); }, 140);
+  }, { passive: true });
+  // over the glass buttons and the cards, with a mouse. Once as it comes onto one, and never two in a hurry
+  let over = null, last = 0;
+  addEventListener('pointerover', (e) => {
+    const it = e.pointerType === 'mouse' && e.target.closest?.(':is(a, button).glass, .deck.is-ready .card'); if (it === over) return; over = it; if (!it || !on || !R || it === button || performance.now() - last < 90) return;
+    last = performance.now(); const row = it.closest('ul, nav, .deck, .dock') || it.parentElement; brush(R, Math.max(0, [...row.querySelectorAll('.glass, .card')].indexOf(it)));
   }, { passive: true });
   // one gust, for what moves without a scroll: a case study's card flying up to us, and back
   const gust = (size, down, s = .32) => { if (!on || !blow) return; fly(size, down); clearTimeout(calm); calm = setTimeout(() => fly(0, down), s * 1000); };
