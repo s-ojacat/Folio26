@@ -15,11 +15,15 @@ for f in dist/v2/style.css dist/wealth-tracking/case.css dist/wealth-tracking/re
 # the home page; and a page for each case study, which is the same page opened on it, with its own title, description and address
 sed -e '/iter\.js/d' -e 's#<html lang="en">#<html lang="en" data-live>#' -e 's#<meta charset="utf-8" />#&<base href="/" />#' \
   -e 's#href="../wealth-tracking/" data-read#href="/indmoney/" data-read#' -e 's#href="\#case-zepto-cafe"#href="/zepto-cafe/"#' -e 's#href="\#case-zee5"#href="/zee5/"#' v12/index.html > dist/index.html
+# the words of each case study are in its page too (tools/text), for whoever reads the page without running it. case.js puts the real thing in their place
 page() {      # folder, name, description
   mkdir -p "dist/$1"
   sed -e "s#<title>[^<]*#<title>$2 case study — Saksham Jamwal#" -e "s#name=\"description\" content=\"[^\"]*#name=\"description\" content=\"$3#" -e "s#og:title\" content=\"[^\"]*#og:title\" content=\"$2 case study — Saksham Jamwal#" \
     -e "s#og:description\" content=\"[^\"]*#og:description\" content=\"$3#" -e "s#rel=\"canonical\" href=\"https://sojacat.com/#&$1/#" -e "s#og:url\" content=\"https://sojacat.com/#&$1/#" -e 's#og:type" content="website#og:type" content="article#' \
-    -e "s#<script type=\"application/ld+json\">.*</script>#<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"$2 case study\",\"description\":\"$3\",\"url\":\"https://sojacat.com/$1/\",\"image\":\"https://sojacat.com/assets/share.jpg\",\"inLanguage\":\"en\",\"author\":{\"@type\":\"Person\",\"name\":\"Saksham Jamwal\",\"url\":\"https://sojacat.com/\"}}</script>#" dist/index.html > "dist/$1/index.html"
+    -e "s#<script type=\"application/ld+json\">.*</script>#<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"$2 case study\",\"description\":\"$3\",\"url\":\"https://sojacat.com/$1/\",\"image\":\"https://sojacat.com/assets/share-$1.jpg\",\"inLanguage\":\"en\",\"author\":{\"@type\":\"Person\",\"name\":\"Saksham Jamwal\",\"url\":\"https://sojacat.com/\"}}</script>#" \
+    -e "s#og:image\" content=\"[^\"]*#og:image\" content=\"https://sojacat.com/assets/share-$1.jpg#" -e "s#og:image:alt\" content=\"[^\"]*#og:image:alt\" content=\"$2 case study by Saksham Jamwal#" \
+    -e 's#<h1 class="sr-only">\(.*\)</h1>#<p class="sr-only">\1</p>#' dist/index.html |
+  awk -v f="tools/text/$1.html" 'BEGIN { while ((getline l < f) > 0) t = t l "\n"; tag = "<div class=\"cs cs--page\">" } { i = index($0, tag); if (i && t) { n = i + length(tag); print substr($0, 1, n - 1) "\n" t substr($0, n); ok = 1 } else print } END { exit !ok }' > "dist/$1/index.html"
 }
 page indmoney 'INDmoney' 'How eight separate trackers became one NetWorth View at INDmoney, and equity tracking grew monthly users by 243%. A product design case study by Saksham Jamwal.'
 page zepto-cafe 'Zepto Cafe' 'A revamp of Zepto Cafe built for ten-minute delivery, which lifted product page to order conversion by 3.23%. A product design case study by Saksham Jamwal.'
