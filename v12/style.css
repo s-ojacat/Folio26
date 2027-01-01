@@ -101,7 +101,9 @@
 .ground .foot__base { position: absolute; left: 0; right: 0; bottom: 0; font-family: var(--body); font-stretch: 100%; letter-spacing: -.01em; }
 .ground > * { opacity: 0; transition: opacity 180ms ease; } .ground.is-there > * { opacity: 1; transition: opacity 500ms ease-out; } .ground.is-there > .ground__links { transition-delay: 120ms; } .ground.is-there > .foot__base { transition-delay: 220ms; }
 
+.hero__note { display: none; }
 @media (max-width: 760px) {
+  .hero__note { display: block; position: absolute; z-index: 3; left: 50%; bottom: 122px; translate: -50% 0; margin: 0; padding: 9px 16px; border-radius: 999px; background: rgba(52, 88, 146, .62); white-space: nowrap; font: 500 14px/1.2 "Lab Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.01em; color: #fff; pointer-events: none; transition: opacity 400ms ease; } :is([data-wait], .is-climbing, .is-off) .hero__note { opacity: 0; }
   /* along the bottom, where there's room for it */
   .alt { right: 22px; left: 22px; top: auto; bottom: 74px; width: auto; height: 12px; } .alt::before { left: 0; top: auto; bottom: 0; width: auto; height: 1.5px; }
   .alt button { right: auto; left: calc((1 - var(--at)) * 100%); top: auto; bottom: -13px; margin: 0 0 0 -14px; } .alt button::before { right: auto; left: 13px; top: auto; bottom: 13px; width: 1.5px; height: 6px; }

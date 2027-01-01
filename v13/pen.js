@@ -1,58 +1,84 @@
-// V13 · the name writes itself. Every letter has a place where the pen comes down; from there we measure how far along the stroke each bit of ink is, and then
-// let the ink in, in that order, one letter running into the next. Once it's all there the real text takes over.
-const DOWN = { S: 'top', J: 'left', k: 'top', s: 'top', h: 'top', l: 'foot' }, EM = 120, GAP = 9, SOFT = .035;      // (everything else starts at its left. EM: how big the letters are on the map, in px. GAP: how much slower it is off the ink)
-const rest = () => new Promise((r) => setTimeout(r));
+// V13 · the script is written by hand. For every letter there's the way a pen goes through it, stroke by stroke (PATHS: across and down from where the letter starts on its line, in ems).
+// Each bit of ink belongs to the nearest place on that way, so it comes in as the pen gets there, one letter running into the next. Once it's all there the real text takes over.
+const TALL = [[1.15, -.52], [1.195, -.58], [1.205, -.65], [1.16, -.73], [1.06, -.775], [.95, -.785], [.8, -.75], [.6, -.645], [.45, -.53], [.3, -.39], [.15, -.235], [.03, -.1]];
+export const PATHS = {
+  S: [[[1.23, -.58], [1.2, -.635], [1.12, -.65], [1, -.61], [.85, -.49], [.7, -.33], [.55, -.17], [.4, -.04], [.28, .03], [.18, .055], [.09, .03], [.053, -.06], [.08, -.18], [.16, -.31], [.28, -.43], [.4, -.51], [.52, -.545], [.6, -.52], [.625, -.45], [.59, -.35], [.5, -.23], [.38, -.13], [.28, -.07], [.2, -.05], [.15, -.085]]],
+  J: [[[.35, -.245], [.27, -.285], [.235, -.38], [.29, -.51], [.4, -.6], [.53, -.63], [.7, -.638], [.9, -.622], [1.05, -.598], [1.11, -.58]], [[1.08, -.592], [1.03, -.575], [.93, -.5], [.8, -.37], [.65, -.2], [.5, -.05], [.35, .07], [.2, .145], [.05, .185], [-.06, .185], [-.14, .15], [-.165, .09], [-.13, 0], [-.03, -.1], [.1, -.175], [.25, -.225], [.4, -.245], [.5, -.25], [.59, -.24]]],
+  L: [[[1.03, -.585], [1.01, -.63], [.92, -.66], [.82, -.635], [.7, -.55], [.55, -.39], [.4, -.23], [.25, -.09], [.14, -.02], [.05, .01], [-.05, .022], [-.15, .012], [-.15, -.01], [-.08, -.012], [.05, .01], [.2, .06], [.35, .11], [.48, .118], [.57, .1], [.635, .05]]],
+  k: [[...TALL, [-.06, 0]], [[.02, -.09], [.1, -.17], [.2, -.24], [.3, -.285], [.36, -.285], [.375, -.25]], [[.21, -.22], [.145, -.13], [.12, -.05], [.14, 0], [.2, -.025], [.27, -.08], [.335, -.14]]],
+  h: [[...TALL, [-.06, 0]], [[.02, -.09], [.12, -.185], [.2, -.24], [.3, -.285], [.345, -.27], [.32, -.215], [.24, -.13], [.16, -.05], [.145, 0], [.2, -.01], [.28, -.07], [.355, -.13]]],
+  l: [[...TALL, [-.03, -.02], [-.01, .002], [.06, -.025], [.13, -.08], [.195, -.14]]],
+  a: [[[.265, -.215], [.285, -.265], [.25, -.285], [.18, -.255], [.1, -.19], [.02, -.1], [-.03, -.02], [-.005, .002], [.05, -.03], [.13, -.09]], [[.36, -.28], [.27, -.2], [.18, -.1], [.125, -.02], [.15, .002], [.21, -.025], [.28, -.085], [.345, -.145]]],
+  s: [[[-.06, -.05], [.04, -.15], [.17, -.26], [.285, -.36]], [[.2, -.28], [.16, -.22], [.12, -.1], [.05, -.02], [-.03, 0], [-.07, -.02], [-.06, -.05]], [[.02, 0], [.1, -.03], [.18, -.09], [.245, -.14]]],
+  i: [[[.21, -.285], [.12, -.19], [.03, -.09], [-.03, -.02], [-.01, .002], [.06, -.03], [.13, -.08], [.2, -.14]], [[.265, -.37], [.3, -.37]]],
+  e: [[[.1, -.17], [.18, -.185], [.25, -.235], [.265, -.28], [.22, -.285], [.13, -.22], [.04, -.12], [-.02, -.03], [0, .002], [.07, -.02], [.15, -.075], [.235, -.14]]],
+  m: [[[.2, -.285], [.13, -.23], [.04, -.12], [-.06, 0]], [[.03, -.1], [.1, -.17], [.2, -.23], [.31, -.285], [.34, -.265], [.31, -.21], [.2, -.1], [.11, 0]], [[.22, -.14], [.3, -.2], [.38, -.25], [.47, -.285], [.505, -.265], [.47, -.21], [.38, -.12], [.3, -.03], [.31, 0], [.37, -.015], [.45, -.075], [.52, -.135]]],
+  w: [[[.075, -.245], [.1, -.27], [.2, -.28], [.24, -.28], [.15, -.21], [.05, -.1], [-.03, -.02], [0, .002], [.07, -.035], [.15, -.1]], [[.37, -.265], [.28, -.18], [.2, -.1], [.14, -.02], [.17, .002], [.25, -.035], [.35, -.13], [.44, -.235], [.48, -.285], [.44, -.27]]],
+  o: [[[.26, -.29], [.15, -.22], [.05, -.12], [-.02, -.03], [0, .002], [.08, -.04], [.18, -.14], [.26, -.24], [.275, -.28], [.25, -.29]]],
+  r: [[[.22, -.285], [.14, -.22], [.05, -.12], [-.06, 0]], [[.03, -.1], [.1, -.175], [.2, -.25], [.28, -.285], [.315, -.265], [.31, -.245]]],
+  y: [[[.22, -.28], [.1, -.19], [.02, -.1], [-.035, -.02], [0, .002], [.08, -.05], [.14, -.1]], [[.39, -.29], [.28, -.19], [.15, -.05], [0, .08], [-.2, .25], [-.4, .39], [-.6, .485], [-.8, .515], [-.95, .49], [-1.04, .42], [-1.075, .32], [-1.04, .19]]],
+  '?': [[[.265, -.39], [.3, -.43], [.37, -.49], [.43, -.505], [.47, -.47], [.46, -.4], [.38, -.31], [.27, -.24], [.18, -.18], [.1, -.1]], [[.04, -.03], [.08, -.02]]],
+  '’': [[[.19, -.43], [.22, -.42], [.19, -.38], [.12, -.33]]],
+};
+const EM = 120, LIFT = .05, rest = () => new Promise((r) => setTimeout(r));      // (EM: how big the letters are on the map, in px. LIFT: how long the pen takes from one stroke to the next, in ems)
 
-// how far along the ink each point of a letter is from where the pen came down
-function along(ch, family) {
-  const pad = EM, w = EM * 3, h = Math.round(EM * 1.7), c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d', { willReadFrequently: true }), base = EM;
-  g.font = `${EM}px ${family}`; g.fillText(ch, pad, base); const a = g.getImageData(0, 0, w, h).data, ink = new Uint8Array(w * h); let from = -1, best = Infinity;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (a[i * 4 + 3] < 70) continue; ink[i] = 1; const s = { top: y * 4 - x, foot: x - y * 4, left: x }[DOWN[ch] ?? 'left']; if (s < best) { best = s; from = i; } }
-  const d = new Float32Array(w * h).fill(Infinity); let far = 1; if (from < 0) return { d, w, h, pad, base, far };
-  const shelf = [[from]]; d[from] = 0;      // (one shelf for every px of distance)
-  for (let n = 0; n < shelf.length; n++) { const all = shelf[n]; if (!all) continue; for (let m = 0; m < all.length; m++) {
-    const i = all[m]; if ((d[i] | 0) !== n) continue; const x = i % w, y = (i / w) | 0;
-    for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { const u = x + dx, v = y + dy; if ((!dx && !dy) || u < 0 || v < 0 || u >= w || v >= h) continue; const j = v * w + u, t = d[i] + (dx && dy ? 1.414 : 1) * (ink[j] ? 1 : GAP); if (t < d[j] - .01) { d[j] = t; (shelf[t | 0] ||= []).push(j); } }
-  } shelf[n] = null; }
-  for (let i = 0; i < d.length; i++) if (ink[i] && d[i] > far) far = d[i];
-  // (only the ink and its soft edge are this letter's. What's further off belongs to its neighbours)
-  const edge = 4, own = new Uint8Array(w * h); for (let i = 0; i < ink.length; i++) if (ink[i]) { const x = i % w, y = (i / w) | 0; for (let v = Math.max(0, y - edge); v <= Math.min(h - 1, y + edge); v++) own.fill(1, v * w + Math.max(0, x - edge), v * w + Math.min(w - 1, x + edge) + 1); }
-  for (let i = 0; i < d.length; i++) if (!own[i]) d[i] = Infinity;
-  return { d, w, h, pad, base, far };
+// a stroke as a smooth line of points, a px or so apart, each with how far along it is
+function walk(path) {
+  const all = []; let far = 0;
+  for (const s of path) { s.forEach((b, i) => {
+    const a = s[i - 1] ?? b, c = s[i + 1], d = s[i + 2] ?? c; if (!c) return; const n = Math.max(2, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) * EM / 1.5));
+    for (let j = 0; j < n; j++) { const t = j / n, p = [0, 1].map((k) => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3) * EM), was = all.at(-1); if (was && !(i === 0 && j === 0)) far += Math.hypot(p[0] - was[0], p[1] - was[1]); all.push([p[0], p[1], far]); }
+  }); far += LIFT * EM; }
+  return { all, far: far - LIFT * EM };
 }
+// when the pen gets to each bit of a letter
+function along(ch, family) {
+  const pad = Math.round(EM * 1.3), w = EM * 3, h = Math.round(EM * 1.7), base = EM, c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d', { willReadFrequently: true });
+  g.font = `${EM}px ${family}`; g.fillText(ch, pad, base); const a = g.getImageData(0, 0, w, h).data, d = new Float32Array(w * h).fill(Infinity), edge = 3, own = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 40) for (let v = Math.max(0, y - edge); v <= Math.min(h - 1, y + edge); v++) own.fill(1, v * w + Math.max(0, x - edge), v * w + Math.min(w - 1, x + edge) + 1);
+  const { all, far } = walk(PATHS[ch] ?? [[[0, -.15], [.3, -.15]]]), quick = (far / EM) ** -.3;      // (the long strokes go faster than the small ones, as they do)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!own[y * w + x]) continue; const u = x - pad, v = y - base; let near = Infinity; for (const p of all) { const q = (p[0] - u) ** 2 + (p[1] - v) ** 2; if (q < near) near = q; }
+    const most = (Math.sqrt(near) + 1) ** 2; for (const p of all) if ((p[0] - u) ** 2 + (p[1] - v) ** 2 <= most) { d[y * w + x] = p[2] * quick; break; } }
+  return { d, w, h, pad, base, far: far * quick };
+}
+const maps = {};
 
-export async function pen(lines, { time = 1.05 } = {}) {
+// gets some lines ready, and gives back { write, hide }. write({ time, pace }) writes them, one after the other; hide() takes the ink away again
+export async function pen(lines) {
   await document.fonts.load('100px "Sloop Script"'); const probe = document.createElement('canvas').getContext('2d'); if (!('letterSpacing' in probe)) throw new Error('no letter spacing');
-  const maps = {}, sheets = []; let clock = 0;
+  const sheets = []; let clock = 0;
   for (const p of lines) {
     const text = document.createElement('span'); text.className = 'pen__text'; text.append(...p.childNodes); p.append(text);
     const box = p.getBoundingClientRect(), k = box.width / p.offsetWidth, r = k * Math.min(devicePixelRatio, 2), c = Object.assign(document.createElement('canvas'), { className: 'pen', width: Math.round(p.offsetWidth * r), height: Math.round(p.offsetHeight * r) }), g = c.getContext('2d', { willReadFrequently: true });
-    g.fillStyle = g.strokeStyle = '#fff'; g.lineJoin = 'round'; const when = new Float32Array(c.width * c.height).fill(Infinity), walk = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) {
-      const node = walk.currentNode, word = node.data.trim(); if (!word) continue; const range = document.createRange(), at = node.data.indexOf(word); range.setStart(node, at); range.setEnd(node, at + word.length);
+    g.fillStyle = g.strokeStyle = getComputedStyle(p).color; g.lineJoin = 'round'; const when = new Float32Array(c.width * c.height).fill(Infinity), nodes = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+    while (nodes.nextNode()) {
+      const node = nodes.currentNode, word = node.data.trim(); if (!word) continue; const range = document.createRange(), at = node.data.indexOf(word); range.setStart(node, at); range.setEnd(node, at + word.length);
       const q = range.getBoundingClientRect(), s = getComputedStyle(node.parentElement), em = parseFloat(s.fontSize) * r, family = s.fontFamily; g.font = `${em}px ${family}`; g.letterSpacing = `${parseFloat(s.letterSpacing) * r || 0}px`;
       // (a word that's turned is measured as if it weren't, and turned on the canvas, round where its line begins)
       const host = node.parentElement, turn = parseFloat(s.rotate) * Math.PI / 180 || 0, cos = Math.cos(turn), sin = Math.sin(turn), x = turn ? host.offsetLeft * r : (q.left - box.left) / k * r, y = turn ? (host.offsetTop + parseFloat(s.transformOrigin.split(' ')[1])) * r : (q.top - box.top) / k * r + g.measureText(word).fontBoundingBoxAscent;
       g.save(); g.translate(x, y); g.rotate(turn); g.translate(-x, -y); g.fillText(word, x, y); g.lineWidth = parseFloat(s.webkitTextStrokeWidth) * r || .1; g.strokeText(word, x, y); g.restore();
       for (let n = 0; n < word.length; n++) {
-        const ch = word[n], m = (maps[ch] ||= along(ch, family)), z = EM / em, left = x + g.measureText(word.slice(0, n)).width, long = m.far / z / r;
+        const ch = word[n]; if (ch === ' ') { clock += EM * .12; continue; }
+        const m = (maps[ch] ||= along(ch, family)), z = EM / em, left = x + g.measureText(word.slice(0, n)).width, slow = turn ? .5 : 1;      // (small writing doesn't take as long)
         const more = turn ? m.w / z : 0, x0 = Math.max(0, Math.floor(left - m.pad / z - more)), x1 = Math.min(c.width, left + (m.w - m.pad) / z + more), y0 = Math.max(0, Math.floor(y - m.base / z - more)), y1 = Math.min(c.height, y + (m.h - m.base) / z + more);
-        for (let v = y0; v < y1; v++) for (let u = x0; u < x1; u++) { const p = (u - x) * cos + (v - y) * sin + x, o = (v - y) * cos - (u - x) * sin + y, a = Math.round((p - left) * z + m.pad), b = Math.round((o - y) * z + m.base); if (a < 0 || b < 0 || a >= m.w || b >= m.h) continue; const t = clock + m.d[b * m.w + a] / z / r, i = v * c.width + u; if (t < when[i]) when[i] = t; }
-        clock += long * (n === word.length - 1 ? .8 : .5); await rest();      // the next letter starts before this one is quite done
+        for (let v = y0; v < y1; v++) for (let u = x0; u < x1; u++) { const p = (u - x) * cos + (v - y) * sin + x, o = (v - y) * cos - (u - x) * sin + y, a = Math.round((p - left) * z + m.pad), b = Math.round((o - y) * z + m.base); if (a < 0 || b < 0 || a >= m.w || b >= m.h) continue; const t = clock + m.d[b * m.w + a] * slow, i = v * c.width + u; if (t < when[i]) when[i] = t; }
+        clock += m.far * slow * .9; await rest();      // (the next letter starts just as this one's done)
       }
     }
-    p.append(c); p.classList.add('is-writing'); sheets.push({ p, c, g, when, text });
+    p.append(c); p.classList.add('is-writing');
+    const img = g.getImageData(0, 0, c.width, c.height), full = new Uint8Array(when.length), order = []; for (let i = 0; i < full.length; i++) if ((full[i] = img.data[i * 4 + 3])) { if (when[i] === Infinity) when[i] = clock; order.push(i); img.data[i * 4 + 3] = 0; }
+    order.sort((a, b) => when[a] - when[b]); sheets.push({ p, c, g, when, img, full, order: Uint32Array.from(order), from: 0 }); g.putImageData(img, 0, 0); await rest();
   }
-  // the ink, in the order it comes in
-  let last = 0; for (const s of sheets) {
-    const img = s.g.getImageData(0, 0, s.c.width, s.c.height), full = new Uint8Array(s.when.length), order = []; let stray = 0; for (let i = 0; i < full.length; i++) if ((full[i] = img.data[i * 4 + 3])) { if (s.when[i] === Infinity) { s.when[i] = clock; stray++; } order.push(i); img.data[i * 4 + 3] = 0; }
-    order.sort((a, b) => s.when[a] - s.when[b]); const ends = s.when[order[Math.floor(order.length * .998)]]; last = Math.max(last, ends); Object.assign(s, { stray, img, full, order: Uint32Array.from(order), from: 0 }); s.g.putImageData(img, 0, 0); await rest();
-  }
-  return () => new Promise((done) => {
-    let t0 = 0; const soft = last * SOFT, frame = (now) => {
-      t0 ||= now; const u = Math.min(1, (now - t0) / 1000 / time), t = (u < 1 ? .4 * u + .6 * (1 - (1 - u) ** 3) : 1) * (last + soft);      // it sets off at once, and slows into the last loop
-      for (const s of sheets) { let i = s.from; for (; i < s.order.length; i++) { const j = s.order[i], a = u === 1 ? 1 : (t - s.when[j]) / soft; if (a <= 0) break; s.img.data[j * 4 + 3] = s.full[j] * Math.min(1, a); if (a >= 1 && i === s.from) s.from++; } if (i) s.g.putImageData(s.img, 0, 0); }
-      if (u < 1) requestAnimationFrame(frame); else { sheets.forEach(({ p, c }) => { p.classList.remove('is-writing'); c.remove(); }); done(); }
+  const last = clock, soft = EM * .09; let run = 0;
+  const hide = () => { run++; for (const s of sheets) { for (const j of s.order) s.img.data[j * 4 + 3] = 0; s.from = 0; s.g.putImageData(s.img, 0, 0); s.p.classList.add('is-writing'); } };
+  const write = ({ time = 2.4, pace = () => 1 } = {}) => new Promise((done) => {
+    const mine = ++run; let u = 0, was = 0; const frame = (now) => {
+      if (mine !== run) return; u = Math.min(1, u + (was ? Math.min(.05, (now - was) / 1000) : 0) * pace() / time); was = now; const t = (u < .85 ? u * 1.08 : 1 - .082 * ((1 - u) / .15) ** 1.6) * (last + soft * 2);
+      for (const s of sheets) { const W = s.c.width; let i = s.from, l = W, r = -1, o = s.c.height, b = -1;
+        for (; i < s.order.length; i++) { const j = s.order[i], a = u === 1 ? 1 : (t - s.when[j]) / soft; if (a <= 0) break; s.img.data[j * 4 + 3] = s.full[j] * Math.min(1, a); if (a >= 1 && i === s.from) s.from++; const x = j % W, y = (j / W) | 0; if (x < l) l = x; if (x > r) r = x; if (y < o) o = y; if (y > b) b = y; }
+        if (r >= 0) s.g.putImageData(s.img, 0, 0, l, o, r - l + 1, b - o + 1); }
+      if (u < 1) requestAnimationFrame(frame); else { sheets.forEach(({ p }) => p.classList.remove('is-writing')); done(); }
     }; requestAnimationFrame(frame);
   });
+  return { write, hide };
 }

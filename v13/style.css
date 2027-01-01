@@ -13,10 +13,11 @@
 /* in script, big enough for its loops to run up into the cloud, which thins out into the sky down there so the name stays clear. (Sloop Script has no web licence yet: this version is only for looking at here) */
 @font-face { font-family: "Sloop Script"; src: url("../v2/fonts/sloop-script.ttf") format("truetype"); font-display: block; }
 .stage__name { top: 458px; font: 400 198px/1 "Sloop Script", cursive; letter-spacing: -.012em; color: #fff; white-space: nowrap;
-  padding: .3em 1.3em .45em; margin: -.3em -1.3em -.45em; -webkit-text-stroke: .007em #fff; --in: 99999px; mask: linear-gradient(#000 28%, rgba(0, 0, 0, .62) 62%), linear-gradient(90deg, #000 calc(var(--in) - 420px), transparent var(--in)); mask-composite: intersect; }      /* white at the top, and the sky comes through further down. (the padding is for its loops: they go far outside the line) */
+  padding: .3em 1.3em .45em; margin: -.3em -1.3em -.45em; -webkit-text-stroke: .007em #fff; -webkit-mask: linear-gradient(#000 28%, rgba(0, 0, 0, .62) 62%); mask: linear-gradient(#000 28%, rgba(0, 0, 0, .62) 62%); }      /* white at the top, and the sky comes through further down. (the padding is for its loops: they go far outside the line) */
 .stage__hey { -webkit-mask: linear-gradient(#000 46%, rgba(0, 0, 0, .34) 76%); mask: linear-gradient(#000 46%, rgba(0, 0, 0, .34) 76%); }
 .stage__name--first { left: auto; right: 1004px; } .stage__name small { position: absolute; left: 4.5em; top: 1.48em; font-size: .3em; line-height: 1; letter-spacing: .01em; -webkit-text-stroke-width: .014em; transform-origin: 0 .636em; rotate: -44deg; }      /* (it lies on the slope of the S) */
 .ride .stage__name { transition: opacity 120ms ease-out; }
+.pen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; visibility: hidden; } .is-writing .pen { visibility: inherit; } .is-writing .pen__text, .is-blank { visibility: hidden; }      /* (pen.js: the ink while it's being written, and then the text) */
  .stage__name--last { left: 1016px; right: auto; }
 .ride .stage__hey { left: 112px; top: 47px; width: 1716px; height: 585px; will-change: transform; }
 .stage__egg { position: absolute; left: 536px; top: 343px; width: 868px; height: 627px; will-change: transform; } .stage__egg > * { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .stage__egg > .is-on { opacity: 1; } .stage__egg > .stage__hop { z-index: 1; inset: 2% 27% 20% 26%; width: auto; height: auto; padding: 0; border: 0; background: none; opacity: 1; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; } .stage__hop:focus-visible { outline: 2px solid #fff; border-radius: 24px; }
@@ -110,7 +111,9 @@
 .ground .foot__base { position: absolute; left: 0; right: 0; bottom: 0; font-family: var(--body); font-stretch: 100%; letter-spacing: -.01em; }
 .ground > * { opacity: 0; transition: opacity 180ms ease; } .ground.is-there > * { opacity: 1; transition: opacity 500ms ease-out; } .ground.is-there > .ground__links { transition-delay: 120ms; } .ground.is-there > .foot__base { transition-delay: 220ms; }
 
+.hero__note { display: none; }
 @media (max-width: 760px) {
+  .hero__note { display: block; position: absolute; z-index: 3; left: 50%; bottom: 122px; translate: -50% 0; margin: 0; padding: 9px 16px; border-radius: 999px; background: rgba(52, 88, 146, .62); white-space: nowrap; font: 500 14px/1.2 "Lab Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.01em; color: #fff; pointer-events: none; transition: opacity 400ms ease; } :is([data-wait], .is-climbing, .is-off) .hero__note { opacity: 0; }
   /* along the bottom, where there's room for it */
   .alt { right: 22px; left: 22px; top: auto; bottom: 74px; width: auto; height: 12px; } .alt::before { left: 0; top: auto; bottom: 0; width: auto; height: 1.5px; }
   .alt button { right: auto; left: calc((1 - var(--at)) * 100%); top: auto; bottom: -13px; margin: 0 0 0 -14px; } .alt button::before { right: auto; left: 13px; top: auto; bottom: 13px; width: 1.5px; height: 6px; }
@@ -148,8 +151,7 @@
 @keyframes cafe-now { 0%, 14% { transform: none; } 22%, 36% { transform: translateY(-7.9%); } 44%, 58% { transform: translateY(-21.9%); } 67%, 84% { transform: translateY(-45%); } 95%, 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cafe-now__screen img { animation: none; } }
 /* Zee5's card: the phone, and what pops up over it, wider than the phone. A touch smaller than the others, so the pop-up is whole */
-.card--zee .card__phone { width: 49cqw; margin-left: -24.5cqw; aspect-ratio: 567 / 1176; border-radius: 17.3% / 8.35%; } .zee-now img { position: absolute; display: block; }
-.zee-now img:first-child { inset: 0; width: 100%; height: 100%; border-radius: 17.3% / 8.35%; } .zee-now img + img { left: -14.3%; top: 59.8%; width: 126.8%; height: auto; border-radius: 3.1% / 7.5%; box-shadow: 0 6px 18px rgba(10, 6, 24, .32); }
+.card--zee .card__phone { width: 49cqw; margin-left: -24.5cqw; aspect-ratio: 756 / 1564; }
 /* ── the cards: a poster each (cards.js) ── */
 [data-cards] .card { --in: cubic-bezier(.23, 1, .32, 1); } [data-cards] .card:is(:hover, :has(a:focus-visible), .is-near) { z-index: 8 !important; }
 [data-cards] .card__words p { font-weight: 400; }
@@ -167,23 +169,26 @@
 [data-cards] :is(.card__front, .lifted) > .card__words h3 { font-size: 9.6cqw; letter-spacing: -.065em; margin-left: -.03em; } [data-cards] :is(.card__front, .lifted) > .card__words p { margin-top: 2.5cqw; font-size: 5cqw; line-height: 1.2; color: #fff; }
 [data-cards^="2"] .card__metric { z-index: 2; left: 8cqw; right: 8cqw; top: auto; bottom: 8.2cqw; text-align: left; } [data-cards^="2"] .card__metric b { font-size: 17cqw; line-height: .8; margin-left: -.035em; } [data-cards^="2"] .card__metric span { margin-top: 3.4cqw; font-size: 5cqw; font-weight: 400; line-height: 1; }
 [data-cards^="2"] .card__phone { top: 34cqw; width: 58cqw; margin-left: -29cqw; box-shadow: none; } [data-cards^="2"] .card--ind .card__phone { top: 32.8cqw; width: 62.6cqw; margin-left: -31.3cqw; } [data-cards^="2"] .card--zee .card__phone { top: 34cqw; width: 53cqw; margin-left: -26.5cqw; }
-[data-cards^="2"] :is(.card--ind, .card--cafe) .case__phone, [data-cards^="2"] .zee-now img:first-child { -webkit-mask: linear-gradient(#000 42%, rgba(0, 0, 0, .82) 48%, rgba(0, 0, 0, .28) 57%, transparent 64%); mask: linear-gradient(#000 42%, rgba(0, 0, 0, .82) 48%, rgba(0, 0, 0, .28) 57%, transparent 64%); clip-path: inset(0 -4% 35% -4%); } [data-cards^="2"] .zee-now img + img { top: 40.5%; } [data-cards^="2"] .card--ind .card__phone .case__phone { filter: none; } [data-cards] .card__phone { z-index: 0; isolation: isolate; }
+[data-cards^="2"] :is(.card--ind, .card--cafe) .case__phone, [data-cards^="2"] .zee-app { -webkit-mask: linear-gradient(#000 42%, rgba(0, 0, 0, .82) 48%, rgba(0, 0, 0, .28) 57%, transparent 64%); mask: linear-gradient(#000 42%, rgba(0, 0, 0, .82) 48%, rgba(0, 0, 0, .28) 57%, transparent 64%); clip-path: inset(0 -4% 35% -4%); } [data-cards^="2"] .card--ind .card__phone .case__phone { filter: none; } [data-cards] .card__phone { z-index: 0; isolation: isolate; }
 [data-cards^="2"] .card__out i:nth-child(1) { --x: -40; --y: -21; --s: 31; --r: -9; } [data-cards^="2"] .card__out i:nth-child(2) { --x: 42; --y: -29; --s: 29; --r: 9; } [data-cards^="2"] .card__out i:nth-child(3) { --x: 41; --y: 20; --s: 34; --r: 6; } [data-cards^="2"] .card__out i:nth-child(4) { --x: -41; --y: 17; --s: 29; --r: -6; }
 /* 2d · a poster: everything on the middle line. The result is the loudest thing on it; the name is smaller and a little fainter */
 [data-cards="2d"] :is(.card__front, .lifted) > .card__words { z-index: 0; left: 4cqw; right: 4cqw; top: 7.2cqw; display: flex; flex-direction: column-reverse; align-items: center; text-align: center; } [data-cards="2d"] :is(.card__front, .lifted) > .card__words h3 { margin: 2.6cqw 0 0; font-size: 11.2cqw; letter-spacing: -.065em; white-space: nowrap; opacity: .8; } [data-cards="2d"] :is(.card__front, .lifted) > .card__words p { margin: 0; font-size: 4.7cqw; opacity: .8; }
 [data-cards="2d"] .card__phone { z-index: 1; top: 31.5cqw; width: 60cqw; margin-left: -30cqw; } [data-cards="2d"] .card--ind .card__phone { top: 30.3cqw; width: 64.8cqw; margin-left: -32.4cqw; } [data-cards="2d"] .card--zee .card__phone { top: 32.5cqw; width: 56cqw; margin-left: -28cqw; }
-[data-cards="2d"] .zee-now img + img { top: 38%; } [data-cards="2d"] .card__metric { text-align: center; } [data-cards="2d"] .card__metric b { margin-left: 0; }
+[data-cards="2d"] .card__metric { text-align: center; } [data-cards="2d"] .card__metric b { margin-left: 0; }
 [data-cards="2d"] .card__out i:nth-child(1) { --y: -17; } [data-cards="2d"] .card__out i:nth-child(2) { --y: -22; }
+/* Zee5: the player from the case study. Its banner waits behind the picture, and comes up over the phone when you point at the card */
+.zee-now .eq { overflow: visible; } .zee-now .zc-frame { max-width: none; } .zee-pop { position: absolute; left: -14%; top: 37%; width: 128%; opacity: 0; translate: 0 9cqw; scale: .9; transition: opacity 220ms ease, translate 500ms var(--in), scale 500ms var(--in); } .zee-pop .za-banner { margin: 0; box-shadow: 0 2.4cqw 6cqw rgba(10, 6, 24, .4); font: 400 16px/1.35 "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; text-align: left; } .zee-pop .za-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.eq.zee-pop .za-banner p { position: absolute; top: 4.4cqw; left: 3.6cqw; margin: 0; max-width: none; font: inherit; font-size: 4.4cqw; line-height: 1.42; color: #fff; } .eq.zee-pop .za-banner span { margin: 0; max-width: none; color: #fff; letter-spacing: 0; }
+.deck.is-ready:not(.is-held) .card--zee:not(.is-lifted):is(:hover, :has(a:focus-visible), .is-near) .zee-pop { opacity: 1; translate: none; scale: 1; transition: opacity 180ms ease 60ms, translate 700ms var(--in) 60ms, scale 700ms var(--in) 60ms; }
 /* the card you're on comes forward a touch, and the other two step back, so it's clear which one's being talked about */
 [data-cards] .card__turn { transition: scale 600ms var(--in), translate 700ms var(--in); } [data-cards] .deck .card { transition: opacity 380ms ease 60ms, filter 380ms ease 60ms; }
 @media (hover: hover) and (pointer: fine) {
   [data-cards] .deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible)) .card__turn { scale: 1.025; }
   [data-cards] .deck.is-ready:not(.is-held):has(.card:not(.is-lifted):is(:hover, :has(a:focus-visible))) .card:not(.is-lifted, :hover, :has(a:focus-visible)) { opacity: .7; filter: blur(1.5px); }
-  /* and a soft light from above finds it: a beam behind it, widest at the card, and where it lands, on the glass */
-  [data-cards] .card::before, [data-cards] .card__front::before { content: ""; position: absolute; pointer-events: none; opacity: 0; transition: opacity 600ms var(--in); }
-  [data-cards] .card::before { left: -70%; right: -70%; top: -105%; height: 235%; background: conic-gradient(from 160deg at 50% 0, transparent, rgba(255, 255, 255, .06) 4deg, rgba(255, 255, 255, .30) 13deg, rgba(255, 255, 255, .36) 20deg, rgba(255, 255, 255, .30) 27deg, rgba(255, 255, 255, .06) 36deg, transparent 40deg); -webkit-mask: linear-gradient(transparent 8%, #000 40%, rgba(0, 0, 0, .7) 62%, transparent 94%); mask: linear-gradient(transparent 8%, #000 40%, rgba(0, 0, 0, .7) 62%, transparent 94%); }
+  /* and a soft light from above lands on its glass. Only on the glass: nothing of it shows in the sky */
+  [data-cards] .card__front::before { content: ""; position: absolute; pointer-events: none; opacity: 0; transition: opacity 600ms var(--in); }
   [data-cards] .card__front::before { inset: 0; border-radius: inherit; background: radial-gradient(95% 62% at 50% 0, rgba(255, 255, 255, .30), rgba(255, 255, 255, .10) 55%, transparent); }
-  [data-cards] .deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible))::before, [data-cards] .deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible)) .card__front::before { opacity: 1; }
+  [data-cards] .deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible)) .card__front::before { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .card__out i, .deck.is-ready .card .card__out i { transition-duration: 1ms !important; transition-delay: 0s !important; } .card__out span { animation: none; } }
 
@@ -191,9 +196,9 @@
 .cs-end__tag { margin: 0 0 5px; font-size: 13px; font-weight: 500; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: #9a9da4; }
 .cs-end__ways { display: flex; justify-content: center; gap: 12px; margin-top: 44px; } .drawer .cs-end__ways .cs-next { margin-top: 0; white-space: nowrap; } .drawer .cs-next--back { padding: 11px 26px 11px 11px; }
 @media (max-width: 760px) { .cs-end__ways { gap: 8px; } .drawer .cs-end__ways .cs-next { gap: 10px; padding: 7px 7px 7px 16px; font-size: 16px; } .drawer .cs-end__ways .cs-next--back { padding: 7px 16px 7px 7px; } .cs-end__ways .cs-next i { width: 34px; height: 34px; } .cs-end__ways .cs-next svg { width: 17px; height: 17px; } }
-/* while we're choosing: what comes out of a card stays behind its phone. The card lets it past its edges, and it comes from further in, so the phone covers a good part of it */
-[data-out="behind"] .deck.is-ready .card__front { overflow: visible; } [data-out="behind"] .card__out { z-index: 0; transform: none; }
-[data-out="behind"] .card__out i:nth-child(1) { --x: -35; --y: -16; --s: 33; } [data-out="behind"] .card__out i:nth-child(2) { --x: 35; --y: -20; --s: 32; } [data-out="behind"] .card__out i:nth-child(3) { --x: 36; --y: 13; --s: 35; } [data-out="behind"] .card__out i:nth-child(4) { --x: -36; --y: 12; --s: 32; }
-[data-out="behind"] .card--ind .card__out i:nth-child(1) { --x: -40; } [data-out="behind"] .card--ind .card__out i:nth-child(2) { --x: 40; } [data-out="behind"] .card--ind .card__out i:nth-child(3) { --x: 40; } [data-out="behind"] .card--ind .card__out i:nth-child(4) { --x: -40; }
-.try { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 99px; background: rgba(20, 22, 28, .82); font: 500 13px/1 var(--body); color: #fff; } .try span { padding: 0 4px 0 12px; opacity: .6; } .try button { all: unset; padding: 8px 12px; border-radius: 99px; cursor: pointer; white-space: nowrap; } .try button[aria-pressed="true"] { background: #fff; color: #14181f; } .try button:focus-visible { outline: 2px solid #fff; }
-html:has(.view:not([hidden]), .drawer:not([hidden])) .try { display: none; } @media (max-width: 760px) { .try { bottom: 62px; } }
+/* what comes out of a card stays behind its phone. The card lets it past its edges, and it comes from further in, so the phone covers a good part of it */
+[data-cards] .deck.is-ready .card__front { overflow: visible; } [data-cards] .card__out { z-index: 0; transform: none; }
+[data-cards] .card__out i:nth-child(1) { --x: -35; --y: -16; --s: 33; } [data-cards] .card__out i:nth-child(2) { --x: 35; --y: -20; --s: 32; } [data-cards] .card__out i:nth-child(3) { --x: 36; --y: 13; --s: 35; } [data-cards] .card__out i:nth-child(4) { --x: -36; --y: 12; --s: 32; }
+[data-cards] .card--ind .card__out i:nth-child(1) { --x: -40; } [data-cards] .card--ind .card__out i:nth-child(2) { --x: 40; } [data-cards] .card--ind .card__out i:nth-child(3) { --x: 40; } [data-cards] .card--ind .card__out i:nth-child(4) { --x: -40; }
+:root[data-cards] .card--zee .card__out i:nth-child(1) { --x: -39; --y: -21; --s: 33; --r: -8; } :root[data-cards] .card--zee .card__out i:nth-child(2) { --x: 40; --y: -15; --s: 33; --r: 7; }
+:root[data-cards] .card--zee .card__out i:nth-child(1) { --x: -42; } :root[data-cards] .card--zee .card__out i:nth-child(2) { --x: 43; } :root[data-cards] .card--zee .card__out i:nth-child(2) b { text-align: right; }      /* (so the phone leaves the price clear) */

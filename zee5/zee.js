@@ -31,10 +31,13 @@ const bar = '<div class="za-bar"><b>9:41</b><span><svg viewBox="0 0 60 16" aria-
 const tabs = `<div class="za-tabs"><span>${I.bag}Explore Looks</span><span>${I.heart}Wishlist</span><em></em></div>`;
 // the banner: the cast, with its words and buttons drawn on top so they stay sharp
 const banner = `<div class="za-banner"><img src="${A}banner.jpg" alt="" width="995" height="401" decoding="async" /><p>Watch, shop and dress as<br />your favourite character!</p><div><span>${I.bag}Explore Looks</span><span>Wishlist</span></div></div>`;
+// the page under the player; and the player with its page, and the banner, for the card on the landing page (V13)
+const page = (ad = '') => `<div class="za-page"><h4>Taj: Reign of Revenge</h4><p>E1 • 12 May 2023 • 45m • Hindi <em>more</em></p><div class="za-acts"><span>${I.like}12k Likes</span><span>${I.share}Share</span></div><div class="za-btns"><span>${I.add}Watchlist</span><span>${I.get}Download</span></div>${ad}
+    <h5>Up next</h5><div class="za-next">${still('mehrunissa')}${still('salim')}${still('chishti')}</div></div>`;
+export const player = `<div class="za" data-at="watch">${bar}${show}${page()}</div>`, pop = banner;
 // the final app: the player, and the looks that come up under it. data-at says what it's doing: watch, tap, shop, down, saved, wish
 const app = `<div class="za" data-at="watch">${bar}${show}
-  <div class="za-page"><h4>Taj: Reign of Revenge</h4><p>E1 • 12 May 2023 • 45m • Hindi <em>more</em></p><div class="za-acts"><span>${I.like}12k Likes</span><span>${I.share}Share</span></div><div class="za-btns"><span>${I.add}Watchlist</span><span>${I.get}Download</span></div>${banner}
-    <h5>Up next</h5><div class="za-next">${still('mehrunissa')}${still('salim')}${still('chishti')}</div></div>
+  ${page(banner)}
   <div class="za-sheet"><span class="za-x">${I.close}</span>${tabs}
     <div class="za-looks"><div><p class="za-note">${I.info}Products will be cleared at the end of this episode.</p><h5>On-screen right now (3)</h5><div class="za-now">${item('jacket', 'is-card is-first')}${item('choker', 'is-card')}${item('silver-matha-patti', 'is-card')}</div><h5 class="za-was">Previously seen in the episode</h5>${item('plum-angrakha')}${item('mala')}${item('achkan')}${item('jacquard-safa')}</div></div>
     <div class="za-wish"><p class="za-note">${I.info}Your wishlist will be cleared at the end of this episode.</p>${item('jacket', 'is-saved')}</div>
