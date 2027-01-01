@@ -22,7 +22,7 @@
 .ride .hero__ride { top: auto; bottom: 8%; white-space: nowrap; color: #fff; font-stretch: 125%; letter-spacing: -.06em; }
 .stage__name, .hero__ride { transition: opacity 600ms ease-out 120ms, translate 900ms cubic-bezier(.23, 1, .32, 1) 120ms; } .hero__ride { transition-delay: 320ms; }
 :is([data-wait], .is-climbing) :is(.stage__name, .hero__ride) { opacity: 0; transition-duration: 0s; transition-delay: 0s; } .is-climbing .hero__ride { pointer-events: none; } :is([data-wait], .is-climbing) .hero__ride { translate: 0 18px; }
-:is([data-wait], .is-climbing) .stage__name--first { translate: 90px 0; } :is([data-wait], .is-climbing) .stage__name--last { translate: -90px 0; }
+.pen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } .is-writing { transition: none !important; } .is-writing .pen__text { visibility: hidden; }
 
 /* the intro: clear of the egg above it and the altitude on the right */
 .story { left: 11vw; right: 11vw; top: 53%; font-size: min(3.4vw, 5.6vh); letter-spacing: -.06em; }
@@ -62,15 +62,15 @@
 .field__mist { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 70%; background: linear-gradient(transparent, #3b87e6 92%); }
 .field.is-plain .field__land::after { content: ""; position: absolute; left: 50%; bottom: 20%; height: 25%; aspect-ratio: 1344 / 980; translate: -50% 0; background: url("assets/reader.webp") 0 0 / 100% 100%; }
 .ground { position: absolute; inset: 0; z-index: 7; display: block; padding: 0; pointer-events: none; overflow: hidden; background: none; } .ground:not(.is-there) :is(a, button) { visibility: hidden; } .ground :is(a, button) { pointer-events: auto; }
-/* "Like my work?", resting on the tops of the letters, in a pale blue that lets more of the sky through further down */
-.ground { --top: 15%; --big: min(13vw, 25vh); }
-.ground__ask { position: absolute; z-index: 1; left: 50%; top: calc(var(--top) - var(--big) * .015); margin: 0; padding: .5em .95em .6em; translate: -50.5% -1.136em; font: 400 calc(var(--big) * .565)/1 "Sloop Script", cursive; letter-spacing: -.014em; white-space: nowrap; pointer-events: none;
-  color: #d6ecfc; -webkit-text-stroke: .006em #d6ecfc; -webkit-mask: linear-gradient(rgba(0, 0, 0, .96) 20%, rgba(0, 0, 0, .74) 54%); mask: linear-gradient(rgba(0, 0, 0, .96) 20%, rgba(0, 0, 0, .74) 54%); }
+/* "Like my work?", just above the cloud, and behind it where its loops come down, in a pale blue that lets more of the sky through further down */
+.ground { --top: 18%; --big: min(13vw, 25vh); }
+.ground__ask { position: absolute; left: 50%; top: calc(var(--top) - var(--big) * .17); margin: 0; padding: .5em .95em .6em; translate: -50.5% -1.136em; font: 400 calc(var(--big) * .565)/1 "Sloop Script", cursive; letter-spacing: -.014em; white-space: nowrap; pointer-events: none;
+  color: #d6ecfc; -webkit-text-stroke: .006em #d6ecfc; -webkit-mask: linear-gradient(rgba(0, 0, 0, .96) 20%, rgba(0, 0, 0, .74) 54%), radial-gradient(circle at 1.68em 1.37em, transparent .15em, #000 .2em); mask: linear-gradient(rgba(0, 0, 0, .96) 20%, rgba(0, 0, 0, .74) 54%), radial-gradient(circle at 1.68em 1.37em, transparent .15em, #000 .2em); -webkit-mask-composite: source-in; mask-composite: intersect; }      /* (the second one takes off the very end of the y's loop, which would come up again above the cloud) */
 .ground__title { position: absolute; left: 0; right: 0; top: var(--top); margin: 0; text-align: center; color: #fff; white-space: nowrap; font: 500 min(13vw, 25vh)/1.1 var(--sans); font-stretch: 125%; letter-spacing: -.075em; }
 /* the same words in cloud (hey.js), once they're ready. The text stays for screen readers */
 .ground__title canvas { position: absolute; left: 50%; top: 50%; width: min(74vw, 142vh); aspect-ratio: 1600 / 460; translate: -50% -50%; opacity: 0; } .ground.is-cloud .ground__title canvas { opacity: 1; } .ground.is-cloud .ground__title span { opacity: 0; }
 /* the other ways to reach Saksham: three pieces of glass under the title */
-.ground__links { position: absolute; left: 0; right: 0; top: calc(var(--top) + var(--big) * 1.1 + .6vh); display: flex; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ground__links { position: absolute; left: 0; right: 0; top: calc(var(--top) + var(--big) * 1.1 + 3.4vh); display: flex; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .ground__links a { position: relative; display: block; }
 /* liquid glass: clear, with a thick rim. glass.js bends what's behind it (--lens), and it gives a little when it's touched (deck.js adds is-jiggling) */
 .glass { padding: .78em 1.25em .84em; border-radius: 1.75em / 50%; color: #fff; font: 500 clamp(12.5px, 1.1vw, 19px)/1.1 var(--body); letter-spacing: -.01em;
@@ -118,7 +118,7 @@
   .ride .hero__ride { bottom: 24%; font-size: 26px; } .ride .stage__hey { left: -108px; top: -129px; width: 2156px; height: 735px; }
   .stage__name { top: 446px; font-size: 240px; } .story { left: 20px; right: 20px; top: 50%; font-size: min(6.7vw, 3.7vh); }
   .ground { --top: 14%; --big: 19vw; } .ground__ask { font-size: calc(var(--big) * .78); } .ground__title { font-size: 19vw; } .ground__title canvas { width: 104vw; }
-  .ground__links { top: calc(var(--top) + 19vw * 1.1 + 1.6vh); }
+  .ground__links { top: calc(var(--top) + 19vw * 1.1 + 3vh); }
   .ground .foot__base { flex-direction: row; justify-content: space-between; gap: 8px; padding: 0 var(--pad) 66px; font-size: 9.6px; white-space: nowrap; }
 }
 /* Pabo's speech bubble, in glass (bubble.js). It only changes size, never fades: see-through things can't bend what's behind them */

@@ -17,6 +17,7 @@ import { glass } from './glass.js';
 import { KINDS } from './cards.js';
 import { meow, tap, forms, hop, listen } from './sound.js';
 import { bubble } from './bubble.js';
+import { pen } from './pen.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -272,7 +273,11 @@ export function deck({ reduce, fine, seek }) {
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') lure(e); }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => lure(null)); addEventListener('blur', () => lure(null));
   addEventListener('click', (e) => { if ((e.pointerType ? e.pointerType === 'mouse' : fine) || !there || e.target.closest('a, button')) return; clearTimeout(tapped); lure(e); tapped = setTimeout(lure, 9000); });
   cat.addEventListener('click', (e) => { e.stopPropagation(); grass?.poke(); const [words, sound] = LINES[line++ % LINES.length]; purr.show(true, words); meow(sound); hush = performance.now() + 2000; });
+  // the name writes itself (pen.js), once the greeting's nearly there
+  const names = [part('.stage__name--first'), part('.stage__name--last')]; let write = null, wrote = reduce;
+  if (!reduce) pen(names).then((go) => { write = go; }).catch((e) => { console.warn('V13: the name just appears', e); names.forEach((p) => { p.classList.remove('is-writing'); p.querySelector('.pen')?.remove(); }); });
   function flight(dt, s) {
+    if (!wrote && write && said >= .7) { wrote = true; write(); }
     const root = document.documentElement.classList;
     // in from the left, by itself; a scroll hurries it along
     if (ready && !land.early) { land.early = true; import('./field.js').catch(() => {}); }      // the hills' code comes down while he flies in, so they and Pabo are up sooner
@@ -299,7 +304,7 @@ export function deck({ reduce, fine, seek }) {
     });
 
     // the egg flies in first; the words slide out from it once it's nearly there
-    const seen = s < PILE + .64; hero.style.visibility = seen ? 'visible' : 'hidden'; root.toggle('is-climbing', said < .78);
+    const seen = s < PILE + .64; hero.style.visibility = seen ? 'visible' : 'hidden'; root.toggle('is-climbing', said < .7);
     if (seen) {
       const a = path(s), b = was ?? a, vx = (a.x - b.x) / Math.max(dt, .004), vy = (a.y - b.y) / Math.max(dt, .004); was = a;
       bank = mix(bank, clamp(vy / W * 26, -13, 13) + clamp(vx / W * 5, -4, 6), .12);      // it leans into its flight
@@ -311,7 +316,7 @@ export function deck({ reduce, fine, seek }) {
         const now = surf ? poses[i] : wind[Math.floor(idle / BREEZE) % wind.length]; show(now); }
       const go = s < 1.1 ? Math.max(0, s) : 1.1;
       const sway = ptr.x * 16 + (reduce ? 0 : Math.sin(clock * .43) * 22 * calm);      // the name drifts with her, so she stays in the middle of it
-      LAYERS.forEach(([el, v, side], i) => { el.style.transform = go || i < 2 ? `translate(${px(i < 2 ? sway : (side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; if (i < 2) { const off = go && said >= .78; el.style.transition = off ? 'none' : ''; el.style.opacity = off ? (1 - span(go, .01, .1)).toFixed(3) : ''; } });      // the name is gone as soon as you leave
+      LAYERS.forEach(([el, v, side], i) => { el.style.transform = go || i < 2 ? `translate(${px(i < 2 ? sway : (side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; if (i < 2) { const off = go && said >= .7; el.style.transition = off ? 'none' : ''; el.style.opacity = off ? (1 - span(go, .01, .1)).toFixed(3) : ''; } });      // the name is gone as soon as you leave
       if (hello && s < 1.05) hello.draw(smooth(said) * (1 - smooth(span(s, .04, .7))), clock, ptr);      // scrolling blows it away
       stage.classList.toggle('is-gone', s > 1.05);
     } else was = null;
