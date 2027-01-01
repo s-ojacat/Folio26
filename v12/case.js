@@ -35,7 +35,7 @@ export function caseView({ reduce, aside, reach }) {
   const hole = (r) => `inset(${r.top.toFixed(1)}px ${(innerWidth - r.right).toFixed(1)}px ${(innerHeight - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round ${(r.width * .095).toFixed(1)}px)`, FULL = 'inset(0px 0px 0px 0px round 0px)';
   const big = (r) => `translate(${(innerWidth / 2 - r.left - r.width / 2).toFixed(1)}px, ${(innerHeight / 2 - r.top - r.height / 2).toFixed(1)}px) scale(${(innerHeight / r.height * 1.05).toFixed(3)})`;
   function lift(card, r) {
-    const n = document.createElement('div'); n.className = 'lifted'; n.setAttribute('aria-hidden', 'true');
+    const n = document.createElement('div'); n.className = `lifted ${[...card.classList].find((c) => c.startsWith('card--')) || ''}`; n.setAttribute('aria-hidden', 'true');
     n.append(...[...card.querySelector('.card__front').children].map((c) => c.cloneNode(true)));
     const page = '.cafe-now__screen img', live = card.querySelector(page); if (live) Object.assign(n.querySelector(page).style, { animation: 'none', transform: getComputedStyle(live).transform });      // the copy stays where the page had scrolled to
     Object.assign(n.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });

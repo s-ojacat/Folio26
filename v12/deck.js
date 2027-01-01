@@ -95,11 +95,11 @@ export function deck({ reduce, fine, seek }) {
   const row = { w: 1, h: 1, gap: 1, x: 0, y: 0, run: 0, pan: 0 };
   function layout() {
     W = sec.clientWidth; H = sec.clientHeight; from = null;
-    const small = W < 761, pad = small ? 22 : W * .067;
+    const mode = document.documentElement.dataset.cards, small = W < 761, pad = small ? 22 : W * .067;
     // the cards take most of the height between the bar + arrows and the words + button (sizes as in style.css)
     const top = small ? 126 : clamp(W * .022, 16, 42) + 76 + clamp(H * .02, 12, 22);
-    const foot = small ? 180 : clamp(H * .02, 12, 20) + clamp(W * .02, 19, 36) + clamp(W * .0115, 13.5, 19) * 1.95 + clamp(H * .036, 18, 40) + clamp(W * .0092, 12, 17) * 2.7 + 16;
-    const shape = small ? .7 : .8;
+    const foot = mode === '2' ? (small ? 110 : clamp(H * .14, 84, 150)) : small ? 180 : clamp(H * .02, 12, 20) + clamp(W * .02, 19, 36) + clamp(W * .0115, 13.5, 19) * 1.95 + clamp(H * .036, 18, 40) + clamp(W * .0092, 12, 17) * 2.7 + 16;
+    const shape = mode === '2' ? (small ? .66 : .7) : mode === '5' ? (small ? .69 : .76) : small ? .7 : .8;
     row.gap = small ? 14 : W * .02; const three = W < 960 ? W : (W * .8 - row.gap * 2) / 3;      // all three side by side, clear of the altitude line
     row.h = Math.min((H - top - foot) * (small ? .92 : .86), (small ? W * .8 : Math.min(three, W * .34)) / shape); row.w = row.h * shape;
     const all = cards.length * row.w + (cards.length - 1) * row.gap;
@@ -146,7 +146,7 @@ export function deck({ reduce, fine, seek }) {
     if (!c.hasCase) continue;
     const link = c.el.querySelector('[data-read]'); ['pointerenter', 'focusin'].forEach((n) => c.el.addEventListener(n, () => view.ready(c.el), { once: true }));
     link.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (performance.now() - dragged > 250) open(c, link); });
-    c.turn.addEventListener('click', () => { if (performance.now() - dragged > 250) open(c, link); });
+    c.turn.addEventListener('click', (e) => { if (e.target.closest('a')) return; if (performance.now() - dragged > 250) open(c, link); });
   }
 
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -200,7 +200,7 @@ export function deck({ reduce, fine, seek }) {
         x = mix(x, row.x + i * (row.w + row.gap) - row.pan * row.run, out); y = mix(y, row.y, out);
         rz = mix(rz, 0, out); ry += way * clamp((row.x + i * (row.w + row.gap) - W / 2) / W, -.5, .5) * 14; k = mix(k, 1, out);
         if (!reduce) { ry += out * ptr.x * 3.5; rx += out * -ptr.y * 2.5; }
-        c.el.style.zIndex = c.late + 1;
+        c.el.style.zIndex = c.late + 1; if (!fine) c.el.classList.toggle('is-near', settled() && Math.abs(x - W / 2) < row.w * .4);      // (no pointer: the card in the middle is the one that opens up)
         c.el.style.transform = `translate(${px(x - row.w / 2)}px, ${px(y - row.h / 2)}px)`;
         c.turn.style.transform = `perspective(1500px) rotateZ(${rz.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${k.toFixed(4)})`;
         const say = reduce ? 1 : smooth(clamp((v - .5) / .35)); c.words.style.opacity = say.toFixed(3); c.words.style.visibility = say > .02 ? 'inherit' : 'hidden';
