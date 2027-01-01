@@ -150,7 +150,7 @@
 /* Zee5's card: the phone, and what pops up over it, wider than the phone. A touch smaller than the others, so the pop-up is whole */
 .card--zee .card__phone { width: 49cqw; margin-left: -24.5cqw; aspect-ratio: 567 / 1176; border-radius: 17.3% / 8.35%; } .zee-now img { position: absolute; display: block; }
 .zee-now img:first-child { inset: 0; width: 100%; height: 100%; border-radius: 17.3% / 8.35%; } .zee-now img + img { left: -14.3%; top: 59.8%; width: 126.8%; height: auto; border-radius: 3.1% / 7.5%; box-shadow: 0 6px 18px rgba(10, 6, 24, .32); }
-/* ── the other order for the cards: the poster (cards.js) ── */
+/* ── the cards: a poster each (cards.js) ── */
 [data-cards] .card { --in: cubic-bezier(.23, 1, .32, 1); } [data-cards] .card:is(:hover, :has(a:focus-visible), .is-near) { z-index: 8 !important; }
 [data-cards] .card__words p { font-weight: 400; }
 /* what comes out: each thing starts in the phone, springs out to its place at the edge of the card, a little nearer to us than the card, and floats there. Leaving, they all go straight back */
@@ -181,10 +181,6 @@
   [data-cards] .deck.is-ready:not(.is-held):has(.card:not(.is-lifted):is(:hover, :has(a:focus-visible))) .card:not(.is-lifted, :hover, :has(a:focus-visible)) { opacity: .72; }
 }
 @media (prefers-reduced-motion: reduce) { .card__out i, .deck.is-ready .card .card__out i { transition-duration: 1ms !important; transition-delay: 0s !important; } .card__out span { animation: none; } }
-/* while we're choosing: which cards. Not on the live site */
-.try { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 99px; background: rgba(20, 22, 28, .82); font: 500 13px/1 var(--body); color: #fff; } .try span { padding: 0 4px 0 12px; opacity: .6; white-space: nowrap; } .try button { all: unset; min-width: 12px; padding: 8px 9px; border-radius: 99px; text-align: center; cursor: pointer; } .try button[aria-pressed="true"] { background: #fff; color: #14181f; } .try button:focus-visible { outline: 2px solid #fff; }
-.try::before { content: attr(data-now); position: absolute; right: 12px; bottom: calc(100% + 9px); font-size: 14px; white-space: nowrap; } html:has(.view:not([hidden]), .drawer:not([hidden])) .try { display: none; }
-@media (max-width: 760px) { .try { bottom: 62px; } }
 
 /* the end of a case study, when there's another to read */
 .cs-end__tag { margin: 0 0 5px; font-size: 13px; font-weight: 500; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: #9a9da4; }
