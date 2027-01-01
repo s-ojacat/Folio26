@@ -237,3 +237,11 @@
 .cs-end__tag { margin: 0 0 5px; font-size: 13px; font-weight: 500; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: #9a9da4; }
 .cs-end__ways { display: flex; justify-content: center; gap: 12px; margin-top: 44px; } .drawer .cs-end__ways .cs-next { margin-top: 0; white-space: nowrap; } .drawer .cs-next--back { padding: 11px 26px 11px 11px; }
 @media (max-width: 760px) { .cs-end__ways { gap: 8px; } .drawer .cs-end__ways .cs-next { gap: 10px; padding: 7px 7px 7px 16px; font-size: 16px; } .drawer .cs-end__ways .cs-next--back { padding: 7px 16px 7px 7px; } .cs-end__ways .cs-next i { width: 34px; height: 34px; } .cs-end__ways .cs-next svg { width: 17px; height: 17px; } }
+
+/* ── other scripts to choose from (scripts.js) ── */
+.stage { --fs: 198px; } .ground__ask { --ask-fs: calc(var(--big) * .565); }
+[data-script] .stage__name { padding: .9em 1.3em; margin: -.9em -1.3em; font-family: var(--script); font-size: calc(var(--fs) * var(--fit)); letter-spacing: 0; translate: 0 calc(var(--fs) * var(--low)); mask-image: linear-gradient(#000 40%, rgba(0, 0, 0, .66) 64%), linear-gradient(90deg, #000 calc(var(--in) - 420px), transparent var(--in)); }
+[data-script] .stage__name--first { translate: var(--clear) calc(var(--fs) * var(--low)); }
+[data-script] .stage__name small { left: calc((1.3em + var(--im-x) * 1em) / var(--im-size)); top: calc((.9em + var(--im-y) * 1em) / var(--im-size) - 1em); font-size: calc(var(--im-size) * 1em); transform-origin: 0 .7em; rotate: var(--im-turn); }
+[data-script] .ground__ask { padding: .9em 1em; font-family: var(--script); font-size: calc(var(--ask-fs) * var(--ask)); letter-spacing: 0; translate: -50% calc(var(--ask-fs) * var(--ask-low)); -webkit-mask: linear-gradient(rgba(0, 0, 0, .96) 36%, rgba(0, 0, 0, .74) 62%); mask: linear-gradient(rgba(0, 0, 0, .96) 36%, rgba(0, 0, 0, .74) 62%); }
+.try--script { bottom: 88px; } @media (max-width: 760px) { .stage { --fs: 240px; } .ground__ask { --ask-fs: calc(var(--big) * .78); } .try--script { bottom: 134px; right: 8px; } .try--script button { padding-inline: 6px; } }

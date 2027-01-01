@@ -16,6 +16,7 @@ import { hey, TALK } from './hey.js';
 import { glass } from './glass.js';
 import { KINDS } from './cards.js';
 import { meow, tap, forms, hop, listen } from './sound.js';
+import { written } from './scripts.js';
 import { bubble } from './bubble.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -24,7 +25,7 @@ const smooth = (t) => t * t * (3 - 2 * t), ease = (t) => (t < .5 ? 4 * t ** 3 : 
 const settle = (t) => 1 - (1 - t ** 1.6) ** 4;      // leaves gently, and takes most of its time arriving
 
 const PILE = 1.7, NEXT = .1, FAN = 2.12, DEAL = 2.2, ROW = 2.95, PAN = innerWidth < 960 ? .9 : .65, DROP = ROW + PAN, SCREENS = DROP + 1;      // when each part starts, and how long the row takes to go by
-const at = (s) => s / SCREENS, FLY_IN = 2.3, HEY = 1.3, SIGN = .72, NAME = 1.1;      // the opening, one thing leading to the next: she glides in, the greeting gathers, and then the name (SIGN: how far the greeting has come by then)
+const at = (s) => s / SCREENS, FLY_IN = 2.9, HEY = 1.3, SIGN = .72, NAME = 1.1;      // the opening, one thing leading to the next: she surfs in, the greeting gathers, and then the name (SIGN: how far the greeting has come by then)
 export const RIDE = { screens: SCREENS, first: at(ROW), about: at(1.62) };
 // how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN: the order on the pile, bottom first.
 const LIE = [[4, .02, 0], [-6, -.07, .02], [11, .10, .01], [-13, -.13, .03]], BORN = [0, 1, 2], SMALL = .6;
@@ -258,8 +259,8 @@ export function deck({ reduce, fine, seek }) {
   }
   // where the egg is (its middle, in px), how big, and how it tips
   function path(s) {
-    const t = 1 - (1 - flown) ** 3, left = 1 - t, wave = left * H * .07;      // in from the left, in one long glide, coming up a little as it slows
-    let x = rest.x - left * (W * .5 + 620 * k), y = rest.y + wave, z = 1 - left * .1;
+    const t = 1 - (1 - flown) ** 2.1, left = 1 - t, wave = Math.sin(t * Math.PI * 2.6 + .5) * left ** .8 * H * .21;      // in from the left, in waves that die down
+    let x = rest.x - left * (W * .5 + 620 * k), y = rest.y + wave, z = 1 - left * .22;
     // down with us, in one long curve, to its place over the intro
     const e = smooth(span(s, .06, 1.02)), over = Math.min(.8, H * .148 / (627 * k)); if (e) { x = mix(x, W * .5, e) + Math.sin(e * Math.PI) * W * .23; y = mix(y, H * (W < 761 ? .155 : .160), e) + Math.sin(e * Math.PI) * H * .17; z = mix(z, over, 1 - (1 - e) ** 1.5); }
     // and away, up to the right
@@ -280,14 +281,14 @@ export function deck({ reduce, fine, seek }) {
     if (!sweep) { const pad = parseFloat(getComputedStyle(names[0]).paddingLeft), left = names.map((p) => p.offsetLeft); sweep = { left, from: left[0] + pad - 90, to: left[1] + names[1].offsetWidth - pad * .4 + SOFT }; }
     names.forEach((p, i) => { if (k < 1) p.style.setProperty('--in', `${px(mix(sweep.from, sweep.to, k) - sweep.left[i])}px`); else p.style.removeProperty('--in'); });
   };
-  if (!reduce) { names.forEach((p) => p.style.setProperty('--in', '0px')); document.fonts.load('100px "Sloop Script"').catch(() => {}).then(() => { font = true; }); }
+  if (!reduce) { names.forEach((p) => p.style.setProperty('--in', '0px')); written.then(() => { font = true; }); }
   function flight(dt, s) {
     const root = document.documentElement.classList;
     // in from the left, by itself; a scroll hurries it along
     if (ready && !land.early) { land.early = true; import('./field.js').catch(() => {}); }      // the hills' code comes down while he flies in, so they and Pabo are up sooner
     if (ready && flown < 1) flown = Math.min(1, flown + dt * (s > .01 ? 2.4 : 1) / FLY_IN);
     if (named < 1 && font && said >= SIGN) { named = Math.min(1, named + dt * (s > .01 ? 2.4 : 1) / NAME); reveal(named < 1 ? smooth(named) : 1); }
-    if (flown > .12 && said < 1) said = hello === false ? 1 : hello ? Math.min(1, said + dt * (s > .01 ? 2.4 : 1) / HEY) : 0;      // the greeting gathers while he's still on his way
+    if (flown > .2 && said < 1) said = hello === false ? 1 : hello ? Math.min(1, said + dt * (s > .01 ? 2.4 : 1) / HEY) : 0;      // the greeting gathers while he's still on his way
     if (flown === 1 && named === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); hey(end.querySelector('.ground__title canvas'), TALK).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); listen(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
     const fell = span(s, DROP, SCREENS), feet = FEET(P) * (1 - fell);
 
@@ -298,7 +299,7 @@ export function deck({ reduce, fine, seek }) {
 
     // he's on the go: everything streams past him, fastest as he flies in, and it eases off as we come down to read
     const calm = 1 - smooth(span(s, .05, 1));
-    pace = mix(pace, (.22 + .78 * calm) * (1 + .5 * (1 - flown) * +ready), .05); if (!reduce) { travel += dt * pace; if (named === 1) across += dt * pace; }      // (the cloud in front waits until the opening's done)
+    pace = mix(pace, (.22 + .78 * calm) * (1 + 1.6 * (1 - flown) * +ready), .05); if (!reduce) { travel += dt * pace; if (named === 1) across += dt * pace; }      // (the cloud in front waits until the opening's done)
     passing.forEach((el, i) => {
       const [wide, high, time, from, solid] = PASS[i], small = W < 761, w = wide * H * (small ? .62 : 1), lap = across / time + from, u = lap % 1, on = s < 1 && air && !reduce;
       el.style.visibility = on ? 'visible' : 'hidden'; if (!on) return;
@@ -315,7 +316,7 @@ export function deck({ reduce, fine, seek }) {
       bank = mix(bank, clamp(vy / W * 26, -13, 13) + clamp(vx / W * 5, -4, 6), .12);      // it leans into its flight
       egg.style.transform = `translate(${px((a.x - rest.x) / k + ptr.x * 10 + (reduce ? 0 : Math.sin(clock * .43) * 11 * calm))}px, ${px((a.y - rest.y) / k + ptr.y * 6 + (reduce ? 0 : Math.sin(clock * .9) * 10) + give.y)}px) scale(${a.z.toFixed(4)}) rotate(${(reduce ? 0 : Math.sin(clock * .6) * 1.1 + 1.6 * calm + bank + give.r).toFixed(2)}deg)`;
       if (posed && !reduce && !jump(Math.min(dt, .04))) {
-        moved = Math.hypot(vx, vy) > W * .035 ? 0 : moved + dt; const going = moved < .2 && flown === 1;      // (she stands still on the way in)
+        moved = Math.hypot(vx, vy) > W * .035 ? 0 : moved + dt; const going = moved < .2;
         if (going && !surf) surf = HOLD[0]; else if (surf) { surf += dt; if (surf >= LAP) surf = going ? surf - LAP + .001 : 0; }
         let t = surf, i = 0; while (i < 5 && t >= HOLD[i]) t -= HOLD[i++]; idle = surf ? 0 : idle + dt;
         const now = surf ? poses[i] : wind[Math.floor(idle / BREEZE) % wind.length]; show(now); }
