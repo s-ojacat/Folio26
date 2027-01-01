@@ -12,9 +12,9 @@ export function room(ctx) {
   const limit = ctx.createDynamicsCompressor(); limit.threshold.value = -12; limit.ratio.value = 6; limit.connect(ctx.destination);
   const hall = ctx.createConvolver(); hall.buffer = noise(ctx, 3.6, (t) => (1 - t) ** 3.2); const wet = gain(ctx, .5, limit); hall.connect(wet);
   // the music's on an old tape: nothing bright in it, and its pitch drifts a hair
-  const tape = ctx.createDelay(.1), dark = filter(ctx, 'lowpass', 2900, .3, tape); tape.delayTime.value = .02; tape.connect(limit); tape.connect(gain(ctx, .22, hall)); for (const [f, by] of [[.43, .0011], [3.1, .00007]]) { const o = ctx.createOscillator(); o.frequency.value = f; o.connect(gain(ctx, by, tape.delayTime)); o.start(); }
-  const music = gain(ctx, 0, dark), pabo = gain(ctx, .42, limit); pabo.connect(gain(ctx, .1, hall)); const echo = ctx.createDelay(2), back = gain(ctx, .3, echo); echo.delayTime.value = BEAT * .75; echo.connect(back); echo.connect(gain(ctx, .35, music));
-  const air = gain(ctx, 1, limit); air.connect(gain(ctx, .10, hall)); return { ctx, music, pabo, echo, air, grit: noise(ctx, .5) };
+  const tape = ctx.createDelay(.1), dark = filter(ctx, 'lowpass', 2900, .3, tape); tape.delayTime.value = .02; const duck = gain(ctx, 1, limit); duck.connect(gain(ctx, .22, hall)); tape.connect(duck); for (const [f, by] of [[.43, .0011], [3.1, .00007]]) { const o = ctx.createOscillator(); o.frequency.value = f; o.connect(gain(ctx, by, tape.delayTime)); o.start(); }
+  const music = gain(ctx, 0, dark), pabo = gain(ctx, .42, limit); pabo.connect(gain(ctx, .035, hall)); const echo = ctx.createDelay(2), back = gain(ctx, .3, echo); echo.delayTime.value = BEAT * .75; echo.connect(back); echo.connect(gain(ctx, .35, music));
+  const air = gain(ctx, 1, limit); air.connect(gain(ctx, .10, hall)); return { ctx, music, duck, pabo, echo, air, grit: noise(ctx, .5) };
 }
 // the wind as he flies: deep and round, with no hiss in it (hiss is leaves, not air). The faster, the fuller; it swells slowly, dies away slower, and wanders a little in pitch and from side to side
 const deep = (ctx, s) => {      // each moment stays close to the one before, which leaves only the low part of the noise. Its end melts into its start, so the loop can't be heard
@@ -46,15 +46,16 @@ export function bar({ ctx, music, echo, grit }, n, at) {
   if (n > 3 && Math.random() < .55) { let b = pick([.5, 1, 1.5]), k = Math.floor(Math.random() * NOTES.length); for (let i = pick([1, 2, 3]); i-- && b < 4; b += pick([.5, 1])) { const t = when(b), g = gain(ctx, 1, music); g.connect(echo); keys(NOTES[k], t, .026, BEAT * 1.8, g); k = Math.min(NOTES.length - 1, Math.max(0, k + pick([-2, -1, 1]))); } }
   for (let i = 0; i < 4; i++) brush(at + Math.random() * BAR, .005 + Math.random() * .010, .006, 'bandpass', 1700);
 }
-// Pabo's voice is real cats, three short recordings from Wikimedia Commons: meow-1 by Tsester and meow-2 by freemaster2 (both CC0), and the purr of Whiskers, by Adam Cuerden and X! (public domain).
+// Pabo's voice is real cats, from Wikimedia Commons: a Siamese, by freemaster2 (meow-2, CC0), a spare by Tsester (meow-1, CC0), and the purr of Whiskers, by Adam Cuerden and X! (public domain).
 // what he says: the recording, how fast it's played (faster is a smaller cat), how loud, and how much of it (seconds)
-const SAYS = { meow: ['meow-1', 1, .62], ask: ['meow-2', 1.22, .6], chirp: ['meow-1', 1.24, .5, .46], purr: ['purr', 1, .9] }, files = {}, heard = {};
+const SAYS = { meow: ['meow-2', 1.4, .72], ask: ['meow-2', 1.62, .64], chirp: ['meow-2', 1.95, .6, .62], purr: ['purr', 1, 1.1] }, files = {}, heard = {};
 const file = (n) => (files[n] ||= fetch(new URL(`./assets/pabo/${n}.m4a`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`${n}: ${r.status}`); return r.arrayBuffer(); }).catch((e) => { delete files[n]; throw e; }));
 // (he's about, so have them ready)
-export const listen = () => { for (const [n] of Object.values(SAYS)) file(n).catch(() => {}); };
-export async function voice({ ctx, pabo }, name, level = 1) {
-  const [n, speed, loud, most] = SAYS[name] || SAYS.meow, b = (heard[n] ||= await ctx.decodeAudioData((await file(n)).slice(0))), s = ctx.createBufferSource(), g = gain(ctx, loud * level, pabo), at = ctx.currentTime + .02, rate = speed * (.97 + Math.random() * .06), long = (most || b.duration) / rate;
-  s.buffer = b; s.playbackRate.value = rate; s.connect(g); if (most) { g.gain.setValueAtTime(loud * level, at + long - .14); g.gain.linearRampToValueAtTime(0, at + long); } s.start(at); s.stop(at + long + .02); return s;
+export const listen = () => { for (const n of new Set(Object.values(SAYS).map(([n]) => n))) file(n).catch(() => {}); };
+export async function voice({ ctx, pabo, duck }, name, level = 1) {
+  const [n, speed, loud, most] = Array.isArray(name) ? name : SAYS[name] || SAYS.meow, b = (heard[n] ||= await ctx.decodeAudioData((await file(n)).slice(0))), s = ctx.createBufferSource(), g = gain(ctx, loud * level, pabo), at = ctx.currentTime + .02, rate = speed * (.98 + Math.random() * .04), long = (most || b.duration) / rate;
+  s.buffer = b; s.playbackRate.value = rate; s.connect(g); if (most) { g.gain.setValueAtTime(loud * level, at + long - .14); g.gain.linearRampToValueAtTime(0, at + long); } s.start(at); s.stop(at + long + .02);
+  duck.gain.cancelScheduledValues(at); duck.gain.setTargetAtTime(.3, at - .02, .04); duck.gain.setTargetAtTime(1, at + long, .35); return s;      // the music steps back while he speaks
 }
 
 // a soft tap, like a fingertip on wood: a small round knock that drops in pitch, and the faintest touch at the start of it
