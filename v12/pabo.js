@@ -115,8 +115,9 @@ export function pabo({ reduce }) {
   // out from behind the hill, onto the nearest open grass
   A.wanderOut = function* () { yield* go(pick((c) => open(c) && Math.hypot(c.x - x, c.d - d) > 1.6 * L, (c) => R(1.5) - Math.hypot(c.x - x, c.d - d))); };
 
-  // he only jumps at what's above him: clear of his head, and high enough that his paws, off the ground, come up to it and not past it
-  const OVER = .90;
+  // when he jumps, and when he doesn't. Never at what's below the top of his head: that he walks to, sniffs at, sits by. Above it he does, if it's more or less over him:
+  // within reach (up to HIGH), as soon as he's there; further up, even far up in the sky, he looks at it for a moment first and then has a go anyway, as high as he can
+  const OVER = .72, HIGH = 1.5;
   // where the pointer is, at his distance: [across, up]
   const spot = (D = d) => [land.cam.x + lure.x * D, land.cam.y + lure.y * D];
   // the grass to go to for it: under it, with it just over his head if that can be
@@ -126,8 +127,8 @@ export function pabo({ reduce }) {
     return best;
   }
   // the armchair's in front of anything he does under it, so he doesn't jump up into it
-  const roof = (s, up) => { const { half, foot, far } = land.chair, X = x + s * .5 * L; return d < far + .4 && Math.abs(X / d) < half / far + .75 * L / d && (land.y(x, d) + (Math.max(up, 1) + .12) * L - land.eye) / d > (foot + .1 - land.eye) / far; };
-  const reach = () => { const [X, Y] = spot(); return { dx: (X - x) / L, dy: (Y - land.y(x, d)) / L }; }, able = ({ dx, dy }) => Math.abs(dx) < .65 && dy > OVER && dy < 1.5;
+  const roof = (s, up) => { const { half, foot, far } = land.chair, X = x + s * .5 * L; up = Math.min(up, 1.3); return d < far + .4 && Math.abs(X / d) < half / far + .75 * L / d && (land.y(x, d) + (Math.max(up, 1) + .12) * L - land.eye) / d > (foot + .1 - land.eye) / far; };
+  const reach = () => { const [X, Y] = spot(); return { dx: (X - x) / L, dy: (Y - land.y(x, d)) / L }; }, able = ({ dx, dy }) => Math.abs(dx) < .85 && dy > OVER;
   function* pounce() {
     busy = true; pace = 0; let [X, Y] = spot(); turn(X - x); yield* hold(R(.5, .75), 'crouch');
     if (!lure || !able(reach())) { busy = false; return false; }      // it's gone, or it's come down: he lets it be
@@ -139,7 +140,7 @@ export function pabo({ reduce }) {
       const name = t < T[0] ? 'launch' : t < T[0] + T[1] ? 'reach' : 'land', up = t < peak, k = up ? t / peak : (t - peak) / (all - peak); set(name); x = up ? mix(x0, xa, k) : mix(xa, x1, k);
       const mid = up ? mix(g0 + CROUCHED * L, ya, 1 - (1 - k) ** 2) : mix(ya, g1 + LOW.land * L, k * k), g = land.y(x, d); lift = Math.max(mid - g, LOW[name] * L); yield;
     }
-    x = x1; lift = 0; armed = false; caught = lure && [lure.x, lure.y]; rest = R(3.5, 6); busy = false; yield* hold(R(.35, .5), 'crouch'); yield* hold(R(.9, 1.6), 'look'); return true;
+    x = x1; lift = 0; armed = false; caught = lure && [lure.x, lure.y]; rest = R(2.2, 4); busy = false; yield* hold(R(.35, .5), 'crouch'); yield* hold(R(.9, 1.6), 'look'); return true;
   }
   function* hunt() {
     if (hid(near(x, d))) { lift = 0; if (near(x, d).h < 1.5) yield* A.peek(true); shown = false; yield* hold(R(.2, .4)); }      // he was hiding: he looks first, then comes out the way he'd walk
@@ -147,8 +148,8 @@ export function pabo({ reduce }) {
     let way = null, aim = null, think = 0, settled = 0, startle = 2, t = 0; const enough = R(20, 34), dull = R(4.5, 8);
     while (lure) {
       t += dt; think -= dt; startle -= dt; const c = near(x, d), at = reach(), out = open(c);
-      if (out && armed && rest <= 0 && able(at) && !roof(Math.sign(at.dx), at.dy)) { yield* pounce(); way = null; settled = 0; continue; }
-      if (still > dull || t > enough) { bored = R(3, 6); calm = [lure.x, lure.y]; yield* hold(R(.5, 1), 'look'); return; }      // that's enough of that
+      if (out && armed && rest <= 0 && able(at) && (at.dy < HIGH || settled > .9) && !roof(Math.sign(at.dx), at.dy)) { yield* pounce(); way = null; settled = 0; continue; }
+      if (still > dull && settled > 2.5 || t > enough) { bored = R(2, 4); calm = [lure.x, lure.y]; yield* hold(R(.5, 1), 'look'); return; }      // that's enough of that
       if (rush > 4.5 && startle < 0 && way && R() < .5) { startle = R(3, 6); yield* hold(R(.25, .4), 'look'); if (lure) turn(spot()[0] - x); continue; }
       if (think <= 0) { think = .45; const to = stand(); if (to && (!aim || !way || Math.hypot(to.x - aim.x, to.d - aim.d) > .35 * L)) { const far = Math.hypot(to.x - x, to.d - d); aim = to; way = far > (way ? .1 : .45) * L ? route(to) : null; } }
       if (way?.length) { settled = 0; const far = Math.abs(at.dx); if (move(way, front ? HURRY : far > 2.5 ? TROT : CHASE, true)) way = null; yield; continue; }
@@ -182,7 +183,7 @@ export function pabo({ reduce }) {
       if (!reduce) {
         // what the pointer's been up to: how fast, how long it's been still, and whether that's worth getting up for
         rest = Math.max(0, rest - dt); bored = Math.max(0, bored - dt); still += dt; rush *= Math.exp(-dt * 6);
-        if (lure) { const far = (p) => Math.hypot(lure.x - p[0], lure.y - p[1]) * d / L; if (!seen) { seen = [lure.x, lure.y]; still = 0; armed = true; if (!stirred) calm = seen; } const by = far(seen); if (by > .06) { still = 0; rush = Math.max(rush, by / Math.max(dt, .008) * .25); seen = [lure.x, lure.y]; } if (!armed && caught && far(caught) > .9) armed = true; if (calm && far(calm) > 1 && !bored) calm = null; } stirred = 0;
+        if (lure) { const far = (p) => Math.hypot(lure.x - p[0], lure.y - p[1]) * d / L; if (!seen) { seen = [lure.x, lure.y]; still = 0; armed = true; if (!stirred) calm = seen; } const by = far(seen); if (by > .06) { still = 0; rush = Math.max(rush, by / Math.max(dt, .008) * .25); seen = [lure.x, lure.y]; } if (!armed && caught && far(caught) > .5) armed = true; if (calm && far(calm) > 1 && !bored) calm = null; } stirred = 0;
         if (!busy) { if (poked) { poked = false; const then = api.hunting; script = (function* () { yield* hold(2.2, 'look'); if (then) yield* hunt(); api.hunting = false; script = roam(); })(); lift = 0; } else if (lure && !calm && !bored && !api.hunting) { api.hunting = true; script = (function* () { yield* hunt(); api.hunting = false; script = roam(); })(); } }
         script.next();
       }

@@ -1,0 +1,58 @@
+<!doctype html><!-- four ideas for the three project cards, one under the other. Not published -->
+<html lang="en"><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Cards: four options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" /><link rel="stylesheet" href="../v12/cursor.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; } body { background: linear-gradient(#3f76c6, #6ea3e4) fixed; color: #fff; font-family: "Lab Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  section { position: relative; min-height: 100vh; padding: 40px 0 70px; display: grid; grid-template-rows: auto 1fr; } section + section { border-top: 1px solid rgba(255, 255, 255, .22); } section::before { content: ""; position: absolute; inset: 0; background: url(../v12/assets/sky.webp) 50% 30% / cover; opacity: .28; pointer-events: none; }
+  header { position: relative; padding: 0 clamp(20px, 5vw, 80px); } h2, .n, h3 { font-family: Archivo, sans-serif; font-stretch: 125%; font-weight: 500; letter-spacing: -.055em; } h2 { font-size: 26px; line-height: 1; } header p { margin-top: 8px; font-size: 16px; line-height: 1.4; }
+  .row { --w: min(25vw, 46vh, 420px); position: relative; display: flex; justify-content: center; align-items: flex-start; gap: calc(var(--w) * .12); padding-top: clamp(70px, 13vh, 130px); }
+  .card { flex: none; width: var(--w); } .face { position: relative; aspect-ratio: .8; container-type: inline-size; perspective: 1100px; transform: perspective(1400px) rotateX(calc(var(--y, 0) * -4deg)) rotateY(calc(var(--x, 0) * 5deg)); transition: transform 500ms cubic-bezier(.23, 1, .32, 1); } .face > * { position: absolute; }
+  .glass { inset: 0; border-radius: 9.5cqw; background: linear-gradient(160deg, rgba(255, 255, 255, .30), rgba(255, 255, 255, .13) 45%, rgba(255, 255, 255, .20)); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1.5px 1px rgba(255, 255, 255, .55), 0 18px 40px -14px rgba(10, 32, 78, .42); }
+  .m { left: 7.5cqw; right: 7.5cqw; z-index: 5; } .n { font-size: 17cqw; line-height: .95; letter-spacing: -.075em; white-space: nowrap; } .l { margin-top: 2.2cqw; font-size: 5.4cqw; font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }
+  .w { padding: 18px 2% 0; } h3 { font-size: clamp(19px, calc(var(--w) * .07), 30px); line-height: 1; } .w p { margin-top: .6em; font-size: clamp(15px, calc(var(--w) * .046), 19px); line-height: 1.35; letter-spacing: -.01em; }
+  .ph { aspect-ratio: 810 / 1676; container-type: inline-size; } .ph img { position: absolute; display: block; width: 100%; } .ph .scr { left: 3.5%; top: 1.5%; width: 93%; height: 97%; overflow: hidden; border-radius: 13.4cqw; } .ph .scr, .ph .scr img { position: absolute; } .ph.zee { aspect-ratio: 567 / 1176; } .ph.zee > img { border-radius: 17.3% / 8.35%; }
+  .ob { left: calc(var(--l) * 1%); top: calc(var(--t) * 1%); width: calc(var(--s) * 1cqw); translate: calc(-50% + var(--x, 0) * var(--d) * -1cqw) calc(-50% + var(--y, 0) * var(--d) * -1cqw); rotate: var(--r, 0deg); transition: translate 600ms cubic-bezier(.23, 1, .32, 1); filter: drop-shadow(0 2.4cqw 3cqw rgba(10, 30, 70, .28)); } .ob.far { filter: blur(.55cqw); } .ob.round { aspect-ratio: 1; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .9cqw rgba(255, 255, 255, .92), 0 3cqw 6cqw rgba(10, 30, 70, .3); filter: none; }
+
+  /* 1: the phone leans out over the top of the card, with the project's own things in the air round it */
+  .spill .m { bottom: 7.5cqw; } .spill .ph { left: 31%; top: -14%; width: 55cqw; transform: rotateY(-20deg) rotateX(8deg) rotateZ(9deg); -webkit-mask: linear-gradient(#000 56%, transparent 84%); mask: linear-gradient(#000 56%, transparent 84%); transition: translate 500ms cubic-bezier(.23, 1, .32, 1); } .card:hover .ph { translate: 0 -2cqw; }
+
+  /* 2: the phone lies flat, and the one piece that matters is lifted off it */
+  .apart .m { top: 8cqw; text-align: center; } .apart .n { font-size: 15.5cqw; } .apart .deckle { inset: 0; overflow: hidden; border-radius: 9.5cqw; } .apart .iso { position: absolute; left: 20%; top: 31%; width: 60cqw; transform-style: preserve-3d; transform: perspective(1600px) rotateX(40deg) rotateZ(-24deg); } .apart .iso .ph { position: relative; width: 100%; box-shadow: -3cqw 5cqw 9cqw rgba(8, 24, 62, .45); border-radius: 17% / 8.3%; }
+  .lay { position: absolute; transition: transform 600ms cubic-bezier(.23, 1, .32, 1); border-radius: 3cqw; box-shadow: 0 0 0 .35cqw rgba(255, 255, 255, .22), -5cqw 8cqw 8cqw rgba(0, 0, 0, .5); overflow: hidden; transform: translateZ(var(--z)); } .card:hover .lay { transform: translateZ(calc(var(--z) * 1.6)); } .lay img { position: absolute; display: block; } .card:hover .iso .ph { translate: none; }
+
+  /* 3: one beautiful thing, and the number */
+  .one .m { bottom: 9cqw; text-align: center; left: 2cqw; right: 2cqw; } .one .n { font-size: 20.5cqw; } .one .ob { --l: 50; --t: 34; } .one .ob.round { filter: brightness(1.25) saturate(1.1); }
+
+  /* 4: each card is a poster in its own world. The name's on it, so there's nothing under it */
+  .poster .face { border-radius: 9.5cqw; aspect-ratio: .74; } .poster .art { inset: 0; overflow: hidden; border-radius: 9.5cqw; box-shadow: 0 22px 46px -16px rgba(10, 32, 78, .5); } .poster .art > * { position: absolute; } .poster .m { bottom: 8cqw; } .poster .n { font-size: 20cqw; } .poster .who { left: 7.5cqw; right: 7.5cqw; top: 8cqw; z-index: 5; } .poster .who h3 { font-size: 7.4cqw; } .poster .who p { margin-top: 1.8cqw; font-size: 4.7cqw; line-height: 1.3; }
+  .poster .still { inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.04; translate: calc(var(--x, 0) * -1%) 0; transition: translate 600ms cubic-bezier(.23, 1, .32, 1); } .poster .fade { inset: 0; }
+  @media (max-width: 760px) { .row { --w: 72vw; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 70px 24px 20px; gap: 26px; scrollbar-width: none; } .card { scroll-snap-align: center; } section { min-height: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<script type="module">
+  const C = '../v6/equity/coins/', F = '../zepto-cafe/assets/', Z = '../zee5/assets/';
+  const P = [
+    { k: 'ind', n: '+243%', l: 'monthly users on equity', h: 'INDmoney', p: 'Eight trackers brought into one NetWorth View' },
+    { k: 'cafe', n: '+3.23%', l: 'product page to order', h: 'Zepto Cafe', p: 'A revamp built for ten-minute delivery' },
+    { k: 'zee', n: '₹1.5 Cr', l: 'projected revenue', h: 'Zee5', p: 'Shopping from inside the show' } ];
+  const phone = { ind: '<div class="ph"><img src="../wealth-tracking/assets/s10-iphone@2x.png" alt="" /></div>', cafe: `<div class="ph"><div class="scr"><img src="${F}header-food.webp" alt="" /></div><img src="${F}frame.webp" alt="" /></div>`, zee: '<div class="ph zee"><img src="../v12/assets/zee-phone.jpg" alt="" /></div>' };
+  // a thing in the air: picture, where its middle is (%), how wide (% of the card), how far it turns, how much it moves with the pointer
+  const ob = ([src, l, t, s, r, d, c = '']) => `<img class="ob ${c}" src="${src}" alt="" draggable="false" style="--l:${l};--t:${t};--s:${s};--r:${r}deg;--d:${d}${c.includes('round') ? '' : ''}" />`;
+  const SPILL = { ind: [[C + 'air-us-stocks.webp', 22, 40, 21, -8, 1, 'far'], [C + 'air-gold.webp', 19, 7, 31, 0, 3], [C + 'air-equity.webp', 92, 52, 34, 8, 4]], cafe: [[F + 'food/gulab.webp', 21, 41, 22, -8, 1, 'far'], [F + 'food/croissant.webp', 19, 8, 36, -12, 3], [F + 'food/coffee.webp', 92, 53, 40, 10, 4]], zee: [[Z + 'jacket.jpg', 20, 41, 17, 0, 1, 'round'], [Z + 'choker.jpg', 20, 9, 25, 0, 3, 'round'], [Z + 'mala.jpg', 91, 52, 30, 0, 4, 'round']] };
+  // a piece cut from a screen: the picture, its part (left, top, right, bottom in %), and how high it's lifted
+  const cut = (src, [a, b, c, d], z, ratio) => `<div class="lay" style="--z:${z}cqw;left:${a}%;top:${b}%;width:${c - a}%;height:${d - b}%"><img src="${src}" alt="" style="width:${1e4 / (c - a)}%;left:${-100 * a / (c - a)}%;top:${-100 * b / (d - b)}%" /></div>`, lay = (src, css, z) => `<div class="lay" style="--z:${z}cqw;${css}"><img src="${src}" alt="" style="position:static;width:100%" /></div>`;
+  const S10 = '../wealth-tracking/assets/s10-iphone@2x.png', LAYS = { ind: cut(S10, [6.5, 13.9, 93.6, 30.2], 17), cafe: lay(F + 'card-cart.webp', 'left:-9%;top:38%;width:118%', 17), zee: lay('../v12/assets/zee-looks.jpg', 'left:-11%;top:55%;width:122%', 17) };
+  const ONE = { ind: [C + 'broker-indmoney.webp', 0, 0, 84, 0, 3], cafe: [F + 'food/coffee.webp', 0, 0, 90, 0, 3], zee: [Z + 'choker.jpg', 0, 0, 62, 0, 3, 'round'] };
+  const ART = {
+    ind: `<div style="inset:0;background:radial-gradient(120% 80% at 50% 100%,#1f5a41,#0d2a1f 62%,#0a2119)"></div>` + [[C + 'air-mutual-funds.webp', 14, 32, 32, -6, 1], [C + 'air-us-stocks.webp', 88, 30, 34, 6, 1.5], [C + 'air-deposits.webp', 8, 61, 42, 0, 2.5], [C + 'air-equity.webp', 92, 60, 50, 0, 3], [C + 'air-gold.webp', 50, 46, 66, 0, 4]].map(ob).join('') + `<div class="fade" style="background:linear-gradient(transparent 62%,rgba(6,22,16,.86) 90%)"></div>`,
+    cafe: `<div style="inset:0;background:linear-gradient(#f3e6d4,#e6cfb0)"></div>` + ob([F + 'food/coffee.webp', 50, 48, 98, -6, 3]),
+    zee: `<img class="still" src="${Z}taj-mehrunissa.jpg" alt="" style="object-position:47% 50%" /><div class="fade" style="background:linear-gradient(rgba(14,6,22,.62),transparent 34%,transparent 54%,rgba(14,6,22,.86))"></div>` };
+  const m = (c) => `<div class="m"><p class="n">${c.n}</p><p class="l">${c.l}</p></div>`, w = (c) => `<div class="w"><h3>${c.h}</h3><p>${c.p}</p></div>`;
+  const O = [
+    ['spill', '1. Out of the frame', 'The phone leans out of the card, with each project’s own things floating round it', (c) => `<div class="face"><i class="glass"></i>${phone[c.k]}${SPILL[c.k].map(ob).join('')}${m(c)}</div>${w(c)}`],
+    ['apart', '2. Lifted off', 'The phone lies flat and the one piece that matters rises off the screen', (c) => `<div class="face"><i class="glass"></i>${m(c)}<div class="deckle"><div class="iso">${phone[c.k]}${LAYS[c.k]}</div></div></div>${w(c)}`],
+    ['one', '3. One object', 'No phone. One beautiful thing and a big number. The cleanest one', (c) => `<div class="face"><i class="glass"></i>${ob(ONE[c.k]).replace(/--l:0;--t:0;/, '')}${m(c)}</div>${w(c)}`],
+    ['poster', '4. Posters', 'Each card is its own world, edge to edge', (c) => `<div class="face" ${c.k === 'cafe' ? 'style="color:#2b190d"' : ''}><div class="art">${ART[c.k]}</div>${m(c)}<div class="who"><h3>${c.h}</h3><p>${c.p}</p></div></div>`] ];
+  for (const [k, h, p, f] of O) { const s = document.createElement('section'); s.className = k; s.innerHTML = `<header><h2>${h}</h2><p>${p}</p></header><div class="row">${P.map((c) => `<article class="card ${c.k}">${f(c)}</article>`).join('')}</div>`; document.body.append(s); }
+  if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) for (const f of document.querySelectorAll('.face')) { f.addEventListener('pointermove', (e) => { const r = f.getBoundingClientRect(); f.style.setProperty('--x', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(2)); f.style.setProperty('--y', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(2)); }); f.addEventListener('pointerleave', () => { f.style.setProperty('--x', 0); f.style.setProperty('--y', 0); }); }
+</script></html>
