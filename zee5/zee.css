@@ -1,5 +1,6 @@
 /* Zee5, in the same clothes as the other two (../v6/equity.css and ../zepto-cafe/cafe.css, loaded before this). Only what's new is here */
 .zv { --violet: #7b2fc9; } .zv .zc-screen { background: #0f0518; }
+/* (the line under a headline sits close to it) */ .zv .eq-top .eq-lead { margin-top: clamp(5px, .5vw, 8px); } .zv .eq-result h2 + p { margin-top: clamp(7px, .75vw, 12px); }
 .eq.zv .eq-top .eq-lead b { font-weight: 600; color: #111214; }
 
 /* ── the app, redrawn. Sizes are shares of the screen's width (1cqw = 3.6px on the original's 360) ── */
