@@ -15,7 +15,8 @@
 .stage__name { top: 458px; font: 400 198px/1 "Sloop Script", cursive; letter-spacing: -.012em; color: #fff; white-space: nowrap;
   padding: .3em 1.3em .45em; margin: -.3em -1.3em -.45em; -webkit-text-stroke: .007em #fff; -webkit-mask: linear-gradient(#000 28%, rgba(0, 0, 0, .62) 62%); mask: linear-gradient(#000 28%, rgba(0, 0, 0, .62) 62%); }      /* white at the top, and the sky comes through further down. (the padding is for its loops: they go far outside the line) */
 .stage__hey { -webkit-mask: linear-gradient(#000 46%, rgba(0, 0, 0, .34) 76%); mask: linear-gradient(#000 46%, rgba(0, 0, 0, .34) 76%); }
-.stage__name--first { left: auto; right: 1004px; } .stage__name small { margin-right: -.1em; font-size: .34em; letter-spacing: .01em; -webkit-text-stroke-width: .014em; } .stage__name--last { left: 1016px; right: auto; }
+.stage__name--first { left: auto; right: 1004px; } .stage__name small { position: absolute; left: 4.5em; top: 1.48em; font-size: .3em; line-height: 1; letter-spacing: .01em; -webkit-text-stroke-width: .014em; transform-origin: 0 .636em; rotate: -44deg; }      /* (it lies on the slope of the S) */
+ .stage__name--last { left: 1016px; right: auto; }
 .ride .stage__hey { left: 112px; top: 47px; width: 1716px; height: 585px; will-change: transform; }
 .stage__egg { position: absolute; left: 536px; top: 343px; width: 868px; height: 627px; will-change: transform; } .stage__egg > * { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .stage__egg > .is-on { opacity: 1; } .stage__egg > .stage__hop { z-index: 1; inset: 2% 27% 20% 26%; width: auto; height: auto; padding: 0; border: 0; background: none; opacity: 1; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; } .stage__hop:focus-visible { outline: 2px solid #fff; border-radius: 24px; }
 /* on the way up there's only the egg. The words slide out from it once it's up there */

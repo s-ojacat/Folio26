@@ -15,6 +15,9 @@ function along(ch, family) {
     for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { const u = x + dx, v = y + dy; if ((!dx && !dy) || u < 0 || v < 0 || u >= w || v >= h) continue; const j = v * w + u, t = d[i] + (dx && dy ? 1.414 : 1) * (ink[j] ? 1 : GAP); if (t < d[j] - .01) { d[j] = t; (shelf[t | 0] ||= []).push(j); } }
   } shelf[n] = null; }
   for (let i = 0; i < d.length; i++) if (ink[i] && d[i] > far) far = d[i];
+  // (only the ink and its soft edge are this letter's. What's further off belongs to its neighbours)
+  const edge = 4, own = new Uint8Array(w * h); for (let i = 0; i < ink.length; i++) if (ink[i]) { const x = i % w, y = (i / w) | 0; for (let v = Math.max(0, y - edge); v <= Math.min(h - 1, y + edge); v++) own.fill(1, v * w + Math.max(0, x - edge), v * w + Math.min(w - 1, x + edge) + 1); }
+  for (let i = 0; i < d.length; i++) if (!own[i]) d[i] = Infinity;
   return { d, w, h, pad, base, far };
 }
 
@@ -28,11 +31,13 @@ export async function pen(lines, { time = 2.3 } = {}) {
     while (walk.nextNode()) {
       const node = walk.currentNode, word = node.data.trim(); if (!word) continue; const range = document.createRange(), at = node.data.indexOf(word); range.setStart(node, at); range.setEnd(node, at + word.length);
       const q = range.getBoundingClientRect(), s = getComputedStyle(node.parentElement), em = parseFloat(s.fontSize) * r, family = s.fontFamily; g.font = `${em}px ${family}`; g.letterSpacing = `${parseFloat(s.letterSpacing) * r || 0}px`;
-      const x = (q.left - box.left) / k * r, y = (q.top - box.top) / k * r + g.measureText(word).fontBoundingBoxAscent; g.fillText(word, x, y); g.lineWidth = parseFloat(s.webkitTextStrokeWidth) * r || .1; g.strokeText(word, x, y);
+      // (a word that's turned is measured as if it weren't, and turned on the canvas, round where its line begins)
+      const host = node.parentElement, turn = parseFloat(s.rotate) * Math.PI / 180 || 0, cos = Math.cos(turn), sin = Math.sin(turn), x = turn ? host.offsetLeft * r : (q.left - box.left) / k * r, y = turn ? (host.offsetTop + parseFloat(s.transformOrigin.split(' ')[1])) * r : (q.top - box.top) / k * r + g.measureText(word).fontBoundingBoxAscent;
+      g.save(); g.translate(x, y); g.rotate(turn); g.translate(-x, -y); g.fillText(word, x, y); g.lineWidth = parseFloat(s.webkitTextStrokeWidth) * r || .1; g.strokeText(word, x, y); g.restore();
       for (let n = 0; n < word.length; n++) {
         const ch = word[n], m = (maps[ch] ||= along(ch, family)), z = EM / em, left = x + g.measureText(word.slice(0, n)).width, long = m.far / z / r;
-        const x0 = Math.max(0, Math.floor(left - m.pad / z)), x1 = Math.min(c.width, left + (m.w - m.pad) / z), y0 = Math.max(0, Math.floor(y - m.base / z)), y1 = Math.min(c.height, y + (m.h - m.base) / z);
-        for (let v = y0; v < y1; v++) for (let u = x0; u < x1; u++) { const a = Math.round((u - left) * z + m.pad), b = Math.round((v - y) * z + m.base); if (a < 0 || b < 0 || a >= m.w || b >= m.h) continue; const t = clock + m.d[b * m.w + a] / z / r, i = v * c.width + u; if (t < when[i]) when[i] = t; }
+        const more = turn ? m.w / z : 0, x0 = Math.max(0, Math.floor(left - m.pad / z - more)), x1 = Math.min(c.width, left + (m.w - m.pad) / z + more), y0 = Math.max(0, Math.floor(y - m.base / z - more)), y1 = Math.min(c.height, y + (m.h - m.base) / z + more);
+        for (let v = y0; v < y1; v++) for (let u = x0; u < x1; u++) { const p = (u - x) * cos + (v - y) * sin + x, o = (v - y) * cos - (u - x) * sin + y, a = Math.round((p - left) * z + m.pad), b = Math.round((o - y) * z + m.base); if (a < 0 || b < 0 || a >= m.w || b >= m.h) continue; const t = clock + m.d[b * m.w + a] / z / r, i = v * c.width + u; if (t < when[i]) when[i] = t; }
         clock += long * (n === word.length - 1 ? .8 : .5); await rest();      // the next letter starts before this one is quite done
       }
     }
@@ -40,8 +45,8 @@ export async function pen(lines, { time = 2.3 } = {}) {
   }
   // the ink, in the order it comes in
   let last = 0; for (const s of sheets) {
-    const img = s.g.getImageData(0, 0, s.c.width, s.c.height), full = new Uint8Array(s.when.length), order = []; for (let i = 0; i < full.length; i++) if ((full[i] = img.data[i * 4 + 3])) { order.push(i); img.data[i * 4 + 3] = 0; }
-    order.sort((a, b) => s.when[a] - s.when[b]); const ends = s.when[order[Math.floor(order.length * .998)]]; last = Math.max(last, ends); Object.assign(s, { img, full, order: Uint32Array.from(order), from: 0 }); s.g.putImageData(img, 0, 0); await rest();
+    const img = s.g.getImageData(0, 0, s.c.width, s.c.height), full = new Uint8Array(s.when.length), order = []; let stray = 0; for (let i = 0; i < full.length; i++) if ((full[i] = img.data[i * 4 + 3])) { if (s.when[i] === Infinity) { s.when[i] = clock; stray++; } order.push(i); img.data[i * 4 + 3] = 0; }
+    order.sort((a, b) => s.when[a] - s.when[b]); const ends = s.when[order[Math.floor(order.length * .998)]]; last = Math.max(last, ends); Object.assign(s, { stray, img, full, order: Uint32Array.from(order), from: 0 }); s.g.putImageData(img, 0, 0); await rest();
   }
   return () => new Promise((done) => {
     let t0 = 0; const soft = last * SOFT, frame = (now) => {
