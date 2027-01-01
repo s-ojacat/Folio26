@@ -1,23 +1,70 @@
-// V13 · on the ground the pointer's a hand, to pet Pabo with. One drawing, its fingers on joints: open as it goes about, together when it strokes him, and one finger out over anything that can be clicked.
-// It's a picture in the pointer's place (the real one is hidden, see hand in cursor.css), put there the moment the mouse moves
-const FINGERS = [['a', 20, 40, 18, 15], ['b', 29, 38, 28.5, 9], ['c', 38, 39, 39, 12], ['d', 46.5, 42, 49, 21], ['t', 21, 54, 7.5, 41]];
-const draw = (wide) => `<path d="M21 42H45.500V52Q45.500 62 35 62H31.500Q21 62 21 52Z" stroke-width="${wide + .5}" stroke-linejoin="round" />${FINGERS.map(([n, x, y, X, Y]) => `<path class="hand__${n}" style="transform-origin:${x}px ${y}px" d="M${x} ${y}L${X} ${Y}" stroke-width="${wide + (n === 't' ? .6 : 0)}" stroke-linecap="round" />`).join('')}`;
+// V13 · on the ground the pointer's a hand, to pet Pabo with: a soft blue one, in 3D. It goes about as a peace sign, opens when he's near, strokes him with its fingers together, and holds one finger out over anything that can be clicked.
+// It's drawn from its joints (POSES) by one small shader: round fingers and a palm that melt into each other. It's in the pointer's place (the real one is hidden, see cursor.css), put there the moment the mouse moves
+const SIZE = 118, VIEW = 2.34, MID = .06;      // how big its picture is, in px; how much of the hand's own space that is, and how high its middle
+// where each finger starts on the palm, and how thick it is there and at its tip: little, ring, middle, index, thumb
+const ROOT = [[-.37, .08, 0, .15, .135], [-.17, .20, 0, .165, .15], [.05, .24, 0, .165, .15], [.27, .20, 0, .165, .15], [.33, -.26, .06, .19, .16]];
+// each finger's knuckle and tip, and where the pointer is on the hand
+const POSES = {
+  peace: { at: [0, .45], f: [[-.46, .24, .24, -.30, .02, .45], [-.25, .46, .24, -.11, .22, .45], [-.09, .60, .02, -.24, .95, .02], [.28, .60, .02, .33, 1.01, .02], [.50, .16, .18, .22, .22, .42]] },
+  open: { at: [.02, .36], f: [[-.50, .38, .02, -.62, .64, .06], [-.22, .56, .02, -.28, .90, .05], [.05, .62, .02, .05, 1.00, .05], [.31, .56, .02, .38, .91, .05], [.60, .00, .10, .80, .26, .14]] },
+  pet: { at: [-.02, .66], f: [[-.43, .36, .05, -.45, .60, -.06], [-.17, .52, .06, -.18, .82, -.06], [.09, .56, .06, .09, .89, -.06], [.34, .50, .06, .36, .79, -.06], [.56, -.02, .10, .66, .25, .08]] },
+  point: { at: [.28, 1.08], f: [[-.44, .24, .24, -.34, .00, .42], [-.22, .42, .27, -.16, .12, .46], [.04, .46, .28, .05, .15, .48], [.27, .60, .02, .28, 1.02, .02], [.52, .06, .22, .20, .00, .50]] },
+};
+const FRAG = `precision highp float; varying vec2 v; uniform vec3 A[5], M[5], T[5]; uniform vec2 R[5]; uniform mat3 turn;
+  float smin(float a, float b, float k){ float h = max(k-abs(a-b), 0.)/k; return min(a,b)-h*h*k*.25; }
+  float bone(vec3 p, vec3 a, vec3 b, float r, float s){ vec3 q = p-a, d = b-a; float h = clamp(dot(q,d)/dot(d,d), 0., 1.); return length(q-d*h)-mix(r,s,h); }
+  float palm(vec3 p){ vec3 q = p-vec3(-.03,-.13,0.); q.x *= 1.-.10*clamp(q.y*1.4, -1., 1.); vec3 b = abs(q)-vec3(.25,.20,.02); float d = length(max(b, 0.))+min(max(b.x,max(b.y,b.z)), 0.)-.25; d = smin(d, bone(p, vec3(-.02,-.40,0.), vec3(-.02,-1.3,0.), .36, .37), .16); return -smin(-d, p.y+.90, .16); }      // (the wrist's cut off flat, with a soft edge)
+  float map(vec3 p){ float w = palm(p), body = w, f = 9.;
+    for (int i = 0; i < 5; i++) { float m = mix(R[i].x, R[i].y, .45), a = bone(p, A[i], M[i], R[i].x, m), b = bone(p, M[i], T[i], m, R[i].y); body = smin(body, a, .15); f = smin(f, smin(a, b, .07), .025); }
+    return smin(body, f, .035); }
+  void main(){
+    vec3 o = turn*vec3(v, 2.), d = turn*vec3(0.,0.,-1.); float t = .8, h = 1.; for (int i = 0; i < 56; i++) { h = map(o+d*t); if (h < .002 || t > 3.4) break; t += h*.92; } if (h > .012) { gl_FragColor = vec4(0.); return; }
+    vec3 p = o+d*t; vec2 e = vec2(.006,-.006); vec3 n = normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));
+    float near = 0.; for (int i = 1; i <= 4; i++) { float s = float(i)*.055; near += (s-map(p+n*s))/s*.25; } near = clamp(1.-near*1.15, 0., 1.);      // how open it is around here: the folds go deep blue
+    vec3 N = n*turn, L = normalize(vec3(-.35,.80,.55)); float lit = dot(N,L)*.5+.5, rim = pow(1.-clamp(N.z, 0., 1.), 2.4), up = smoothstep(-.75, .95, p.y), front = smoothstep(.05, .55, p.z);
+    vec3 c = mix(vec3(.140,.330,.820), vec3(.420,.650,.960), clamp(up*.80+lit*.45-.10, 0., 1.)); c = mix(c, vec3(.700,.860,1.), clamp(up*lit*.85+front*lit*.60, 0., 1.)*.92);
+    c = mix(vec3(.120,.290,.790), c, .30+.70*near); c += vec3(.55,.55,.45)*rim*(.45+.55*lit); c += vec3(.16)*pow(clamp(dot(N, normalize(L+vec3(0.,0.,1.))), 0., 1.), 22.);
+    gl_FragColor = vec4(min(c, 1.), 1.); }`;
+
+function painter(canvas) {
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) throw new Error('no webgl');
+  const p = gl.createProgram(); for (const [kind, src] of [[gl.VERTEX_SHADER, `attribute vec2 a; varying vec2 v; void main(){ v = a*${(VIEW / 2).toFixed(3)}+vec2(0.,${MID}); gl_Position = vec4(a, 0., 1.); }`], [gl.FRAGMENT_SHADER, FRAG]]) { const s = gl.createShader(kind); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
+  const at = (n) => gl.getUniformLocation(p, n), M = at('M'), T = at('T'), turn = at('turn'); gl.uniform3fv(at('A'), ROOT.flatMap((r) => r.slice(0, 3))); gl.uniform2fv(at('R'), ROOT.flatMap((r) => r.slice(3)));
+  return (joints, yaw, pitch) => {
+    // drawn at twice the size it's shown at, so its edge is smooth
+    const px = Math.round(SIZE * Math.min(4, 2 * devicePixelRatio)); if (canvas.width !== px) { canvas.width = canvas.height = px; } gl.viewport(0, 0, px, px);
+    const m = new Float32Array(15), t = new Float32Array(15); for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) { m[i * 3 + k] = joints[i * 6 + k]; t[i * 3 + k] = joints[i * 6 + 3 + k]; }
+    const a = Math.cos(yaw), b = Math.sin(yaw), c = Math.cos(pitch), d = Math.sin(pitch); gl.uniformMatrix3fv(turn, false, [a, 0, -b, b * d, c, a * d, b * c, -d, a * c]); gl.uniform3fv(M, m); gl.uniform3fv(T, t); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+}
 
 export function hand(still) {
-  const root = document.documentElement, el = document.createElement('div'); el.className = 'hand'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<svg viewBox="0 0 64 72" width="58" height="65"><g fill="#fff" stroke="#fff">${draw(11.4)}</g><g fill="#111214" stroke="#111214">${draw(7.4)}</g></svg>`; document.body.append(el);
-  const svg = el.firstChild; let on = false, x = -99, y = 0, was = 0, lean = 0, sway = 0, seen = false, over = false, flinch = 0;
+  const root = document.documentElement, el = document.createElement('div'), canvas = document.createElement('canvas'); el.className = 'hand'; el.setAttribute('aria-hidden', 'true'); canvas.style.width = canvas.style.height = `${SIZE}px`; el.append(canvas); document.body.append(el);
+  let paint = null, broken = false; canvas.addEventListener('webglcontextlost', () => { broken = true; show(false); });      // (then it's the ordinary pointer)
+  // the joints, and the place the pointer's at, each on a spring to where the pose has it
+  const flat = (p) => [...p.f.flat(), ...p.at], now = flat(POSES.peace), speed = now.map(() => 0);
+  let on = false, x = -99, y = 0, was = [0, 0], go = [0, 0], seen = false, over = false, down = false, hit = 0, tilt = -8, zoom = 1;
   const put = () => { el.style.transform = `translate(${x}px, ${y}px)`; }, show = (yes) => { if (yes !== on) { on = yes; root.classList.toggle('has-hand', on); } };
-  addEventListener('pointermove', (e) => { seen = e.pointerType === 'mouse'; if (!seen) return show(false); x = e.clientX; y = e.clientY; const t = e.target.closest?.('a[href], button, [role="button"]'); over = !!t && !t.classList.contains('pabo'); el.classList.toggle('is-pointing', over); put(); }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => { seen = false; show(false); });
-  addEventListener('pointerdown', () => el.classList.add('is-down')); ['pointerup', 'pointercancel', 'blur'].forEach((n) => addEventListener(n, () => el.classList.remove('is-down')));
+  addEventListener('pointermove', (e) => { seen = e.pointerType === 'mouse'; if (!seen) return show(false); x = e.clientX; y = e.clientY; const t = e.target.closest?.('a[href], button, [role="button"]'); over = !!t && !t.classList.contains('pabo'); put(); }, { passive: true });
+  root.addEventListener('pointerleave', () => { seen = false; show(false); });
+  addEventListener('pointerdown', () => { down = true; }); ['pointerup', 'pointercancel', 'blur'].forEach((n) => addEventListener(n, () => { down = false; }));
   return {
     // he's got it: it jumps a little
-    caught() { if (still) return; el.classList.remove('is-caught'); void el.offsetWidth; el.classList.add('is-caught'); clearTimeout(flinch); flinch = setTimeout(() => el.classList.remove('is-caught'), 420); },
-    // every frame: is it out, and is it on him? It leans the way it's stroking
-    frame(dt, out, petting) {
-      show(out && seen); if (!on) { was = x; return; } el.classList.toggle('is-petting', petting && !over);
-      const v = (x - was) / Math.max(dt, .004); was = x; sway += (Math.max(-1, Math.min(1, v / 700)) - sway) * Math.min(1, dt * 9); const to = over || still ? 0 : sway * (petting ? 20 : 11); lean += (to - lean) * Math.min(1, dt * 14); svg.style.rotate = `${lean.toFixed(2)}deg`;
+    caught() { if (!still) hit = 1; },
+    // every frame: is it out, is it on him, and where is he ({ x, y }, or nothing)? It leans and turns the way it's going
+    frame(dt, out, petting, him) {
+      if (out && seen && !paint && !broken) try { paint = painter(canvas); } catch (e) { broken = true; console.warn('V13: no hand', e); }
+      show(out && seen && !broken); if (!on) { was = [x, y]; return; } dt = Math.min(dt, .04);
+      const near = him && Math.hypot(him.x - x, him.y - y) < 250, to = flat(POSES[over ? 'point' : petting ? 'pet' : near ? 'open' : 'peace']);
+      for (let i = 0; i < now.length; i++) { if (still) { now[i] = to[i]; continue; } for (let s = 0; s < 2; s++) { speed[i] += ((to[i] - now[i]) * 260 - speed[i] * 24) * dt / 2; now[i] += speed[i] * dt / 2; } }
+      const soft = Math.min(1, dt * 9); [x, y].forEach((p, i) => { const v = (p - was[i]) / Math.max(dt, .004); go[i] += (Math.max(-1, Math.min(1, v / 800)) - go[i]) * soft; }); was = [x, y]; hit = Math.max(0, hit - dt * 2.6);
+      const sway = over || still ? 0 : 1, kick = Math.sin(hit * Math.PI * 2) * hit; paint(now, -.22 + go[0] * .55 * sway, (petting ? .20 : .06) - go[1] * .30 * sway + kick * .5);
+      // (on him it comes in from the side, and smaller, so he's not hidden behind it)
+      const ease = still ? 1 : Math.min(1, dt * 11); tilt += ((over ? -14 : petting ? -52 : -8) - tilt) * ease; zoom += ((petting && !over ? .70 : 1) * (down ? .92 : 1) - zoom) * ease;
+      const k = SIZE / VIEW, [hx, hy] = now.slice(-2), lean = tilt + go[0] * (petting ? 18 : 12) * sway + kick * 12, size = zoom * (1 - kick * .08);
+      const ox = SIZE / 2 + hx * k, oy = SIZE / 2 - (hy - MID) * k; canvas.style.transformOrigin = `${ox}px ${oy}px`; canvas.style.transform = `translate(${-ox}px, ${-oy + kick * 7}px) rotate(${lean.toFixed(2)}deg) scale(${size.toFixed(3)})`;
     },
   };
 }
