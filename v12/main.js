@@ -2,6 +2,7 @@
 import Lenis from 'lenis';
 import { deck, RIDE } from './deck.js';
 import './cursor.js';
+import './sound.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;

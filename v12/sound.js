@@ -1,0 +1,57 @@
+// V12 · sound: quiet music for the way down, and Pabo's voice. All of it is made here, note by note, so there are no recordings and nothing to download.
+// Nothing plays until it's asked for: the music by its button, Pabo by clicking him. It goes quiet in a case study, and when the tab is away.
+const hz = (n) => 440 * 2 ** ((n - 69) / 12), pick = (a) => a[Math.floor(Math.random() * a.length)];
+const CHORDS = [[36, 55, 59, 62, 64], [33, 55, 57, 60, 64], [29, 53, 57, 60, 67], [31, 53, 57, 60, 62]], NOTES = [72, 74, 76, 79, 81, 84, 86, 88], BAR = 8;
+const noise = (ctx, s, shape = () => 1) => { const b = ctx.createBuffer(2, ctx.sampleRate * s, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * shape(i / d.length); } return b; };
+const gain = (ctx, v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; }, filter = (ctx, type, f, Q, to) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = Q; b.connect(to); return b; };
+
+// the room: everything goes through it, and some of it echoes
+export function room(ctx) {
+  const limit = ctx.createDynamicsCompressor(); limit.threshold.value = -12; limit.ratio.value = 6; limit.connect(ctx.destination);
+  const hall = ctx.createConvolver(); hall.buffer = noise(ctx, 3.6, (t) => (1 - t) ** 3.2); const wet = gain(ctx, .5, limit); hall.connect(wet);
+  const music = gain(ctx, 0, limit), pabo = gain(ctx, .6, limit); music.connect(hall); gain(ctx, .12, hall); pabo.connect(gain(ctx, .1, hall));
+  const echo = ctx.createDelay(2), back = gain(ctx, .36, echo); echo.delayTime.value = .75; echo.connect(back); echo.connect(music);
+  return { ctx, music, pabo, echo };
+}
+// one bar: a soft chord that swells and goes, a low note under it, and a few bells over it, never the same ones
+export function bar({ ctx, music, echo }, n, at) {
+  const [low, ...chord] = CHORDS[n % CHORDS.length], warm = filter(ctx, 'lowpass', 500, .4, gain(ctx, 1, music)); warm.frequency.setValueAtTime(420, at); warm.frequency.linearRampToValueAtTime(1150, at + BAR * .5); warm.frequency.linearRampToValueAtTime(420, at + BAR + 3);
+  const tone = (type, f, off, level, rise, end, to) => { const o = ctx.createOscillator(), g = gain(ctx, 0, to); o.type = type; o.frequency.value = f; o.detune.value = off; o.connect(g); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(level, at + rise); g.gain.setValueAtTime(level, at + BAR - 1); g.gain.linearRampToValueAtTime(0, at + end); o.start(at); o.stop(at + end + .1); };
+  for (const k of chord) for (const off of [-7, 6]) tone('sawtooth', hz(k), off, .028, 2.8, BAR + 3, warm); tone('sine', hz(low + 12), 0, .11, 1.6, BAR + 1.5, music);
+  for (let i = 0; i < BAR * 2; i++) if (Math.random() < (i % 4 ? .2 : .5)) {
+    const t = at + i / 2 + Math.random() * .03, f = hz(pick(NOTES)), v = .03 + Math.random() * .04;
+    for (const [m, l, d] of [[1, 1, 2.2], [2, .25, 1.1], [4.02, .1, .35]]) { const o = ctx.createOscillator(), g = gain(ctx, 0, music); g.connect(echo); o.frequency.value = f * m; o.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * l, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.start(t); o.stop(t + d + .05); }
+  }
+}
+// a voice: a buzzing throat whose pitch bends, through a mouth that opens and shuts. Times are parts of its length
+const VOICE = {
+  meow: { s: .82, pitch: [[0, 430], [.2, 690], [.45, 740], [.75, 590], [1, 400]], mouth: [[0, 380, 1500], [.16, 480, 2500], [.45, 1050, 1900], [.75, 820, 1350], [1, 420, 950]], loud: [[0, 0], [.1, .5], [.35, 1], [.7, .7], [1, 0]] },
+  ask: { s: .5, pitch: [[0, 520], [.4, 760], [1, 930]], mouth: [[0, 400, 1700], [.3, 560, 2600], [1, 980, 2100]], loud: [[0, 0], [.15, .8], [.65, .9], [1, 0]] },
+  chirp: { s: .34, trill: 27, pitch: [[0, 330], [.5, 420], [1, 640]], mouth: [[0, 380, 1400], [1, 640, 2300]], loud: [[0, 0], [.15, .8], [.7, 1], [1, 0]] },
+};
+export function voice({ ctx, pabo }, name, at = ctx.currentTime + .02, level = 1) {
+  if (name === 'purr') {
+    const s = ctx.createBufferSource(), g = gain(ctx, 0, pabo), beat = ctx.createOscillator(), depth = gain(ctx, .5, g.gain); s.buffer = noise(ctx, 2); s.connect(filter(ctx, 'bandpass', 190, .8, filter(ctx, 'lowpass', 520, .5, g))); beat.type = 'triangle'; beat.frequency.setValueAtTime(25, at); beat.frequency.setValueAtTime(22, at + .95); beat.connect(depth);
+    const e = [[0, 0], [.25, 1.7], [.8, 1.5], [.95, .5], [1.1, 1.5], [1.6, 1.3], [1.95, 0]]; for (const [t, v] of e) { g.gain.linearRampToValueAtTime(v * level * .55, at + t); depth.gain.linearRampToValueAtTime(v * level * .5, at + t); } s.start(at); beat.start(at); s.stop(at + 2); beat.stop(at + 2); return;
+  }
+  const v = VOICE[name] || VOICE.meow, size = .95 + Math.random() * .1, line = (p, list, k, m = 1) => list.forEach((l, i) => p[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](l[k] * m, at + l[0] * v.s));
+  const out = gain(ctx, 0, filter(ctx, 'lowpass', 5200, .3, pabo)), o = ctx.createOscillator(), shake = ctx.createOscillator(), breath = ctx.createBufferSource(), air = gain(ctx, .05, ctx.createGain()); o.type = 'sawtooth'; line(o.frequency, v.pitch, 1, size); line(out.gain, v.loud, 1, level * .9); breath.buffer = noise(ctx, 1);
+  shake.frequency.value = v.trill || 7; shake.connect(gain(ctx, v.trill ? .45 : 9, v.trill ? out.gain : o.frequency));
+  const mouth = [[1, 1, 5], [2, .55, 8]].map(([k, l, Q]) => { const f = filter(ctx, 'bandpass', 800, Q, gain(ctx, l, out)); line(f.frequency, v.mouth, k); return f; }); mouth.push(filter(ctx, 'bandpass', 3400, 6, gain(ctx, .16, out)), filter(ctx, 'lowpass', 700, .5, gain(ctx, .16, out)));
+  breath.connect(air); for (const f of mouth) { o.connect(f); air.connect(f); } for (const n of [o, shake, breath]) { n.start(at); n.stop(at + v.s + .05); }
+}
+
+let R = null, on = false, n = 0, next = 0, timer = 0; const open = () => { R ||= room(new (window.AudioContext || window.webkitAudioContext)()); if (R.ctx.state !== 'running') R.ctx.resume(); return R; };
+// Pabo, by himself, whether or not there's music: it's he who was clicked
+export const meow = (name, level) => { try { voice(open(), name, undefined, level); } catch (e) { console.warn('V12: no sound', e); } };
+export const playing = () => on;
+
+const button = document.querySelector('.sound'), drawer = document.querySelector('.drawer');
+if (button && (window.AudioContext || window.webkitAudioContext)) {
+  const fade = (to, s) => { const g = R.music.gain, t = R.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, s / 3); }, level = () => (on && drawer?.hidden !== false ? .62 : 0);
+  const ahead = () => { if (next < R.ctx.currentTime) next = R.ctx.currentTime + .08; while (next < R.ctx.currentTime + 2.5) { bar(R, n++, next); next += BAR; } };
+  const set = (now) => { on = now; button.setAttribute('aria-pressed', on); button.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'; if (on) { open(); ahead(); clearInterval(timer); timer = setInterval(ahead, 1000); } else clearInterval(timer); fade(level(), on ? 2.2 : .5); };
+  button.addEventListener('click', () => set(!on)); button.hidden = false;
+  if (drawer) new MutationObserver(() => { if (R) fade(level(), 1.2); }).observe(drawer, { attributes: true, attributeFilter: ['hidden'] });
+  document.addEventListener('visibilitychange', () => { if (!R) return; if (document.hidden) R.ctx.suspend(); else if (on) R.ctx.resume(); });
+}

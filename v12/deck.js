@@ -14,6 +14,7 @@ import { caseView } from './case.js';
 import { clouds } from './clouds.js';
 import { hey, TALK } from './hey.js';
 import { glass } from './glass.js';
+import { meow } from './sound.js';
 import { bubble } from './bubble.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -240,12 +241,12 @@ export function deck({ reduce, fine, seek }) {
   document.querySelectorAll('.glass').forEach(glass); if (!reduce) document.querySelectorAll('.glass').forEach((a) => { a.addEventListener('pointerenter', () => a.classList.add('is-jiggling')); a.addEventListener('animationend', () => a.classList.remove('is-jiggling')); });
   // press the line at the bottom right, and down we go to the work
   const ride = part('.hero__ride'); ride.addEventListener('click', () => seek(STOPS[2][0], { duration: 2.2 }));
-  const cat = end.querySelector('.pabo'), LINES = ['Meow', 'Treats first', 'Purrr', 'Can’t stop, very busy']; let line = 0, hush = 0; const purr = bubble(reduce);
+  const cat = end.querySelector('.pabo'), LINES = [['Meow', 'meow'], ['Treats first', 'ask'], ['Purrr', 'purr'], ['Can’t stop, very busy', 'chirp']]; let line = 0, hush = 0; const purr = bubble(reduce);
   // Pabo comes after the pointer, wherever it goes on the ground. A finger has none: tap the grass, and that's where he goes, for a while. Click him, and he stops and says something
   let tapped = 0; const lure = (e) => { const r = e && there && on && !view.covers() && field.getBoundingClientRect(); grass?.lure(r ? { x: e.clientX - r.left, y: e.clientY - r.top } : null); };
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') lure(e); }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => lure(null)); addEventListener('blur', () => lure(null));
   addEventListener('click', (e) => { if ((e.pointerType ? e.pointerType === 'mouse' : fine) || !there || e.target.closest('a, button')) return; clearTimeout(tapped); lure(e); tapped = setTimeout(lure, 9000); });
-  cat.addEventListener('click', (e) => { e.stopPropagation(); grass?.poke(); purr.show(true, LINES[line++ % LINES.length]); hush = performance.now() + 1700; });
+  cat.addEventListener('click', (e) => { e.stopPropagation(); grass?.poke(); const [words, sound] = LINES[line++ % LINES.length]; purr.show(true, words); meow(sound); hush = performance.now() + 1700; });
   function flight(dt, s) {
     const root = document.documentElement.classList;
     // in from the left, by itself; a scroll hurries it along

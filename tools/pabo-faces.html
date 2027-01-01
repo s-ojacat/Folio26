@@ -1,0 +1,6 @@
+<!doctype html><!-- Pabo's reactions, big, to check them. ?at=1.2 freezes them all at that second. Not published -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pabo’s reactions</title><link rel="stylesheet" href="../v12/cursor.css">
+<style>body{margin:0;min-height:100vh;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px;align-content:center;padding:30px;box-sizing:border-box;background:#6b9fe2;font:500 20px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;color:#fff}.pf{width:100%;max-width:260px;height:auto;margin:0 auto 18px;outline:6px solid #fff}</style>
+<script type="module">import { FACE } from '../v12/cursor.js';
+[['count','See it all add up'],['sniff','See what’s brewing'],['dress','Explore the look'],['peep','Zee5 is up next']].forEach(([d,t])=>{const e=document.createElement('div');e.innerHTML=FACE+t;e.querySelector('.pf').dataset.does=d;document.body.append(e)});
+window.at=(s)=>document.getAnimations().forEach((a)=>{a.pause();a.currentTime=s*1000});const s=new URLSearchParams(location.search).get('at');if(s)at(+s);</script></html>
