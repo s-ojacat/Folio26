@@ -75,13 +75,15 @@
 @media (hover: hover) and (pointer: fine) { .glass:hover:not(:active) { scale: 1.035; } }
 .glass.is-jiggling { animation: jiggle 760ms linear; }
 /* "Let's talk" and the resume, at the bottom of the screen all the way down (from ../v8/style.css) */
-/* sound.js: SOUND[·], small, in pixels. The dot's there while it's on, and breathes with the music; the brackets are empty when it's off */
+/* sound.js: four lines and SOUND, small, in pixels. The lines move while there's music. When it's off they're four still dots, and the word steps back */
 .sound { position: fixed; z-index: 41; right: clamp(4px, 1.4vw, 28px); top: clamp(4px, 1.3vw, 24px); display: block; padding: 14px 12px; border: 0; background: none; color: #fff; cursor: pointer; transition: opacity 200ms ease; -webkit-tap-highlight-color: transparent; } .sound[hidden] { display: none; } .sound svg { display: block; fill: currentColor; shape-rendering: crispEdges; }
 @media (hover: hover) { .sound:hover { opacity: .7; } } .sound:active { opacity: .5; } .sound:focus-visible { outline: 1px solid currentColor; outline-offset: -6px; }
-.sound__dot { opacity: 0; } .sound[aria-pressed="true"] .sound__dot { opacity: 1; animation: dot 1.58s ease-in-out infinite; }
-.sound .sound__cue { position: absolute; right: calc(100% - 12px); top: 14px; margin-right: 2px; opacity: 0; transition: opacity 500ms ease; pointer-events: none; } .sound.is-waiting .sound__cue { opacity: 1; animation: cue 2.4s ease-in-out infinite; } @keyframes cue { 50% { opacity: .45; } }
- @keyframes dot { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .sound[aria-pressed="true"] .sound__dot, .sound.is-waiting .sound__cue { animation: none; } }
+.sound svg { overflow: visible; transition: opacity 300ms ease; } .sound[aria-pressed="false"]:not(.is-waiting) > svg:not(.sound__cue) { opacity: .8; }
+.sound__bars { opacity: 1; transition: opacity 260ms ease 120ms; } .sound.is-waiting .sound__bars { opacity: 0; transition: none; }
+.sound rect { transform-box: fill-box; transform-origin: center; transform: scaleY(.143); transition: transform 300ms ease; } .sound[aria-pressed="true"] rect { animation: bars 1.1s ease-in-out infinite alternate; } .sound rect:nth-child(2) { animation-delay: -.7s !important; } .sound rect:nth-child(3) { animation-delay: -1.5s !important; } .sound rect:nth-child(4) { animation-delay: -.35s !important; } @keyframes bars { 0% { transform: scaleY(.28); } 45% { transform: scaleY(1); } 70% { transform: scaleY(.5); } 100% { transform: scaleY(.85); } }
+.sound .sound__cue { position: absolute; right: calc(100% - 28.5px); top: 14px; margin-right: 2px; opacity: 0; transition: opacity 120ms ease; pointer-events: none; } .sound.is-waiting .sound__cue { opacity: 1; animation: cue 2.4s ease-in-out infinite; } @keyframes cue { 50% { opacity: .45; } }
+ 
+@media (prefers-reduced-motion: reduce) { .sound[aria-pressed="true"] rect, .sound.is-waiting .sound__cue { animation: none; } .sound[aria-pressed="true"] rect { transform: scaleY(.8); } }
 .talks { position: fixed; z-index: 41; left: 50%; bottom: clamp(18px, 3.6vh, 40px); translate: -50% 0; display: flex; gap: 10px; pointer-events: none; } .talks .talk { position: relative; left: auto; bottom: auto; translate: none; pointer-events: auto; }
 .talk.glass { transition: scale 320ms cubic-bezier(.23, 1, .32, 1), opacity 350ms ease, visibility 350ms; }
 /* pressed a touch flat, and it settles */

@@ -146,7 +146,7 @@ if (button && (window.AudioContext || window.webkitAudioContext)) {
   {
     const touch = matchMedia('(hover: none)').matches; button.insertAdjacentHTML('afterbegin', cue(touch ? 'TAP FOR ' : 'CLICK FOR ')); button.classList.add('is-waiting'); button.setAttribute('aria-label', `${touch ? 'Tap' : 'Click'} anywhere for sound`);      // (nothing says it's on until it is)
     FIRST.forEach((n) => addEventListener(n, wake, true));
-    try { const { ctx } = open(), go = () => ctx.state === 'running' && wake(); ctx.addEventListener('statechange', go); go(); } catch (e) { console.warn('V12: no sound', e); }
+    try { const { ctx } = open(), go = () => ctx.state === 'running' && wake(); ctx.addEventListener('statechange', go); document.addEventListener('visibilitychange', () => { if (waiting && !document.hidden) { ctx.resume(); go(); } }); go(); } catch (e) { console.warn('V12: no sound', e); }
   }
   // (if that first click was on this very button, it has just started the sound, so it doesn't also turn it off)
   button.addEventListener('click', () => { if (woke && performance.now() - woke < 800) { woke = 0; return; } set(!on); }); button.hidden = false;
