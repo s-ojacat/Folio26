@@ -43,42 +43,72 @@ function along(ch, family) {
 }
 const maps = {};
 
-// gets some lines ready, and gives back { write, hide }. write({ time, pace }) writes them, one after the other; hide() takes the ink away again
-export async function pen(lines) {
+// soft patches, 0 to 1 (x and y in ems)
+const spot = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }, bend = (t) => t * t * (3 - 2 * t);
+const patch = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = bend(x - i), v = bend(y - j); return (spot(i, j) * (1 - u) + spot(i + 1, j) * u) * (1 - v) + (spot(i, j + 1) * (1 - u) + spot(i + 1, j + 1) * u) * v; };
+const cloud = (x, y) => Math.max(0, Math.min(1, (patch(x * 7, y * 7) * .6 + patch(x * 19 + 9, y * 19) * .3 + patch(x * 60, y * 60 + 5) * .1 - .2) / .6));
+
+// the ways it can be written. Each gives every letter when it begins and how long it takes, in seconds. A letter knows its word, whether it's a capital, and how far the pen goes in it
+const out = (pow) => (d) => 1 - (1 - Math.min(1, d)) ** (1 / pow), sum = (all) => all.reduce((n, l) => Math.max(n, l.at + l.far), 0);      // (out: how far into the time we are when that much is done, if it starts quick and settles)
+const even = (d) => d < .918 ? d / 1.08 : 1 - .15 * ((1 - Math.min(1, d)) / .082) ** .625;
+const inTurn = (all, time, ease) => { const end = sum(all); for (const l of all) l.when = (d) => ease((l.at + d * l.far) / end) * time; };
+export const WAYS = {
+  now: ['Now', (all, short) => inTurn(all, short ? 2 : 2.5, even)],
+  swift: ['Swift', (all, short) => inTurn(all, short ? 1 : 1.25, out(1.5))],      // one quick signature, which settles at the end
+  together: ['Together', (all) => { const words = Map.groupBy ? [...Map.groupBy(all, (l) => l.word).values()] : [...new Set(all.map((l) => l.word))].map((w) => all.filter((l) => l.word === w));
+    words.forEach((w, i) => { const from = w[0].at, far = sum(w) - from, time = Math.min(1.1, .3 + far / EM * .09), wait = i * .09; for (const l of w) l.when = (d) => wait + out(1.4)((l.at - from + d * l.far) / far) * time; }); }],      // every word at once
+  ripple: ['Ripple', (all) => all.forEach((l, i) => { const time = l.cap ? .75 : .45; l.when = (d) => i * .05 + out(1.6)(d) * time; })],      // every letter begins before the last is done
+  capitals: ['Capitals first', (all) => { let n = 0; for (const l of all) { if (l.cap) n = 0; else n++; const from = l.cap ? 0 : .34 + n * .045, time = l.cap ? .8 : .34; l.when = (d) => from + out(1.5)(d) * time; } }],      // the big letters with a flourish, and the small ones run in after them
+  dissolve: ['Dissolve', null, { soft: .32, when: (x, y, along) => along * .35 + cloud(x, y) * .7 }],      // no pen: it gathers in soft patches, like the cloud above it, from left to right
+};
+
+// gets some lines ready, and gives back { write, hide, way }. write({ pace }) writes them; hide() takes the ink away again; way(name) picks how
+export async function pen(lines, how = 'now') {
   await document.fonts.load('100px "Sloop Script"'); const probe = document.createElement('canvas').getContext('2d'); if (!('letterSpacing' in probe)) throw new Error('no letter spacing');
-  const sheets = []; let clock = 0;
+  const sheets = [], letters = []; let clock = 0, words = 0;
   for (const p of lines) {
     const text = document.createElement('span'); text.className = 'pen__text'; text.append(...p.childNodes); p.append(text);
     const box = p.getBoundingClientRect(), k = box.width / p.offsetWidth, r = k * Math.min(devicePixelRatio, 2), c = Object.assign(document.createElement('canvas'), { className: 'pen', width: Math.round(p.offsetWidth * r), height: Math.round(p.offsetHeight * r) }), g = c.getContext('2d', { willReadFrequently: true });
-    g.fillStyle = g.strokeStyle = getComputedStyle(p).color; g.lineJoin = 'round'; const when = new Float32Array(c.width * c.height).fill(Infinity), nodes = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+    g.fillStyle = g.strokeStyle = getComputedStyle(p).color; g.lineJoin = 'round'; const when = new Float32Array(c.width * c.height).fill(Infinity), of = new Uint8Array(when.length), nodes = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
     while (nodes.nextNode()) {
-      const node = nodes.currentNode, word = node.data.trim(); if (!word) continue; const range = document.createRange(), at = node.data.indexOf(word); range.setStart(node, at); range.setEnd(node, at + word.length);
+      const node = nodes.currentNode, word = node.data.trim(); if (!word) continue; words++; const range = document.createRange(), at = node.data.indexOf(word); range.setStart(node, at); range.setEnd(node, at + word.length);
       const q = range.getBoundingClientRect(), s = getComputedStyle(node.parentElement), em = parseFloat(s.fontSize) * r, family = s.fontFamily; g.font = `${em}px ${family}`; g.letterSpacing = `${parseFloat(s.letterSpacing) * r || 0}px`;
       // (a word that's turned is measured as if it weren't, and turned on the canvas, round where its line begins)
       const host = node.parentElement, turn = parseFloat(s.rotate) * Math.PI / 180 || 0, cos = Math.cos(turn), sin = Math.sin(turn), x = turn ? host.offsetLeft * r : (q.left - box.left) / k * r, y = turn ? (host.offsetTop + parseFloat(s.transformOrigin.split(' ')[1])) * r : (q.top - box.top) / k * r + g.measureText(word).fontBoundingBoxAscent;
       g.save(); g.translate(x, y); g.rotate(turn); g.translate(-x, -y); g.fillText(word, x, y); g.lineWidth = parseFloat(s.webkitTextStrokeWidth) * r || .1; g.strokeText(word, x, y); g.restore();
       for (let n = 0; n < word.length; n++) {
-        const ch = word[n]; if (ch === ' ') { clock += EM * .12; continue; }
-        const m = (maps[ch] ||= along(ch, family)), z = EM / em, left = x + g.measureText(word.slice(0, n)).width, slow = turn ? .5 : 1;      // (small writing doesn't take as long)
+        const ch = word[n]; if (ch === ' ') { clock += EM * .12; words++; continue; }
+        const m = (maps[ch] ||= along(ch, family)), z = EM / em, left = x + g.measureText(word.slice(0, n)).width, slow = turn ? .5 : 1, me = letters.push({ word: words, cap: !turn && ch !== ch.toLowerCase(), at: clock, far: m.far * slow }) - 1;      // (small writing doesn't take as long)
         const more = turn ? m.w / z : 0, x0 = Math.max(0, Math.floor(left - m.pad / z - more)), x1 = Math.min(c.width, left + (m.w - m.pad) / z + more), y0 = Math.max(0, Math.floor(y - m.base / z - more)), y1 = Math.min(c.height, y + (m.h - m.base) / z + more);
-        for (let v = y0; v < y1; v++) for (let u = x0; u < x1; u++) { const p = (u - x) * cos + (v - y) * sin + x, o = (v - y) * cos - (u - x) * sin + y, a = Math.round((p - left) * z + m.pad), b = Math.round((o - y) * z + m.base); if (a < 0 || b < 0 || a >= m.w || b >= m.h) continue; const t = clock + m.d[b * m.w + a] * slow, i = v * c.width + u; if (t < when[i]) when[i] = t; }
+        for (let v = y0; v < y1; v++) for (let u = x0; u < x1; u++) { const p = (u - x) * cos + (v - y) * sin + x, o = (v - y) * cos - (u - x) * sin + y, a = Math.round((p - left) * z + m.pad), b = Math.round((o - y) * z + m.base); if (a < 0 || b < 0 || a >= m.w || b >= m.h) continue; const t = clock + m.d[b * m.w + a] * slow, i = v * c.width + u; if (t < when[i]) { when[i] = t; of[i] = me; } }
         clock += m.far * slow * .9; await rest();      // (the next letter starts just as this one's done)
       }
     }
     p.append(c); p.classList.add('is-writing');
-    const img = g.getImageData(0, 0, c.width, c.height), full = new Uint8Array(when.length), order = []; for (let i = 0; i < full.length; i++) if ((full[i] = img.data[i * 4 + 3])) { if (when[i] === Infinity) when[i] = clock; order.push(i); img.data[i * 4 + 3] = 0; }
-    order.sort((a, b) => when[a] - when[b]); sheets.push({ p, c, g, when, img, full, order: Uint32Array.from(order), from: 0 }); g.putImageData(img, 0, 0); await rest();
+    const img = g.getImageData(0, 0, c.width, c.height), full = new Uint8Array(when.length), ink = []; for (let i = 0; i < full.length; i++) if ((full[i] = img.data[i * 4 + 3])) { if (when[i] === Infinity) { when[i] = clock; of[i] = letters.length - 1; } ink.push(i); img.data[i * 4 + 3] = 0; }
+    sheets.push({ p, c, g, em: parseFloat(getComputedStyle(p).fontSize) * r, when, of, img, full, ink: Uint32Array.from(ink), order: new Uint32Array(ink.length), at: new Float32Array(ink.length), from: 0 }); g.putImageData(img, 0, 0); await rest();
   }
-  const last = clock, soft = EM * .09; let run = 0;
-  const hide = () => { run++; for (const s of sheets) { for (const j of s.order) s.img.data[j * 4 + 3] = 0; s.from = 0; s.g.putImageData(s.img, 0, 0); s.p.classList.add('is-writing'); } };
-  const write = ({ time = 2.4, pace = () => 1 } = {}) => new Promise((done) => {
-    const mine = ++run; let u = 0, was = 0; const frame = (now) => {
-      if (mine !== run) return; u = Math.min(1, u + (was ? Math.min(.05, (now - was) / 1000) : 0) * pace() / time); was = now; const t = (u < .85 ? u * 1.08 : 1 - .082 * ((1 - u) / .15) ** 1.6) * (last + soft * 2);
+  // works out when every bit of ink comes in, and puts them in that order
+  let total = 0, run = 0, soft = .035; const STEPS = 2048;
+  const way = (name) => {
+    const [, each, bits] = WAYS[name in WAYS ? name : 'now']; soft = bits?.soft ?? .035; each?.(letters, lines.length === 1); const table = bits ? [] : letters.map((l) => Float32Array.from({ length: 257 }, (_, i) => l.when(i / 256))); total = (bits ? 1.05 : Math.max(...table.map((t) => t[256]))) + soft;
+    for (const s of sheets) {
+      const n = s.ink.length, t = new Float32Array(n), count = new Uint32Array(STEPS + 2), slot = (x) => Math.min(STEPS, (x / total * STEPS) | 0);
+      for (let i = 0; i < n; i++) { const j = s.ink[i], l = letters[s.of[j]]; t[i] = bits ? bits.when((j % s.c.width) / s.em, ((j / s.c.width) | 0) / s.em, (j % s.c.width) / s.c.width) : table[s.of[j]][Math.max(0, Math.min(256, Math.round((s.when[j] - l.at) / l.far * 256)))]; count[slot(t[i]) + 1]++; }
+      for (let i = 1; i < count.length; i++) count[i] += count[i - 1];
+      for (let i = 0; i < n; i++) { const k = count[slot(t[i])]++; s.order[k] = s.ink[i]; s.at[k] = t[i]; }
+    }
+  };
+  way(how);
+  const hide = () => { run++; for (const s of sheets) { for (const j of s.ink) s.img.data[j * 4 + 3] = 0; s.from = 0; s.g.putImageData(s.img, 0, 0); s.p.classList.add('is-writing'); } };
+  const write = ({ pace = () => 1 } = {}) => new Promise((done) => {
+    const mine = ++run; let t = 0, was = 0; const frame = (now) => {
+      if (mine !== run) return; t += (was ? Math.min(.05, (now - was) / 1000) : 0) * pace(); was = now; const end = t >= total;
       for (const s of sheets) { const W = s.c.width; let i = s.from, l = W, r = -1, o = s.c.height, b = -1;
-        for (; i < s.order.length; i++) { const j = s.order[i], a = u === 1 ? 1 : (t - s.when[j]) / soft; if (a <= 0) break; s.img.data[j * 4 + 3] = s.full[j] * Math.min(1, a); if (a >= 1 && i === s.from) s.from++; const x = j % W, y = (j / W) | 0; if (x < l) l = x; if (x > r) r = x; if (y < o) o = y; if (y > b) b = y; }
+        for (; i < s.order.length; i++) { const j = s.order[i], a = end ? 1 : (t - s.at[i]) / soft; if (a <= 0) break; s.img.data[j * 4 + 3] = s.full[j] * Math.min(1, a); if (a >= 1 && i === s.from) s.from++; const x = j % W, y = (j / W) | 0; if (x < l) l = x; if (x > r) r = x; if (y < o) o = y; if (y > b) b = y; }
         if (r >= 0) s.g.putImageData(s.img, 0, 0, l, o, r - l + 1, b - o + 1); }
-      if (u < 1) requestAnimationFrame(frame); else { sheets.forEach(({ p }) => p.classList.remove('is-writing')); done(); }
+      if (!end) requestAnimationFrame(frame); else { sheets.forEach(({ p }) => p.classList.remove('is-writing')); done(); }
     }; requestAnimationFrame(frame);
   });
-  return { write, hide };
+  return { write, hide, way };
 }
