@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>V12 · bakes the clouds for field.js</title>
+<!-- Too slow to draw live, so they're drawn once here. Open it, and each picture is POSTed to /save/<name>.png (then made into webp in ../assets).
+     sky: laid out by angle, across is x/z from -.8 to .8, up is y/z from -.06 to .24. puff: a loose cloud, to fly past. -->
+<body style="background:#6aa6ea;margin:0"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const NOISE = `
+  float hs(vec2 p){ p = fract(p*vec2(123.34,345.45)); p += dot(p,p+34.345); return fract(p.x*p.y); }
+  float h3(vec3 p){ p = fract(p*.3183099+.1); p *= 17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+  vec3 nd(vec2 x){ vec2 i=floor(x), f=fract(x), u=f*f*f*(f*(f*6.-15.)+10.), du=30.*f*f*(f*(f-2.)+1.); float a=hs(i),b=hs(i+vec2(1,0)),c=hs(i+vec2(0,1)),d=hs(i+vec2(1,1)); return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+d)*u.x*u.y, du*(vec2(b-a,c-a)+(a-b-c+d)*u.yx)); }
+  float n3(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
+const CLOUD = (blobs) => `${NOISE}
+  float blob(vec3 p, vec2 c, vec2 r, float z){ vec3 q = (p-vec3(c,z))/vec3(r,r.x*.7); return 1.-dot(q,q); }
+  vec3 h33(vec3 p){ return vec3(h3(p), h3(p+17.3), h3(p+41.7)); }
+  float ball(vec3 x){ vec3 i = floor(x), f = x-i; float d = 9.; for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) for (int c = -1; c < 2; c++) { vec3 g = vec3(a,b,c), r = g+.15+.7*h33(i+g)-f; d = min(d, dot(r,r)); } return 1.-sqrt(d); }
+  float den(vec3 p, int oct){
+    float s = -1.; ${blobs.map(([x, y, a, b, z = 0]) => `s = max(s, blob(p, vec2(${x.toFixed(3)},${y.toFixed(3)}), vec2(${a.toFixed(3)},${b.toFixed(3)}), ${z.toFixed(3)}));`).join(' ')}
+    if (s < -.75) return 0.;
+    vec3 q = p*17.+vec3(3.1,1.7,9.2); q += .35*(n3(q*1.3)-.5); float f = .56*ball(q); q = q*2.1+3.7; f += .29*ball(q); if (oct > 2) { q = q*2.1+1.9; f += .15*ball(q); } else f += .07; if (oct > 3) { q = q*2.2+5.3; f += .08*ball(q)-.03; f += .05*(n3(q*2.1)-.5); }
+    return clamp((s*.55 + (f-.50)*1.9)*5., 0., 1.);
+  }
+  vec4 look(vec2 az){
+    vec3 sun = normalize(vec3(-.66,.60,-.46)); vec3 acc = vec3(0.); float T = 1., j = hs(az*4111.)*.0045;
+    for (int i = 0; i < 80; i++) {
+      vec3 p = vec3(az, -.18+float(i)*.0045+j); float d = den(p,4);
+      if (d > .01) { float l = 0.; for (int k = 1; k < 7; k++) { float h = float(k); l += den(p+sun*(.004*h+.0022*h*h), k < 3 ? 3 : 2)*(.6+.35*h); }
+        float b = exp(-l*.42), b2 = exp(-l*.10); vec3 c = mix(vec3(.55,.64,.86), vec3(.75,.81,.94), b2) + vec3(.24,.19,.08)*b; c *= .93+.07*smoothstep(-.02,.14,p.y);
+        float o = 1.-exp(-d*1.1); acc += T*o*c; T *= 1.-o; if (T < .01) break; }
+    }
+    float a = 1.-T; return vec4(min(acc/max(a,.001), vec3(1.)), a);
+  }`;
+const SKY = [[-.10, -.01, .17, .072], [.02, .0, .12, .060, .03], [.12, -.005, .14, .078, -.02], [-.26, .0, .14, .082], [.27, .0, .13, .088, .02], [-.44, .02, .17, .125], [-.38, .05, .09, .085, -.03], [-.60, .03, .20, .165], [-.52, .10, .09, .075, -.02], [-.74, .02, .16, .13], [.43, .02, .16, .135], [.37, .06, .075, .065, -.03], [.58, .04, .19, .170], [.51, .12, .085, .070, -.02], [.73, .02, .17, .15]];
+const PUFF = [[-.02, .09, .19, .055], [-.09, .105, .11, .060, -.02], [.06, .11, .12, .070], [.14, .09, .10, .042], [-.17, .085, .08, .034]];
+const post = (cv, name) => new Promise((r) => cv.toBlob((b) => fetch(`/save/${name}.png`, { method: 'POST', body: b }).then(r)));
+async function bake(name, w, h, x0, x1, y0, y1, fn, aa) {
+  const cv = document.createElement('canvas'), g = new THREE.WebGLRenderer({ canvas: cv, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true }); g.setSize(w, h, false); g.autoClear = false; g.setClearColor(0, 0); g.clear();
+  const m = new THREE.ShaderMaterial({ transparent: false, blending: THREE.NoBlending, vertexShader: 'void main(){ gl_Position = vec4(position.xy,0.,1.); }', fragmentShader: `precision highp float; ${fn}
+    void main(){ vec4 s = vec4(0.); for (int i = 0; i < ${aa}; i++) for (int j = 0; j < ${aa}; j++) { vec2 u = (gl_FragCoord.xy-.5+(vec2(i,j)+.5)/${aa}.)/vec2(${w}.,${h}.); vec4 c = look(vec2(mix(${x0.toFixed(4)},${x1.toFixed(4)},u.x), mix(${y0.toFixed(4)},${y1.toFixed(4)},u.y))); s += vec4(c.rgb*c.a, c.a); } s /= ${aa * aa}.; gl_FragColor = vec4(s.rgb/max(s.a,.0001), s.a); }` });
+  const sc = new THREE.Scene(), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; sc.add(q); g.setScissorTest(true);
+  for (let y = 0; y < h; y += 128) for (let x = 0; x < w; x += 256) { g.setScissor(x, y, 256, 128); g.render(sc, new THREE.Camera()); g.getContext().finish(); await new Promise((r) => setTimeout(r)); }
+  document.body.append(cv); cv.style.cssText = 'display:block;width:100%'; await post(cv, name);
+}
+const only = new URLSearchParams(location.search).get('only');
+if (!only || only === 'sky') await bake('sky', 2560, 480, -.8, .8, -.06, .24, CLOUD(SKY), 1);
+if (!only || only === 'puff') await bake('puff', 1200, 520, -.33, .33, -.043, .243, CLOUD(PUFF), 1);
+document.title = 'done'; await fetch('/save/done', { method: 'POST', body: '1' });
+</script>

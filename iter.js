@@ -15,6 +15,7 @@
     { id: 'v10', label: 'V10', note: 'Skydive', href: '/v10/' },
     { id: 'v11', label: 'V11', note: 'Window seat', href: '/v11/' },
     { id: 'v12', label: 'V12', note: 'Altitude', href: '/v12/' },
+    { id: 'v13', label: 'V13', note: 'Script', href: '/v13/' },
   ];
   const here = (ITERS.find((it) => it.href !== '/' && location.pathname.startsWith(it.href)) || ITERS[0]).id;
 

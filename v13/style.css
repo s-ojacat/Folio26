@@ -1,0 +1,231 @@
+/* V13 · V12, with the name and "Like my work?" in script, and the meadow lower down. V12 · 30,000 ft, the way down, and the hill we land on (from ../v11/style.css). The cards and the intro are V9's (../v9/style.css) */
+.ride { overflow: clip; }
+[data-wait] .world::after { background: linear-gradient(#3a7ac8, #6faee4); }
+/* subtext, buttons (the intro is in --sans, like the headlines): Lab Grotesque (Letters from Sweden). Headlines stay in --sans.
+   There's no web licence yet, so only a copy installed on the computer is used, and Helvetica otherwise. With the licence: add url("assets/…woff2") to each src */
+@font-face { font-family: "Lab Grotesque"; font-weight: 400; src: local("Lab Grotesque Regular"), local("LabGrotesque-Regular"), local("Lab Grotesque"); }
+@font-face { font-family: "Lab Grotesque"; font-weight: 500; src: local("Lab Grotesque Medium"), local("LabGrotesque-Medium"); }
+@font-face { font-family: "Lab Grotesque"; font-weight: 700; src: local("Lab Grotesque Bold"), local("LabGrotesque-Bold"); }
+:root { --body: "Lab Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.ride__sky, .story__blue { -webkit-mask: none; mask: none; }      /* the clouds go all the way to the top */
+
+/* HEY THERE in cloud, behind her head, and under it the name, in the headline font, as far from her on one side as on the other, and just behind her arms (deck.js moves it with her) */
+/* in script, big enough for its loops to run up into the cloud, which thins out into the sky down there so the name stays clear. (Sloop Script has no web licence yet: this version is only for looking at here) */
+@font-face { font-family: "Sloop Script"; src: url("../v2/fonts/sloop-script.ttf") format("truetype"); font-display: block; }
+.stage__name { top: 458px; font: 400 198px/1 "Sloop Script", cursive; letter-spacing: -.012em; color: #fff; white-space: nowrap;
+  padding: .3em 1.3em .45em; margin: -.3em -1.3em -.45em; -webkit-text-stroke: .007em #fff; -webkit-mask: linear-gradient(#000 28%, rgba(0, 0, 0, .62) 62%); mask: linear-gradient(#000 28%, rgba(0, 0, 0, .62) 62%); }      /* white at the top, and the sky comes through further down. (the padding is for its loops: they go far outside the line) */
+.stage__hey { -webkit-mask: linear-gradient(#000 46%, rgba(0, 0, 0, .34) 76%); mask: linear-gradient(#000 46%, rgba(0, 0, 0, .34) 76%); }
+.stage__name--first { left: auto; right: 1004px; } .stage__name small { margin-right: -.1em; font-size: .34em; letter-spacing: .01em; -webkit-text-stroke-width: .014em; } .stage__name--last { left: 1016px; right: auto; }
+.ride .stage__hey { left: 112px; top: 47px; width: 1716px; height: 585px; will-change: transform; }
+.stage__egg { position: absolute; left: 536px; top: 343px; width: 868px; height: 627px; will-change: transform; } .stage__egg > * { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .stage__egg > .is-on { opacity: 1; } .stage__egg > .stage__hop { z-index: 1; inset: 2% 27% 20% 26%; width: auto; height: auto; padding: 0; border: 0; background: none; opacity: 1; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; } .stage__hop:focus-visible { outline: 2px solid #fff; border-radius: 24px; }
+/* on the way up there's only the egg. The words slide out from it once it's up there */
+.ride .hero__ride { top: auto; bottom: 8%; white-space: nowrap; color: #fff; font-stretch: 125%; letter-spacing: -.06em; }
+.stage__name, .hero__ride { transition: opacity 600ms ease-out 120ms, translate 900ms cubic-bezier(.23, 1, .32, 1) 120ms; } .hero__ride { transition-delay: 320ms; }
+:is([data-wait], .is-climbing) :is(.stage__name, .hero__ride) { opacity: 0; transition-duration: 0s; transition-delay: 0s; } .is-climbing .hero__ride { pointer-events: none; } :is([data-wait], .is-climbing) .hero__ride { translate: 0 18px; }
+:is([data-wait], .is-climbing) .stage__name--first { translate: 90px 0; } :is([data-wait], .is-climbing) .stage__name--last { translate: -90px 0; }
+
+/* the intro: clear of the egg above it and the altitude on the right */
+.story { left: 11vw; right: 11vw; top: 53%; font-size: min(3.4vw, 5.6vh); letter-spacing: -.06em; }
+
+/* the cards are frosted glass: the sky shows through, blurred, with light along the rim */
+.card__front, .card__back {
+  color: #fff; background: linear-gradient(160deg, rgba(255, 255, 255, .30), rgba(255, 255, 255, .15) 45%, rgba(255, 255, 255, .20));
+  -webkit-backdrop-filter: blur(22px) saturate(1.05); backdrop-filter: blur(22px) saturate(1.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 1.5px 1px rgba(255, 255, 255, .28), 0 18px 40px -14px rgba(10, 32, 78, .42);
+}
+.card__metric span { opacity: 1; font-family: var(--body); font-stretch: 100%; font-size: 5.2cqw; letter-spacing: -.02em; }
+.card__words p { font-family: var(--body); font-stretch: 100%; font-size: clamp(15px, calc(var(--cw) * .043), 23px); font-weight: 400; letter-spacing: -.01em; }
+
+/* ── how high we are: a line with a stop for each part, and a marker that rides down it ── */
+.alt { --a: 0; position: absolute; z-index: 8; right: clamp(18px, 2vw, 34px); top: 38%; height: 40%; width: 12px; color: #fff; pointer-events: none; transition: opacity 400ms ease; }
+.alt::before { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 1.5px; background: rgba(255, 255, 255, .45); }
+.alt button { all: unset; position: absolute; right: -8px; top: calc((1 - var(--at)) * 100%); width: 28px; height: 28px; margin-top: -14px; cursor: pointer; pointer-events: auto; }
+.alt button::before { content: ""; position: absolute; right: 8px; top: 13px; width: 7px; height: 1.5px; background: #fff; transition: width 200ms ease; }
+@media (hover: hover) and (pointer: fine) { .alt button:hover::before { width: 14px; } } .alt button:focus-visible { outline: 2px solid #fff; border-radius: 6px; }
+.alt__now { position: absolute; right: 0; top: calc((1 - var(--a)) * 100%); margin: 0 26px 0 0; padding: 7px 12px 8px; border-radius: 12px; background: rgba(24, 58, 112, .42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); translate: 0 -50%; text-align: right; white-space: nowrap; font: 500 clamp(12px, .95vw, 16px)/1.2 var(--body); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.alt__now::before { content: ""; position: absolute; right: -26px; top: 50%; width: 18px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: #fff; }
+.alt__now b { display: block; font-weight: 600; } .alt__now span { display: block; font-size: .86em; opacity: .8; }
+.deck__head { z-index: 9; } .deck__nav[hidden] { display: none; }
+
+/* clouds going past, near us */
+.drift { position: absolute; z-index: 4; top: 0; visibility: hidden; pointer-events: none; background: url("assets/puff.webp") 50% 50% / 100% 100% no-repeat; will-change: transform; aspect-ratio: 1200 / 520; }
+.drift--a { left: -24%; width: max(78%, 400px); } .drift--b { z-index: 2; right: -30%; width: max(92%, 640px); scale: -1 1; } .drift--c { left: 30%; width: max(38%, 300px); filter: blur(3px); opacity: .85; }
+/* one cloud goes by in front of him, close and out of focus (deck.js moves it); the rest are in the sky (clouds.js) */
+.pass { position: absolute; z-index: 4; left: 0; top: 0; visibility: hidden; pointer-events: none; background: url("assets/puff.webp") 50% 50% / 100% 100% no-repeat; will-change: transform; aspect-ratio: 1200 / 520; filter: blur(9px) saturate(.25) brightness(1.1); }
+.is-gone > :not(.stage__egg) { visibility: hidden; }
+
+/* ── the landing: the hills come up from below as you scroll, with plain sky over the join: the names of the projects are on it ── */
+.field { position: absolute; inset: 0; z-index: 6; overflow: hidden; visibility: hidden; pointer-events: none; }
+.field__land { position: absolute; inset: 0; will-change: transform; background: linear-gradient(#3b87e6, #8cc4f5 50%, #7fa832 50.2%, #2f6b22); }
+.field__hill { position: absolute; inset: 0; width: 100%; height: 100%; }
+.field__reader { position: absolute; left: 0; top: 0; height: auto; will-change: transform; }
+.field__mist { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 70%; background: linear-gradient(transparent, #3b87e6 92%); }
+.field.is-plain .field__land::after { content: ""; position: absolute; left: 50%; bottom: 20%; height: 25%; aspect-ratio: 1344 / 980; translate: -50% 0; background: url("assets/reader.webp") 0 0 / 100% 100%; }
+.ground { position: absolute; inset: 0; z-index: 7; display: block; padding: 0; pointer-events: none; overflow: hidden; background: none; } .ground:not(.is-there) :is(a, button) { visibility: hidden; } .ground :is(a, button) { pointer-events: auto; }
+/* "Like my work?", resting on the tops of the letters, in a pale blue that lets more of the sky through further down */
+.ground { --top: 15%; --big: min(13vw, 25vh); }
+.ground__ask { position: absolute; z-index: 1; left: 50%; top: calc(var(--top) - var(--big) * .015); margin: 0; padding: .5em .95em .6em; translate: -50.5% -1.136em; font: 400 calc(var(--big) * .565)/1 "Sloop Script", cursive; letter-spacing: -.014em; white-space: nowrap; pointer-events: none;
+  color: #d6ecfc; -webkit-text-stroke: .006em #d6ecfc; -webkit-mask: linear-gradient(rgba(0, 0, 0, .96) 20%, rgba(0, 0, 0, .74) 54%); mask: linear-gradient(rgba(0, 0, 0, .96) 20%, rgba(0, 0, 0, .74) 54%); }
+.ground__title { position: absolute; left: 0; right: 0; top: var(--top); margin: 0; text-align: center; color: #fff; white-space: nowrap; font: 500 min(13vw, 25vh)/1.1 var(--sans); font-stretch: 125%; letter-spacing: -.075em; }
+/* the same words in cloud (hey.js), once they're ready. The text stays for screen readers */
+.ground__title canvas { position: absolute; left: 50%; top: 50%; width: min(74vw, 142vh); aspect-ratio: 1600 / 460; translate: -50% -50%; opacity: 0; } .ground.is-cloud .ground__title canvas { opacity: 1; } .ground.is-cloud .ground__title span { opacity: 0; }
+/* the other ways to reach Saksham: three pieces of glass under the title */
+.ground__links { position: absolute; left: 0; right: 0; top: calc(var(--top) + var(--big) * 1.1 + .6vh); display: flex; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ground__links a { position: relative; display: block; }
+/* liquid glass: clear, with a thick rim. glass.js bends what's behind it (--lens), and it gives a little when it's touched (deck.js adds is-jiggling) */
+.glass { padding: .78em 1.25em .84em; border-radius: 1.75em / 50%; color: #fff; font: 500 clamp(12.5px, 1.1vw, 19px)/1.1 var(--body); letter-spacing: -.01em;
+  background: linear-gradient(180deg, rgba(10, 48, 130, .10), rgba(10, 48, 130, .02)); -webkit-backdrop-filter: blur(3px) saturate(1.7) brightness(.9); backdrop-filter: blur(3px) saturate(1.7) brightness(.9);
+  box-shadow: inset 0 0 0 .22em rgba(255, 255, 255, .05), inset 0 0 .32em .06em rgba(255, 255, 255, .20); transition: scale 320ms cubic-bezier(.23, 1, .32, 1); }
+.glass.is-lens { backdrop-filter: var(--lens) saturate(1.6) brightness(.9); }
+/* the light catches its rim, at the top left and the bottom right */
+.glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: linear-gradient(160deg, rgba(255, 255, 255, .58), rgba(255, 255, 255, .30) 32%, rgba(255, 255, 255, .20) 64%, rgba(255, 255, 255, .48)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.glass::before { content: ""; position: absolute; inset: -5px -4px; } .glass:active { scale: .95; transition-duration: 120ms; } .glass:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .glass:hover:not(:active) { scale: 1.035; } }
+.glass.is-jiggling { animation: jiggle 760ms linear; }
+/* "Let's talk" and the resume, at the bottom of the screen all the way down (from ../v8/style.css) */
+/* sound.js: SOUND[·], small, in pixels. The dot's there while it's on, and breathes with the music; the brackets are empty when it's off */
+.sound { position: fixed; z-index: 41; right: clamp(4px, 1.4vw, 28px); top: clamp(4px, 1.3vw, 24px); display: block; padding: 14px 12px; border: 0; background: none; color: #fff; cursor: pointer; transition: opacity 200ms ease; -webkit-tap-highlight-color: transparent; } .sound[hidden] { display: none; } .sound svg { display: block; fill: currentColor; shape-rendering: crispEdges; }
+@media (hover: hover) { .sound:hover { opacity: .7; } } .sound:active { opacity: .5; } .sound:focus-visible { outline: 1px solid currentColor; outline-offset: -6px; }
+.sound__dot { opacity: 0; } .sound[aria-pressed="true"] .sound__dot { opacity: 1; animation: dot 1.58s ease-in-out infinite; }
+.sound .sound__cue { position: absolute; right: calc(100% - 12px); top: 14px; margin-right: 2px; opacity: 0; transition: opacity 500ms ease; pointer-events: none; } .sound.is-waiting .sound__cue { opacity: 1; animation: cue 2.4s ease-in-out infinite; } @keyframes cue { 50% { opacity: .45; } }
+ @keyframes dot { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .sound[aria-pressed="true"] .sound__dot, .sound.is-waiting .sound__cue { animation: none; } }
+.talks { position: fixed; z-index: 41; left: 50%; bottom: clamp(18px, 3.6vh, 40px); translate: -50% 0; display: flex; gap: 10px; pointer-events: none; } .talks .talk { position: relative; left: auto; bottom: auto; translate: none; pointer-events: auto; }
+.talk.glass { transition: scale 320ms cubic-bezier(.23, 1, .32, 1), opacity 350ms ease, visibility 350ms; }
+/* pressed a touch flat, and it settles */
+@keyframes jiggle {
+  0% { transform: none; border-radius: 1.75em / 50%; animation-timing-function: ease-out; }
+  16% { transform: scale(1.055, .925); border-radius: 1.9em 1.6em 1.85em 1.65em / 54% 47% 53% 46%; animation-timing-function: ease-in-out; }
+  38% { transform: scale(.97, 1.05); border-radius: 1.6em 1.8em 1.62em 1.82em / 48% 53% 48% 53%; animation-timing-function: ease-in-out; }
+  62% { transform: scale(1.018, .977); border-radius: 1.75em 1.66em 1.74em 1.67em / 51% 49% 51% 49%; animation-timing-function: ease-in-out; }
+  82% { transform: scale(.994, 1.008); border-radius: 1.75em / 50%; animation-timing-function: ease-in-out; }
+  100% { transform: none; border-radius: 1.75em / 50%; }
+}
+@media (prefers-reduced-motion: reduce) { .glass.is-jiggling { animation: none; } }
+
+/* Pabo: what you hover or press, over the cat in the picture */
+.pabo { position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; will-change: transform; } .pabo[hidden] { display: none; } .pabo:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.ground .foot__base { position: absolute; left: 0; right: 0; bottom: 0; font-family: var(--body); font-stretch: 100%; letter-spacing: -.01em; }
+.ground > * { opacity: 0; transition: opacity 180ms ease; } .ground.is-there > * { opacity: 1; transition: opacity 500ms ease-out; } .ground.is-there > .ground__links { transition-delay: 120ms; } .ground.is-there > .foot__base { transition-delay: 220ms; }
+
+@media (max-width: 760px) {
+  /* along the bottom, where there's room for it */
+  .alt { right: 22px; left: 22px; top: auto; bottom: 74px; width: auto; height: 12px; } .alt::before { left: 0; top: auto; bottom: 0; width: auto; height: 1.5px; }
+  .alt button { right: auto; left: calc((1 - var(--at)) * 100%); top: auto; bottom: -13px; margin: 0 0 0 -14px; } .alt button::before { right: auto; left: 13px; top: auto; bottom: 13px; width: 1.5px; height: 6px; }
+  .alt__now { right: auto; left: calc((1 - var(--a)) * 100%); top: auto; bottom: 0; margin: 0; padding: 0 0 16px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; translate: calc((var(--a) - 1) * 100%) 0; text-align: left; display: flex; gap: .5em; font-size: 12px; } .alt__now::before { right: auto; left: calc((1 - var(--a)) * (100% - 3px)); top: auto; bottom: 0; width: 3px; height: 12px; } .alt__now span { font-size: 1em; }
+  .ride:has(.ground.is-there) .alt { opacity: 0; visibility: hidden; }
+  .ride .hero__ride { bottom: 24%; font-size: 26px; } .ride .stage__hey { left: -108px; top: -129px; width: 2156px; height: 735px; }
+  .stage__name { top: 446px; font-size: 240px; } .story { left: 20px; right: 20px; top: 50%; font-size: min(6.7vw, 3.7vh); }
+  .ground { --top: 14%; --big: 19vw; } .ground__ask { font-size: calc(var(--big) * .78); } .ground__title { font-size: 19vw; } .ground__title canvas { width: 104vw; }
+  .ground__links { top: calc(var(--top) + 19vw * 1.1 + 1.6vh); }
+  .ground .foot__base { flex-direction: row; justify-content: space-between; gap: 8px; padding: 0 var(--pad) 66px; font-size: 9.6px; white-space: nowrap; }
+}
+/* Pabo's speech bubble, in glass (bubble.js). It only changes size, never fades: see-through things can't bend what's behind them */
+.bubble { position: fixed; z-index: 30; left: 0; top: 0; pointer-events: none; scale: 0; visibility: hidden; transition: scale 150ms cubic-bezier(.4, 0, 1, 1), visibility 0s 150ms; }
+.bubble.is-on { scale: 1; visibility: visible; transition: scale 420ms cubic-bezier(.34, 1.45, .64, 1), visibility 0s; }
+.bubble__words { position: relative; width: max-content; max-width: calc(100vw - 24px); margin: 0; padding: .85em 1.6em .95em; color: #fff; font: 500 clamp(16px, 1.25vw, 21px)/1.25 var(--body); text-align: center; }
+/* the same glass as the pills (.glass), in its own shape */
+.bubble__glass { position: absolute; inset: 0 0 -20px; background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .01)); -webkit-backdrop-filter: blur(3px) saturate(1.5) brightness(.9); backdrop-filter: blur(3px) saturate(1.5) brightness(.9); } .bubble__glass.is-lens { backdrop-filter: var(--lens) saturate(1.45) brightness(.9); }
+.bubble__line { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linejoin: round; } .bubble__glow { stroke: #fff; stroke-opacity: .18; stroke-width: 9; filter: blur(2.5px); } .bubble__rim { stroke: url(#bubble-rim); stroke-width: 3; }
+@media (prefers-reduced-motion: reduce) { .bubble, .bubble.is-on { transition: none; } .hero *, .ground > * { transition: none !important; } }
+
+/* ── the INDmoney case study, opened from its card (case.js). It's V6's, with V6's type; here the card grows into it, so there's no drawer to slide ── */
+.drawer--card { --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --mono: "DM Mono", ui-monospace, monospace; font-stretch: 100%; }
+.drawer--card .drawer__sheet { transform: none; transition: none; border-radius: 0; will-change: auto; }
+.drawer--card .drawer__close { z-index: 4; }
+.is-lifted .card__front > * { visibility: hidden; }
+.lift { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.lifted { position: absolute; container-type: inline-size; pointer-events: none; transform-origin: 50% 50%; will-change: transform, opacity; }
+.lifted .card__metric { --sans: "GT America Extended", Archivo, "Helvetica Neue", Arial, sans-serif; }
+
+/* INDmoney's card: the number that rolls sits exactly on the one in the picture */
+.card--ind .nw__value { left: 11.1%; top: 19.75%; width: 47%; height: 4.1%; padding-left: .7cqw; background: #151515; font-size: 7.9cqw; letter-spacing: -.02em; }
+/* Zepto Cafe's card: the new page in a phone. It stops at the picks for you, the morning shelf and behind the scene, then goes back up */
+.cafe-now__screen { position: absolute; left: 3.5%; top: 1.5%; width: 93%; height: 97%; overflow: hidden; border-radius: 13.4cqw; background: #fdfdfd; } .cafe-now img { display: block; width: 100%; height: auto; } .cafe-now > img { position: relative; }
+.cafe-now__screen img { animation: cafe-now 13s cubic-bezier(.5, 0, .1, 1) infinite paused; } .is-seen > .cafe-now__screen img { animation-play-state: running; }
+@keyframes cafe-now { 0%, 14% { transform: none; } 22%, 36% { transform: translateY(-7.9%); } 44%, 58% { transform: translateY(-21.9%); } 67%, 84% { transform: translateY(-45%); } 95%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cafe-now__screen img { animation: none; } }
+/* Zee5's card: the phone, and what pops up over it, wider than the phone. A touch smaller than the others, so the pop-up is whole */
+.card--zee .card__phone { width: 49cqw; margin-left: -24.5cqw; aspect-ratio: 567 / 1176; border-radius: 17.3% / 8.35%; } .zee-now img { position: absolute; display: block; }
+.zee-now img:first-child { inset: 0; width: 100%; height: 100%; border-radius: 17.3% / 8.35%; } .zee-now img + img { left: -14.3%; top: 59.8%; width: 126.8%; height: auto; border-radius: 3.1% / 7.5%; box-shadow: 0 6px 18px rgba(10, 6, 24, .32); }
+/* ── the two new orders for the cards (cards.js) ── */
+[data-cards] .card { --in: cubic-bezier(.23, 1, .32, 1); } [data-cards] .card:is(:hover, :has(a:focus-visible), .is-near) { z-index: 8 !important; }
+[data-cards] .card__words p { font-weight: 400; }
+/* what comes out: each thing starts in the phone, springs out to its place at the edge of the card, a little nearer to us than the card, and floats there. Leaving, they all go straight back */
+.card__out { position: absolute; inset: 0; container-type: inline-size; pointer-events: none; transform: translateZ(46px); }
+.card__out i { --x: 0; --y: 0; --s: 32; --r: 0; position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 1cqw); margin: calc(var(--s) * -.5cqw) 0 0 calc(var(--s) * -.5cqw); opacity: 0; transform: translate(calc(var(--x) * .3cqw), calc(var(--y) * .5cqw)) scale(.45) rotate(calc(var(--r) * -2deg)); transition: transform 260ms cubic-bezier(.4, 0, .6, 1), opacity 150ms ease 70ms; }
+.deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible), .is-near) .card__out i { opacity: 1; transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqw)) rotate(calc(var(--r) * 1deg)); transition: transform 900ms linear(0, .009, .037 2.1%, .153 4.6%, .777 14.3%, .938 17.9%, 1.03 21.7%, 1.061 24.3%, 1.073 27.3%, 1.065 31.6%, 1.012 43.5%, .996 52.6%, .997 65%, 1) calc(var(--i) * 55ms), opacity 120ms ease calc(var(--i) * 55ms); }
+.card__out span { display: block; animation: afloat calc(4s + var(--i) * .6s) ease-in-out calc(var(--i) * -1.3s) infinite alternate paused; } .card:is(:hover, :has(a:focus-visible), .is-near) .card__out span { animation-play-state: running; } @keyframes afloat { from { transform: translateY(-.9cqw) rotate(-1.2deg); } to { transform: translateY(.9cqw) rotate(1.2deg); } }
+.card__out img { display: block; width: 100%; height: auto; filter: drop-shadow(0 2.4cqw 2.6cqw rgba(8, 22, 56, .34)); }
+.card__out .is-look { padding: 1.1cqw 1.1cqw 0; border-radius: 4.4cqw; background: #fff; color: #17131c; box-shadow: 0 2.6cqw 5.5cqw rgba(8, 22, 56, .36); } .card__out .is-look img { aspect-ratio: 1; object-fit: cover; border-radius: 3.4cqw; filter: none; } .card__out b { display: block; padding: 1.5cqw 1cqw 1.8cqw; font: 600 3.9cqw/1 var(--body); letter-spacing: -.02em; }
+[data-cards] .card__phone { transition: translate 700ms var(--in); } @media (hover: hover) and (pointer: fine) { [data-cards] .card__turn:hover .card__phone { translate: 0 -2.5cqw; } }
+
+/* 2 · whose it is, what it is, how it went. The phone comes up out of the mist, and the result stands in it */
+[data-cards^="2"] :is(.card__front, .card__back) { border-radius: 9.5% / 6.65%; }
+[data-cards] :is(.card__front, .lifted) > .card__words { position: absolute; z-index: 2; left: 8cqw; right: 6cqw; top: 8.6cqw; display: block; padding: 0; opacity: 1 !important; visibility: inherit !important; } [data-cards] .is-lifted .card__front > .card__words { visibility: hidden !important; }
+[data-cards] :is(.card__front, .lifted) > .card__words h3 { font-size: 9.6cqw; letter-spacing: -.065em; margin-left: -.03em; } [data-cards] :is(.card__front, .lifted) > .card__words p { margin-top: 2.5cqw; font-size: 5cqw; line-height: 1.2; color: #fff; }
+[data-cards^="2"] .card__metric { z-index: 2; left: 8cqw; right: 8cqw; top: auto; bottom: 8.2cqw; text-align: left; } [data-cards^="2"] .card__metric b { font-size: 17cqw; line-height: .8; margin-left: -.035em; } [data-cards^="2"] .card__metric span { margin-top: 3.4cqw; font-size: 5cqw; font-weight: 400; line-height: 1; }
+[data-cards^="2"] .card__phone { top: 34cqw; width: 58cqw; margin-left: -29cqw; box-shadow: none; } [data-cards^="2"] .card--ind .card__phone { top: 32.8cqw; width: 62.6cqw; margin-left: -31.3cqw; } [data-cards^="2"] .card--zee .card__phone { top: 34cqw; width: 53cqw; margin-left: -26.5cqw; }
+[data-cards^="2"] :is(.card--ind, .card--cafe) .case__phone, [data-cards^="2"] .zee-now img:first-child { -webkit-mask: linear-gradient(#000 42%, rgba(0, 0, 0, .82) 48%, rgba(0, 0, 0, .28) 57%, transparent 64%); mask: linear-gradient(#000 42%, rgba(0, 0, 0, .82) 48%, rgba(0, 0, 0, .28) 57%, transparent 64%); } [data-cards^="2"] .zee-now img + img { top: 40.5%; } [data-cards^="2"] .card--ind .card__phone .case__phone { filter: none; } [data-cards] .card__phone { z-index: 0; isolation: isolate; }
+[data-cards^="2"] .card__out i:nth-child(1) { --x: -40; --y: -21; --s: 31; --r: -9; } [data-cards^="2"] .card__out i:nth-child(2) { --x: 42; --y: -29; --s: 29; --r: 9; } [data-cards^="2"] .card__out i:nth-child(3) { --x: 41; --y: 20; --s: 34; --r: 6; } [data-cards^="2"] .card__out i:nth-child(4) { --x: -41; --y: 17; --s: 29; --r: -6; }
+
+/* 5 · the product, as big as it goes. The result is on it, in liquid glass; the name is under the card */
+[data-cards^="5"] :is(.card__front, .card__back) { border-radius: 9.5% / 7.2%; }
+[data-cards^="5"] .card__phone { top: 8cqw; width: 66cqw; margin-left: -33cqw; } [data-cards^="5"] .card--ind .card__phone { top: 6.6cqw; width: 71.2cqw; margin-left: -35.6cqw; } [data-cards^="5"] .card--zee .card__phone { top: 8cqw; width: 63cqw; margin-left: -31.5cqw; } [data-cards^="5"] .zee-now img + img { top: 49.6%; left: -7%; width: 114%; }
+[data-cards^="5"] .card__metric { z-index: 2; left: 5cqw; right: 5cqw; top: auto; bottom: 5cqw; display: flex; align-items: center; justify-content: space-between; gap: 3cqw; padding: 5.4cqw 6cqw; border-radius: 1000px; border-radius: 7.2cqw; text-align: left; background: rgba(12, 22, 48, .16); -webkit-backdrop-filter: blur(9px) saturate(1.5) brightness(.62); backdrop-filter: blur(9px) saturate(1.5) brightness(.62); box-shadow: inset 0 0 3cqw .4cqw rgba(255, 255, 255, .14); }
+[data-cards^="5"] .card__metric.is-lens { backdrop-filter: blur(5px) var(--lens) saturate(1.5) brightness(.62); }
+[data-cards^="5"] .card__metric::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.25px; background: linear-gradient(160deg, rgba(255, 255, 255, .58), rgba(255, 255, 255, .26) 32%, rgba(255, 255, 255, .18) 64%, rgba(255, 255, 255, .46)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+[data-cards^="5"] .card__metric b { font-size: 12.6cqw; line-height: .9; white-space: nowrap; } [data-cards^="5"] .card__metric span { margin: 0; max-width: 29cqw; font-size: 4.5cqw; font-weight: 400; line-height: 1.16; text-align: right; text-wrap: balance; }
+[data-cards^="5"] .card__out i:nth-child(1) { --x: -42; --y: -30; --s: 31; --r: -9; } [data-cards^="5"] .card__out i:nth-child(2) { --x: 43; --y: -41; --s: 29; --r: 9; } [data-cards^="5"] .card__out i:nth-child(3) { --x: 42; --y: 9; --s: 34; --r: 6; } [data-cards^="5"] .card__out i:nth-child(4) { --x: -43; --y: 15; --s: 29; --r: -6; }
+/* 2b · the phone's turned away a little, like something on a shelf, and turns to face you when you point at it */
+[data-cards="2b"] .card__phone { left: 53%; transform-origin: 50% 30%; transform: perspective(170cqw) rotateX(13deg) rotateY(-25deg) rotateZ(6deg) scale(1.05); transition: translate 700ms var(--in), transform 900ms var(--in); will-change: transform; } [data-cards="2b"] .card:is(:hover, :has(a:focus-visible), .is-near) .card__phone { transform: none; left: 53%; translate: -3% -1cqw; }
+[data-cards="2b"] .card--ind .case__phone, [data-cards="2b"] .card--cafe .case__phone { filter: drop-shadow(-3cqw 3cqw 4cqw rgba(8, 22, 56, .3)); }
+
+[data-cards="2b"] .zee-now img + img { top: 36%; }
+
+/* 2c · the phone comes up out of the top of the card */
+[data-cards="2c"] .card__front { overflow: visible; } [data-cards="2c"] :is(.card__front, .card__back) { border-radius: 9.5% / 7.2%; }
+[data-cards="2c"] .card__phone { top: -17cqw; width: 60cqw; margin-left: -30cqw; } [data-cards="2c"] .card--ind .card__phone { top: -18.2cqw; width: 64.8cqw; margin-left: -32.4cqw; } [data-cards="2c"] .card--zee .card__phone { top: -17cqw; width: 56cqw; margin-left: -28cqw; }
+[data-cards="2c"] :is(.card__front, .lifted) > .card__words { top: 73cqw; } [data-cards="2c"] .card__metric { bottom: 8cqw; display: flex; align-items: flex-end; justify-content: space-between; gap: 3cqw; } [data-cards="2c"] .card__metric b { font-size: 14cqw; white-space: nowrap; } [data-cards="2c"] .card__metric span { margin: 0; flex: none; max-width: 29cqw; font-size: 4.4cqw; line-height: 1.16; text-align: right; text-wrap: balance; }
+[data-cards="2c"] .card__metric::before { content: ""; position: absolute; left: 0; right: 0; top: -6.5cqw; height: 1px; background: rgba(255, 255, 255, .26); }
+[data-cards="2c"] .card__out i:nth-child(1) { --y: -57; } [data-cards="2c"] .card__out i:nth-child(2) { --y: -67; } [data-cards="2c"] .card__out i:nth-child(3) { --y: -18; } [data-cards="2c"] .card__out i:nth-child(4) { --y: -20; }
+
+/* 2d · a poster: everything on the middle line. The result is the loudest thing on it; the name is smaller and a little fainter */
+[data-cards="2d"] :is(.card__front, .lifted) > .card__words { z-index: 0; left: 4cqw; right: 4cqw; top: 7.2cqw; display: flex; flex-direction: column-reverse; align-items: center; text-align: center; } [data-cards="2d"] :is(.card__front, .lifted) > .card__words h3 { margin: 2.6cqw 0 0; font-size: 11.2cqw; letter-spacing: -.065em; white-space: nowrap; opacity: .8; } [data-cards="2d"] :is(.card__front, .lifted) > .card__words p { margin: 0; font-size: 4.7cqw; opacity: .8; }
+[data-cards="2d"] .card__phone { z-index: 1; top: 31.5cqw; width: 60cqw; margin-left: -30cqw; } [data-cards="2d"] .card--ind .card__phone { top: 30.3cqw; width: 64.8cqw; margin-left: -32.4cqw; } [data-cards="2d"] .card--zee .card__phone { top: 32.5cqw; width: 56cqw; margin-left: -28cqw; }
+[data-cards="2d"] .zee-now img + img { top: 38%; } [data-cards="2d"] .card__metric { text-align: center; } [data-cards="2d"] .card__metric b { margin-left: 0; }
+[data-cards="2d"] .card__out i:nth-child(1) { --y: -17; } [data-cards="2d"] .card__out i:nth-child(2) { --y: -22; }
+
+/* 2e · the same poster with air in it: the name right across, the phone under it, the result under that, all on the middle line with air between them.
+   Point at it and the card lifts, and the phone comes up and nearer, and the name makes room for it. The things that come out are placed by cards.js */
+[data-cards="2e"] :is(.card__front, .card__back) { border-radius: 9.5% / 6.08%; }
+[data-cards="2e"] :is(.card__front, .lifted) > .card__words { z-index: 0; left: 4cqw; right: 4cqw; top: 9.5cqw; display: flex; flex-direction: column-reverse; align-items: center; text-align: center; }
+[data-cards="2e"] :is(.card__front, .lifted) > .card__words h3 { margin: 3.6cqw 0 0; font-size: 13.6cqw; letter-spacing: -.07em; white-space: nowrap; } [data-cards="2e"] :is(.card__front, .lifted) > .card__words p { margin: 0; font-size: 4.5cqw; }
+[data-cards="2e"] .card__phone { z-index: 1; top: 38cqw; width: 54cqw; margin-left: -27cqw; transform-origin: 50% 45%; transition: translate 800ms var(--in), scale 800ms var(--in); } [data-cards="2e"] .card--ind .card__phone { top: 36.9cqw; width: 58.3cqw; margin-left: -29.15cqw; } [data-cards="2e"] .card--zee .card__phone { top: 38cqw; width: 50cqw; margin-left: -25cqw; }
+[data-cards="2e"] .zee-now img + img { top: 39%; } [data-cards="2e"] .card__metric { bottom: 10cqw; text-align: center; } [data-cards="2e"] .card__metric b { margin-left: 0; font-size: 15.5cqw; } [data-cards="2e"] .card__metric span { margin-top: 3.6cqw; font-size: 4.5cqw; }
+[data-cards="2e"] .card__turn { transition: translate 700ms var(--in); } [data-cards="2e"] .deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible), .is-near) .card__phone { translate: 0 -5.6cqw; scale: 1.07; } [data-cards="2e"] .card__front > .card__words { transition: translate 800ms var(--in); } [data-cards="2e"] .deck.is-ready:not(.is-held) .card:not(.is-lifted):is(:hover, :has(a:focus-visible), .is-near) .card__front > .card__words { translate: 0 -3.2cqw; } [data-cards="2e"] .deck.is-ready:not(.is-held) .card:not(.is-lifted):hover .card__turn { translate: 0 -8px; }
+[data-cards="2e"] .card__out { transform-style: preserve-3d; transform: none; } [data-cards="2e"] .card__out i { translate: 0 0 calc(34px + var(--i) * 18px); }
+/* the cards have the whole width, so the altitude keeps just its marker while they're there */
+@media (min-width: 960px) { .alt__now > * { transition: opacity 300ms ease; } .alt__now { transition: background-color 300ms ease; } [data-cards="2e"] .deck.is-ready ~ .alt .alt__now { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; } [data-cards="2e"] .deck.is-ready ~ .alt .alt__now > * { opacity: 0; } }
+
+/* 5b · a shelf of glass across the bottom, with all the words on it, and the product behind */
+[data-cards="5b"] :is(.card__front, .card__back) { border-radius: 9.5% / 6.65%; } [data-cards="5b"] .card--zee .card__phone { width: 60cqw; margin-left: -30cqw; } [data-cards="5b"] .zee-now img + img { top: 46.5%; left: -9%; width: 118%; }
+[data-cards="5b"] .card__metric { left: 0; right: 0; bottom: 0; height: 50cqw; align-items: flex-end; padding: 0 8cqw 8cqw; border-radius: 0 0 9.5cqw 9.5cqw; } [data-cards="5b"] .card__metric.is-lens { backdrop-filter: blur(12px) saturate(1.5) brightness(.62); -webkit-backdrop-filter: blur(12px) saturate(1.5) brightness(.62); }
+[data-cards="5b"] .card__metric::after { padding: 1.25px 0 0; background: linear-gradient(90deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .2) 50%, rgba(255, 255, 255, .42)); } [data-cards="5b"] .card__metric b { font-size: 14cqw; line-height: .8; margin-left: -.035em; } [data-cards="5b"] .card__metric span { margin-bottom: -.1em; }
+[data-cards="5b"] :is(.card__front, .lifted) > .card__words { top: auto; bottom: 27.5cqw; z-index: 3; } [data-cards="5b"] :is(.card__front, .lifted) > .card__words h3 { font-size: 9.2cqw; }
+[data-cards="5b"] .card__out i:nth-child(1) { --y: -38; } [data-cards="5b"] .card__out i:nth-child(2) { --y: -48; } [data-cards="5b"] .card__out i:nth-child(3) { --y: -3; } [data-cards="5b"] .card__out i:nth-child(4) { --y: 3; }
+
+/* 5c · no phone: the card is the screen, edge to edge */
+[data-cards="5c"] .card__phone { top: -2cqw; width: 108cqw; margin-left: -54cqw; border-radius: 0; box-shadow: none; } [data-cards="5c"] .card--ind .card__phone { top: -7.5cqw; width: 117cqw; margin-left: -58.5cqw; } [data-cards="5c"] .card--ind .case__phone { filter: none; } [data-cards="5c"] .card--zee .card__phone { top: -5cqw; width: 108cqw; margin-left: -54cqw; }
+[data-cards="5c"] .cafe-now > img { visibility: hidden; } [data-cards="5c"] .cafe-now__screen { border-radius: 0; } [data-cards="5c"] .zee-now img:first-child { border-radius: 0; } [data-cards="5c"] .zee-now img + img { top: 32.6%; left: 14%; width: 72%; }
+[data-cards="5c"] .card__front::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .card__out i, .deck.is-ready .card .card__out i { transition-duration: 1ms !important; transition-delay: 0s !important; } .card__out span { animation: none; } }
+/* while we're choosing: which cards. Not on the live site */
+.try { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 99px; background: rgba(20, 22, 28, .82); font: 500 13px/1 var(--body); color: #fff; } .try span { padding: 0 4px 0 12px; opacity: .6; white-space: nowrap; } .try button { all: unset; min-width: 12px; padding: 8px 9px; border-radius: 99px; text-align: center; cursor: pointer; } .try button[aria-pressed="true"] { background: #fff; color: #14181f; } .try button:focus-visible { outline: 2px solid #fff; }
+.try::before { content: attr(data-now); position: absolute; right: 12px; bottom: calc(100% + 9px); font-size: 14px; white-space: nowrap; } html:has(.view:not([hidden]), .drawer:not([hidden])) .try { display: none; }
+@media (max-width: 760px) { .try { bottom: 62px; } }
+
+/* the end of a case study, when there's another to read */
+.cs-end__tag { margin: 0 0 5px; font-size: 13px; font-weight: 500; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: #9a9da4; }
+.drawer .cs-end__links { align-items: baseline; } .drawer button.cs-link { font-size: 15px; font-weight: 500; padding: 10px 0; }
