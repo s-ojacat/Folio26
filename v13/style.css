@@ -202,7 +202,3 @@
 [data-cards] .card--ind .card__out i:nth-child(1) { --x: -40; } [data-cards] .card--ind .card__out i:nth-child(2) { --x: 40; } [data-cards] .card--ind .card__out i:nth-child(3) { --x: 40; } [data-cards] .card--ind .card__out i:nth-child(4) { --x: -40; }
 :root[data-cards] .card--zee .card__out i:nth-child(1) { --x: -39; --y: -21; --s: 33; --r: -8; } :root[data-cards] .card--zee .card__out i:nth-child(2) { --x: 40; --y: -15; --s: 33; --r: 7; }
 :root[data-cards] .card--zee .card__out i:nth-child(1) { --x: -42; } :root[data-cards] .card--zee .card__out i:nth-child(2) { --x: 43; } :root[data-cards] .card--zee .card__out i:nth-child(2) b { text-align: right; }      /* (so the phone leaves the price clear) */
-/* while we're choosing how the name is written (deck.js) */
-.try { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 99px; background: rgba(20, 22, 28, .82); font: 500 13px/1 var(--body); color: #fff; } .try span { padding: 0 4px 0 12px; opacity: .6; } .try button { all: unset; padding: 8px 12px; border-radius: 99px; cursor: pointer; white-space: nowrap; } .try button[aria-pressed="true"] { background: #fff; color: #14181f; } .try button:focus-visible { outline: 2px solid #fff; }
-html:has(.view:not([hidden]), .drawer:not([hidden])) .try { display: none; } @media (max-width: 760px) { .try { bottom: 62px; } }
-@media (max-width: 760px) { .try { left: 16px; overflow-x: auto; scrollbar-width: none; } .hero__note { bottom: 168px; } .ride .alt { bottom: 118px; } }

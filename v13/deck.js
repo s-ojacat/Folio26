@@ -13,7 +13,7 @@
 import { caseView } from './case.js';
 import { clouds } from './clouds.js';
 import { hey, TALK } from './hey.js';
-import { pen, WAYS } from './pen.js';
+import { pen } from './pen.js';
 import { glass } from './glass.js';
 import { KINDS } from './cards.js';
 import { meow, tap, forms, hop, listen } from './sound.js';
@@ -25,7 +25,7 @@ const smooth = (t) => t * t * (3 - 2 * t), ease = (t) => (t < .5 ? 4 * t ** 3 : 
 const settle = (t) => 1 - (1 - t ** 1.6) ** 4;      // leaves gently, and takes most of its time arriving
 
 const PILE = 1.7, NEXT = .1, FAN = 2.12, DEAL = 2.2, ROW = 2.95, PAN = innerWidth < 960 ? .9 : .65, DROP = ROW + PAN, SCREENS = DROP + 1;      // when each part starts, and how long the row takes to go by
-const at = (s) => s / SCREENS, FLY_IN = 2.9, HEY = 1.3, SIGN = .72;      // the opening, one thing leading to the next: she surfs in, the greeting gathers, and then the name (SIGN: how far the greeting has come by then)
+const at = (s) => s / SCREENS, FLY_IN = 2.9, HEY = 1.3, SIGN = .72, LEAD = .35;      // the opening, one thing leading to the next: she surfs in, the greeting gathers, and then the name (SIGN: how far the greeting has come by then)
 export const RIDE = { screens: SCREENS, first: at(ROW), about: at(1.62) };
 // how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN: the order on the pile, bottom first.
 const LIE = [[4, .02, 0], [-6, -.07, .02], [11, .10, .01], [-13, -.13, .03]], BORN = [0, 1, 2], SMALL = .6;
@@ -276,15 +276,9 @@ export function deck({ reduce, fine, seek }) {
   addEventListener('click', (e) => { if ((e.pointerType ? e.pointerType === 'mouse' : fine) || !there || e.target.closest('a, button')) return; clearTimeout(tapped); lure(e); tapped = setTimeout(lure, 9000); });
   cat.addEventListener('click', (e) => { e.stopPropagation(); grass?.poke(); const [words, sound] = LINES[line++ % LINES.length]; purr.show(true, words); meow(sound); hush = performance.now() + 2000; });
   // the name is written by hand (pen.js) once the greeting's there, from "i'm" to the last l, and it never moves. So is "Like my work?", every time you come down to it
-  const names = [part('.stage__name--first'), part('.stage__name--last')], ask = end.querySelector('.ground__ask'); let named = reduce ? 1 : 0, inkName = null, inkAsk = null, asked = false, haste = 1;
-  // while we're choosing how the name is written: pick one, and it's written again (?write=)
-  let how = new URLSearchParams(location.search).get('write'); if (!(how in WAYS)) how = 'together';
-  const picks = Object.assign(document.createElement('div'), { className: 'try' }), mark = () => picks.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.value === how));
-  picks.innerHTML = `<span>Writing</span>${Object.entries(WAYS).map(([id, [say]]) => `<button type="button" value="${id}">${say}</button>`).join('')}`; mark(); document.body.append(picks);
-  picks.addEventListener('click', (e) => { if (!e.target.value) return; how = e.target.value; mark(); const u = new URL(location); u.searchParams.set('write', how); history.replaceState(history.state, '', u);
-    inkName?.way(how); inkAsk?.way(how); if (inkName && named) { inkName.hide(); inkName.write().then(() => { named = 1; }); } if (inkAsk && asked) { inkAsk.hide(); inkAsk.write(); } });
+  const names = [part('.stage__name--first'), part('.stage__name--last')], ask = end.querySelector('.ground__ask'); let named = reduce ? 1 : 0, inkName = null, inkAsk = null, asked = false, haste = 1, lead = 0;
   const plain = (all) => (e) => { console.warn('V13: the script just appears', e); all.forEach((p) => { p.classList.remove('is-writing', 'is-blank'); p.querySelector('.pen')?.remove(); }); };
-  if (!reduce) { [...names, ask].forEach((p) => p.classList.add('is-blank')); pen(names, how).then((ink) => { inkName = ink; names.forEach((p) => p.classList.remove('is-blank')); }).catch((e) => { plain(names)(e); named = 1; }); }
+  if (!reduce) { [...names, ask].forEach((p) => p.classList.add('is-blank')); pen(names).then((ink) => { inkName = ink; names.forEach((p) => p.classList.remove('is-blank')); }).catch((e) => { plain(names)(e); named = 1; }); }
   function flight(dt, s) {
     const root = document.documentElement.classList;
     // in from the left, by itself; a scroll hurries it along
@@ -292,7 +286,7 @@ export function deck({ reduce, fine, seek }) {
     if (ready && flown < 1) flown = Math.min(1, flown + dt * (s > .01 ? 2.4 : 1) / FLY_IN);
     haste = s > .01 ? 2.4 : 1; if (!named && inkName && said >= SIGN) { named = .5; inkName.write({ pace: () => haste }).then(() => { named = 1; }); }
     if (flown > .2 && said < 1) said = hello === false ? 1 : hello ? Math.min(1, said + dt * (s > .01 ? 2.4 : 1) / HEY) : 0;      // the greeting gathers while he's still on his way
-    if (flown === 1 && named === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); if (!reduce) pen([ask], how).then((ink) => { inkAsk = ink; ask.classList.remove('is-blank'); }).catch(plain([ask])); hey(end.querySelector('.ground__title canvas'), TALK).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); listen(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
+    if (flown === 1 && named === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); if (!reduce) pen([ask]).then((ink) => { inkAsk = ink; ask.classList.remove('is-blank'); }).catch(plain([ask])); hey(end.querySelector('.ground__title canvas'), TALK).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); listen(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
     const fell = span(s, DROP, SCREENS), feet = FEET(P) * (1 - fell);
 
     // the line
@@ -338,9 +332,9 @@ export function deck({ reduce, fine, seek }) {
     box.style.transform = fell ? `translateY(${px(-fell * H)}px)` : ''; if (fell === 1) box.style.visibility = 'hidden';
     const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); const c = fell > .985 && grass?.cat(); cat.hidden = !c; const talks = !!c && performance.now() < hush; if (talks) purr.place(c.tx, c.ty - 6); purr.show(talks); if (c) { cat.style.width = `${px(c.rx * 2)}px`; cat.style.height = `${px(c.ry * 2)}px`; cat.style.transform = `translate(${px(c.x - c.rx)}px, ${px(c.y - c.ry)}px)`; } } else { purr.show(false); }
     const down = fell > .12; if (down !== there) { there = down; end.classList.toggle('is-there', down); } end.style.visibility = down ? 'visible' : 'hidden';
-    // "Let's talk" gathers out of the air once we're nearly down
-    if (bye && down) { told = reduce ? 1 : clamp(told + dt / (fell > .45 ? HEY : -.6)); bye.draw(smooth(told), clock, ptr); } else told = 0;
-    if (inkAsk) { if (!asked && told >= SIGN) { asked = true; inkAsk.write(); } else if (asked && !down) { asked = false; inkAsk.hide(); } }      // (it's written once the cloud under it is nearly there)
+    // once we're nearly down, "Like my work?" starts writing itself, and a moment later (LEAD) "Let's talk" gathers out of the air under it
+    if (inkAsk) { if (!asked && fell > .45) { asked = true; lead = 0; inkAsk.write(); } else if (asked && !down) { asked = false; inkAsk.hide(); } } lead += dt;
+    if (bye && down) { told = reduce ? 1 : clamp(told + (fell > .45 ? (!inkAsk || lead > LEAD ? dt / HEY : 0) : -dt / .6)); bye.draw(smooth(told), clock, ptr); } else told = 0;
   }
   // the button, until we land
   function bar() {
