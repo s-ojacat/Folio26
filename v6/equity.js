@@ -32,7 +32,7 @@ const maker = (n) => `<i class="eq-mk">${[`broker-${n}.webp?v=2`, 'equity.webp']
 const words = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
 
 export const equity = () => `<div class="eq">
-  <header class="cs-top eq-top"><div class="eq-co"><img src="${HERE}equity/mark-indmoney.svg" alt="" width="64" height="64" />INDmoney</div><h1>Wealth tracking</h1><p class="eq-lead">Everything you own, in one place on INDmoney</p>
+  <header class="cs-top eq-top"><h1>Wealth tracking</h1><p class="eq-lead">Everything you own, in one place on INDmoney</p>
     <div class="eq-fan"><div class="eq-turn"><div class="eq-face">${img('s23-phone1-dashboard', 'NetWorth on INDmoney: everything you own under one total, with a list of what it’s made of')}${netWorth(HERE, `${A}s23-phone1-dashboard@2x.png`)}</div></div></div></header>
 
   <section class="eq-story" data-story><div class="eq-pin">
