@@ -1,4 +1,4 @@
-// V12 · sound: quiet music for the way down, the wind as we fly, a tap when a card opens, and Pabo's voice. All of it is made here, note by note, so there are no recordings and nothing to download.
+// V12 · sound: quiet music for the way down, the wind as we fly, a tap when a card opens, and Pabo's voice. All but the voice is made here, note by note.
 // The music and the wind are on from the first click or key (browsers allow nothing sooner), until their button turns them off. Pabo speaks when he's clicked. It goes quiet in a case study, and when the tab is away.
 const hz = (n) => 440 * 2 ** ((n - 69) / 12), pick = (a) => a[Math.floor(Math.random() * a.length)];
 const BEAT = 60 / 76, BAR = BEAT * 4, SWING = .59;      // slow, and the second half of each beat comes a little late
@@ -46,22 +46,15 @@ export function bar({ ctx, music, echo, grit }, n, at) {
   if (n > 3 && Math.random() < .55) { let b = pick([.5, 1, 1.5]), k = Math.floor(Math.random() * NOTES.length); for (let i = pick([1, 2, 3]); i-- && b < 4; b += pick([.5, 1])) { const t = when(b), g = gain(ctx, 1, music); g.connect(echo); keys(NOTES[k], t, .026, BEAT * 1.8, g); k = Math.min(NOTES.length - 1, Math.max(0, k + pick([-2, -1, 1]))); } }
   for (let i = 0; i < 4; i++) brush(at + Math.random() * BAR, .005 + Math.random() * .010, .006, 'bandpass', 1700);
 }
-// a voice: a buzzing throat whose pitch bends, through a mouth that opens and shuts. Times are parts of its length
-const VOICE = {
-  meow: { s: .82, pitch: [[0, 430], [.2, 690], [.45, 740], [.75, 590], [1, 400]], mouth: [[0, 380, 1500], [.16, 480, 2500], [.45, 1050, 1900], [.75, 820, 1350], [1, 420, 950]], loud: [[0, 0], [.1, .5], [.35, 1], [.7, .7], [1, 0]] },
-  ask: { s: .5, pitch: [[0, 520], [.4, 760], [1, 930]], mouth: [[0, 400, 1700], [.3, 560, 2600], [1, 980, 2100]], loud: [[0, 0], [.15, .8], [.65, .9], [1, 0]] },
-  chirp: { s: .34, trill: 27, pitch: [[0, 330], [.5, 420], [1, 640]], mouth: [[0, 380, 1400], [1, 640, 2300]], loud: [[0, 0], [.15, .8], [.7, 1], [1, 0]] },
-};
-export function voice({ ctx, pabo }, name, at = ctx.currentTime + .02, level = 1) {
-  if (name === 'purr') {
-    const s = ctx.createBufferSource(), g = gain(ctx, 0, pabo), beat = ctx.createOscillator(), depth = gain(ctx, .5, g.gain); s.buffer = noise(ctx, 2); s.connect(filter(ctx, 'bandpass', 190, .8, filter(ctx, 'lowpass', 520, .5, g))); beat.type = 'triangle'; beat.frequency.setValueAtTime(25, at); beat.frequency.setValueAtTime(22, at + .95); beat.connect(depth);
-    const e = [[0, 0], [.25, 1.7], [.8, 1.5], [.95, .5], [1.1, 1.5], [1.6, 1.3], [1.95, 0]]; for (const [t, v] of e) { g.gain.linearRampToValueAtTime(v * level * .55, at + t); depth.gain.linearRampToValueAtTime(v * level * .5, at + t); } s.start(at); beat.start(at); s.stop(at + 2); beat.stop(at + 2); return;
-  }
-  const v = VOICE[name] || VOICE.meow, size = .95 + Math.random() * .1, line = (p, list, k, m = 1) => list.forEach((l, i) => p[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](l[k] * m, at + l[0] * v.s));
-  const out = gain(ctx, 0, filter(ctx, 'lowpass', 5200, .3, pabo)), o = ctx.createOscillator(), shake = ctx.createOscillator(), breath = ctx.createBufferSource(), air = gain(ctx, .05, ctx.createGain()); o.type = 'sawtooth'; line(o.frequency, v.pitch, 1, size); line(out.gain, v.loud, 1, level * .9); breath.buffer = noise(ctx, 1);
-  shake.frequency.value = v.trill || 7; shake.connect(gain(ctx, v.trill ? .45 : 9, v.trill ? out.gain : o.frequency));
-  const mouth = [[1, 1, 5], [2, .55, 8]].map(([k, l, Q]) => { const f = filter(ctx, 'bandpass', 800, Q, gain(ctx, l, out)); line(f.frequency, v.mouth, k); return f; }); mouth.push(filter(ctx, 'bandpass', 3400, 6, gain(ctx, .16, out)), filter(ctx, 'lowpass', 700, .5, gain(ctx, .16, out)));
-  breath.connect(air); for (const f of mouth) { o.connect(f); air.connect(f); } for (const n of [o, shake, breath]) { n.start(at); n.stop(at + v.s + .05); }
+// Pabo's voice is real cats, three short recordings from Wikimedia Commons: meow-1 by Tsester and meow-2 by freemaster2 (both CC0), and the purr of Whiskers, by Adam Cuerden and X! (public domain).
+// what he says: the recording, how fast it's played (faster is a smaller cat), how loud, and how much of it (seconds)
+const SAYS = { meow: ['meow-1', 1, .62], ask: ['meow-2', 1.22, .6], chirp: ['meow-1', 1.24, .5, .46], purr: ['purr', 1, .9] }, files = {}, heard = {};
+const file = (n) => (files[n] ||= fetch(new URL(`./assets/pabo/${n}.m4a`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`${n}: ${r.status}`); return r.arrayBuffer(); }).catch((e) => { delete files[n]; throw e; }));
+// (he's about, so have them ready)
+export const listen = () => { for (const [n] of Object.values(SAYS)) file(n).catch(() => {}); };
+export async function voice({ ctx, pabo }, name, level = 1) {
+  const [n, speed, loud, most] = SAYS[name] || SAYS.meow, b = (heard[n] ||= await ctx.decodeAudioData((await file(n)).slice(0))), s = ctx.createBufferSource(), g = gain(ctx, loud * level, pabo), at = ctx.currentTime + .02, rate = speed * (.97 + Math.random() * .06), long = (most || b.duration) / rate;
+  s.buffer = b; s.playbackRate.value = rate; s.connect(g); if (most) { g.gain.setValueAtTime(loud * level, at + long - .14); g.gain.linearRampToValueAtTime(0, at + long); } s.start(at); s.stop(at + long + .02); return s;
 }
 
 // a soft tap, like a fingertip on wood: a small round knock that drops in pitch, and the faintest touch at the start of it
@@ -93,7 +86,7 @@ export function spring({ ctx, air }, what, at = ctx.currentTime + .005) {
 
 let R = null, on = false, n = 0, next = 0, timer = 0; const open = () => { R ||= room(new (window.AudioContext || window.webkitAudioContext)()); if (R.ctx.state !== 'running') R.ctx.resume(); return R; };
 // Pabo, by himself, whether or not there's music: it's he who was clicked
-export const meow = (name, level) => { try { voice(open(), name, undefined, level); } catch (e) { console.warn('V12: no sound', e); } };
+let said = null; export const meow = async (name, level) => { try { const now = await voice(open(), name, level); try { said?.stop(); } catch {} said = now; } catch (e) { console.warn('V12: no sound', e); } };
 export const playing = () => on;
 // a card forms (see form), and a card's been clicked and its case study is opening
 export const forms = (what, i) => { if (on && R) form(R, what, i); };
