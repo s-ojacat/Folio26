@@ -108,6 +108,12 @@ export function spring({ ctx, air }, what, at = ctx.currentTime + .005) {
 let R = null, on = false, n = 0, next = 0, timer = 0; const open = () => { R ||= room(new (window.AudioContext || window.webkitAudioContext)()); if (R.ctx.state !== 'running') R.ctx.resume(); return R; };
 // Pabo, by himself, whether or not there's music: it's he who was clicked
 let said = null; export const meow = async (name, level) => { try { const now = await voice(open(), name, level); try { said?.stop(); } catch {} said = now; } catch (e) { console.warn('V12: no sound', e); } };
+// and while he's petted he purrs, for as long as it goes on. That's only with the sound on: nobody clicked
+let hum = null, wanted = false; export const purring = (yes) => {
+  yes = yes && on; if (yes === wanted) return; wanted = yes;
+  if (!yes) { if (hum) { const { s, g, ctx } = hum, t = ctx.currentTime; hum = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .16); s.stop(t + 1); } return; }
+  const { ctx, pabo } = open(); file('purr').then(async (data) => { const b = (heard.purr ||= await ctx.decodeAudioData(data.slice(0))); if (!wanted || hum) return; const s = ctx.createBufferSource(), g = gain(ctx, 0, pabo); s.buffer = b; s.loop = true; s.connect(g); g.gain.setTargetAtTime(.85, ctx.currentTime, .22); s.start(); hum = { s, g, ctx }; }).catch((e) => console.warn('V13: no purr', e));
+};
 export const playing = () => on;
 // a card forms (see form), and a card's been clicked and its case study is opening
 export const forms = (what, i) => { if (on && R) form(R, what, i); };

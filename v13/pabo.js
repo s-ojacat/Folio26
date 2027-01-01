@@ -1,6 +1,6 @@
 // V12 · Pabo, the cat, about on the hills. He's his own photographs (assets/pabo), shown one at a time like stop-motion, on a card that stands in the grass (field.js):
 // the hills are really in front of him when he goes behind them, so they hide him along their own edge, blades and all.
-// Left alone he wanders, sniffs at the flowers, sits, slips behind a hill and peeks out. When the pointer's about he comes after it, and when it's within reach he pounces, once.
+// Left alone he wanders, sniffs at the flowers, sits, slips behind a hill and peeks out. When the pointer's about (a hand, see hand.js) he comes after it, and when it's close he pounces on it, once. If it stays on him after that, he lets it pet him.
 // Distances are in metres; L is how long he is. x: across, d: how far off.
 import * as THREE from 'three';
 
@@ -36,7 +36,7 @@ export function pabo({ reduce }) {
   let ready = false; const load = Promise.all(Object.keys(POSE).map(async (name) => { const i = new Image(); i.src = new URL(`./assets/pabo/${name}.webp`, import.meta.url).href; await i.decode(); pics[name] = Object.assign(new THREE.Texture(i), { premultiplyAlpha: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4, needsUpdate: true }); })).then(() => { ready = true; begin(); });
 
   let land = null, L = .9, cells = [], x = 0, d = 12, y = 0, lift = 0, tilt = 0, face = 1, pose = 'look', shown = false, pace = 0, step = 0, front = false, script = null, dt = 0;
-  let lure = null, stirred = 0, still = 0, rush = 0, seen = null, armed = true, caught = null, rest = 0, bored = 0, calm = null, poked = false, busy = false, last = '';
+  let lure = null, stirred = 0, still = 0, rush = 0, seen = null, armed = true, caught = null, rest = 0, bored = 0, calm = null, poked = false, busy = false, last = '', met = false, petting = false, loved = 0, grabs = 0;
 
   /* ── the land: a grid of places, and what each is good for ── */
   const wide = (D) => land.wide(D), rowD = (j) => NEAR * FAR ** j;
@@ -140,8 +140,31 @@ export function pabo({ reduce }) {
       const name = t < T[0] ? 'launch' : t < T[0] + T[1] ? 'reach' : 'land', up = t < peak, k = up ? t / peak : (t - peak) / (all - peak); set(name); x = up ? mix(x0, xa, k) : mix(xa, x1, k);
       const mid = up ? mix(g0 + CROUCHED * L, ya, 1 - (1 - k) ** 2) : mix(ya, g1 + LOW.land * L, k * k), g = land.y(x, d); lift = Math.max(mid - g, LOW[name] * L); yield;
     }
-    x = x1; lift = 0; armed = false; caught = lure && [lure.x, lure.y]; rest = R(2.2, 4); busy = false; yield* hold(R(.35, .5), 'crouch'); yield* hold(R(.9, 1.6), 'look'); return true;
+    x = x1; lift = 0; armed = false; met = true; if (lure && away() < 1.3) grabs++; caught = lure && [lure.x, lure.y]; rest = R(2.2, 4); busy = false; yield* hold(R(.35, .5), 'crouch'); yield* hold(R(.9, 1.6), 'look'); return true;
   }
+  // the hand, from the middle of him, in lengths of him. And is it on him?
+  const away = () => { const { dx, dy } = reach(); return Math.hypot(dx, dy - .3); }, touched = (k = 1) => { const { dx, dy } = reach(); return Math.hypot(dx / (.54 * k), (dy - .3) / (.44 * k)) < 1; };
+  // it's close, and no higher than he is: a low leap along the grass, and his front paws come down on it. (Above his head, it's pounce)
+  function* leap() {
+    busy = true; pace = 0; turn(spot()[0] - x); yield* hold(R(.26, .38), 'crouch'); if (!lure || away() > 1.9) { busy = false; return; } turn(spot()[0] - x);
+    // where the hand is on the ground: further down the screen is nearer to us
+    let D1 = d, top = 1e9; for (let j = 0; j < ROWS; j++) { const D = rowD(j); if (D < d - 1.5 || D > d + .6) continue; const [X, Y] = spot(D), up = (Y - land.y(X, D)) / L, bad = Math.max(0, -up, up - .5) * 2 + Math.abs(D - d) * .3; if (open(near(X, D)) && bad < top) { top = bad; D1 = D; } }
+    const x0 = x, d0 = d, g0 = land.y(x, d), far = clamp((spot(D1)[0] - x) * face - .34 * L, .12 * L, 1.1 * L); let x1 = x, d1 = d;
+    for (const k of [1, .7, .4, .2]) { const a = x0 + face * far * k, b = mix(d0, D1, k); if (open(near(a, b)) && Math.abs(a) < wide(b) * SIDE) { x1 = a; d1 = b; break; } }
+    const g1 = land.y(x1, d1), T = [R(.19, .22), R(.23, .27)], all = T[0] + T[1], peak = Math.max(g0, g1) + (LOW.launch + .10 + .12 * far / L) * L;
+    for (let t = 0; t < all; t += dt) {
+      const up = t < T[0], k = up ? t / T[0] : (t - T[0]) / T[1], e = t / all; set(up ? 'launch' : 'land'); x = mix(x0, x1, e); d = mix(d0, d1, e);
+      lift = Math.max((up ? mix(g0 + CROUCHED * L, peak, 1 - (1 - k) ** 2) : mix(peak, g1 + LOW.land * L, k * k)) - land.y(x, d), LOW[pose] * L); yield;
+    }
+    x = x1; d = d1; lift = 0; armed = false; met = true; caught = lure && [lure.x, lure.y]; rest = R(.8, 1.4); if (lure && away() < 1.3) grabs++; yield* hold(R(.3, .42), 'crouch'); busy = false;
+  }
+  // it's on him, and he's had his go at it: he keeps still for it, and sits down once he's sure he likes it
+  function* pet() {
+    pace = 0; petting = true; loved = 0; for (let out = 0; lure && out < .3;) { out = touched(1.3) ? 0 : out + dt; loved = clamp(loved + (still < .7 ? dt : -dt * .5), 0, 3); if (loved > .45) set('sit'); else if (pose !== 'sit') set('look'); yield; }
+    petting = false; loved = 0; yield* hold(R(.5, .9), 'look');
+  }
+  // what he's doing stops for that, and then he's after the hand again, or back to his own things
+  const then = (what) => { lift = 0; petting = false; api.hunting = true; script = (function* () { yield* what; if (lure && !bored) yield* hunt(); api.hunting = false; script = roam(); })(); };
   function* hunt() {
     if (hid(near(x, d))) { lift = 0; if (near(x, d).h < 1.5) yield* A.peek(true); shown = false; yield* hold(R(.2, .4)); }      // he was hiding: he looks first, then comes out the way he'd walk
     else { yield* hold(R(.6, 1), 'look'); if (lure) turn(spot()[0] - x); yield* hold(R(.4, .7), 'look'); }
@@ -170,11 +193,13 @@ export function pabo({ reduce }) {
     // the land: { y(x, d), wide(d), eye, down(y, d), sun(x, d), flowers, chair, cam }. Again when the screen changes shape: he stays where he was on it
     place(l) {
       const u = land ? x / was(d) : 0; land = l; L = .9 * (l.wide(1) / .524) ** .43; const w1 = l.wide(1); was = (D) => w1 * D; chart();
-      if (group.visible) { x = u * wide(d); const c = near(x, d); if (!c.ok || reduce) { const o = pick((k) => open(k), (k) => -Math.hypot(k.x - x, k.d - d)); if (o) ({ x, d } = o); } lift = 0; busy = false; api.hunting = false; if (!reduce) script = roam(); } else begin();
+      if (group.visible) { x = u * wide(d); const c = near(x, d); if (!c.ok || reduce) { const o = pick((k) => open(k), (k) => -Math.hypot(k.x - x, k.d - d)); if (o) ({ x, d } = o); } lift = 0; busy = petting = false; api.hunting = false; if (!reduce) script = roam(); } else begin();
     },
     // the pointer: { x, y } per metre off, from the eye. Or null when it's gone
     lure(p, moved) { if (reduce) return; if (!p) { lure = null; seen = null; return; } lure = p; if (moved) stirred = 1; },
-    poke() { poked = !reduce && !busy; },
+    poke() { poked = !reduce && !busy && !petting; },
+    // is he being petted (and liking it)? How often has he caught the hand?
+    get petted() { return petting && loved > .3 && still < .9; }, get grabs() { return grabs; },
     state: () => ({ x, d, L, pose, lift, face, shown, armed, rest, bored, busy, last, front, h: near(x, d).h, veil: near(x, d).veil, hunting: api.hunting, tilt, cells }), hunting: false,
     // where he is, for the button over him; nothing when a hill's got most of him
     at() { if (!group.visible || !shown || pose === 'peek' || cover(x, d) > .3 * L) return null; const g = land.y(x, d) + (busy ? Math.max(0, lift - .3 * L) : 0), tall = { sit: .62, look: .62, crouch: .45 }[pose] || (front ? .62 : .46); return { x, d, y: g + tall * .5 * L, r: .46 * L, tx: x + face * (pose === 'sit' ? .22 : front ? 0 : .36) * L, top: g + tall * L }; },
@@ -184,16 +209,18 @@ export function pabo({ reduce }) {
         // what the pointer's been up to: how fast, how long it's been still, and whether that's worth getting up for
         rest = Math.max(0, rest - dt); bored = Math.max(0, bored - dt); still += dt; rush *= Math.exp(-dt * 6);
         if (lure) { const far = (p) => Math.hypot(lure.x - p[0], lure.y - p[1]) * d / L; if (!seen) { seen = [lure.x, lure.y]; still = 0; armed = true; if (!stirred) calm = seen; } const by = far(seen); if (by > .06) { still = 0; rush = Math.max(rush, by / Math.max(dt, .008) * .25); seen = [lure.x, lure.y]; } if (!armed && caught && far(caught) > .5) armed = true; if (calm && far(calm) > 1 && !bored) calm = null; } stirred = 0;
-        if (!busy) { if (poked) { poked = false; const then = api.hunting; script = (function* () { yield* hold(2.2, 'look'); if (then) yield* hunt(); api.hunting = false; script = roam(); })(); lift = 0; } else if (lure && !calm && !bored && !api.hunting) { api.hunting = true; script = (function* () { yield* hunt(); api.hunting = false; script = roam(); })(); } }
+        if (lure && met && away() > 1.7) met = false;
+        if (!busy) { const here = shown && pose !== 'peek' && lure && open(near(x, d)); if (here && !poked && !petting && !met && rest < 2 && away() < 1.15) then(able(reach()) && !roof(Math.sign(reach().dx), reach().dy) ? pounce() : leap()); else if (here && !poked && !petting && met && touched()) then(pet()); else if (poked) { poked = false; const then = api.hunting; script = (function* () { yield* hold(2.2, 'look'); if (then) yield* hunt(); api.hunting = false; script = roam(); })(); lift = 0; } else if (lure && !calm && !bored && !api.hunting) { api.hunting = true; script = (function* () { yield* hunt(); api.hunting = false; script = roam(); })(); } }
         script.next();
       }
       // and there he is
       const [w, h, ax, ay, size, leans] = POSE[pose], k = size * PX * L, a = .20 * L, ya = land.y(x - a, d), yb = land.y(x + a, d), slope = Math.atan2(yb - ya, 2 * a), g = lift || !leans ? land.y(x, d) : mix(land.y(x, d), (ya + yb) / 2, leans);
       tilt += (clamp(slope, -.30, .30) * leans - tilt) * Math.min(1, dt * 9); const m = group.children[1], s = group.children[0]; m.visible = shown; s.visible = shown && pose !== 'peek';
-      self.pic.value = pics[pose]; self.box.value.set(ax / w, 1 - ay / h, w * k, h * k); self.flip.value = front && pose.startsWith('d') ? 1 : face; self.lean.value.set(Math.cos(tilt), Math.sin(tilt)); self.at.value.set(x, g + lift, -d);
+      cosy += ((petting && loved > .2 ? .35 + .65 * clamp(rush / 2) : 0) - cosy) * Math.min(1, dt * 7); if (cosy > .01 && lure) tilt += clamp(reach().dx, -.5, .5) * -.10 * cosy * Math.min(1, dt * 9);      // he gives a little under the hand, and leans into it
+      self.pic.value = pics[pose]; self.box.value.set(ax / w, 1 - ay / h, w * k * (1 + .012 * cosy), h * k * (1 - .035 * cosy)); self.flip.value = front && pose.startsWith('d') ? 1 : face; self.lean.value.set(Math.cos(tilt), Math.sin(tilt)); self.at.value.set(x, g + lift, -d);
       self.sun.value += ((pose === 'peek' ? .85 : land.sun(x, d)) - self.sun.value) * Math.min(1, dt * 5); self.len.value = L; self.haze.value = .16 * clamp((d - 11) / 14);
       const high = busy && lift ? clamp((lift - (LOW[pose] || 0) * L) / L) : 0, sw = (pose.startsWith('d') ? .46 : pose === 'sit' ? .80 : .98) * L * (1 - .42 * high), sh = (pose.startsWith('d') ? .15 : .135) * L * (1 - .3 * high); shade.box.value.set(.5, .5, sw, sh); shade.at.value.set(x + (.03 + .13 * self.sun.value) * L, land.y(x, d) + .012 * L, -d); shade.lean.value.set(Math.cos(slope), Math.sin(slope)); shade.dark.value = mix(.62, .22, high) * (.6 + .4 * self.sun.value);
     },
   };
-  let was = (D) => D; return api;
+  let was = (D) => D, cosy = 0; return api;
 }

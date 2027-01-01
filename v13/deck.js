@@ -16,7 +16,8 @@ import { hey, TALK } from './hey.js';
 import { pen } from './pen.js';
 import { glass } from './glass.js';
 import { KINDS } from './cards.js';
-import { meow, tap, forms, hop, listen } from './sound.js';
+import { meow, tap, forms, hop, listen, purring } from './sound.js';
+import { hand } from './hand.js';
 import { bubble } from './bubble.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -158,7 +159,7 @@ export function deck({ reduce, fine, seek }) {
   function tick(t) {
     if (!on) return;
     requestAnimationFrame(tick);
-    if (view.covers()) { last = 0; return; }
+    if (view.covers()) { last = 0; palm.frame(.016, false); purring(false); return; }
     const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t; if (!reduce) clock += dt;
     ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
     speed = mix(speed, clamp(Math.abs(P - p0) / dt * 3.2), .06); p0 = P;
@@ -269,7 +270,7 @@ export function deck({ reduce, fine, seek }) {
   }
   // the pills are glass, but soft: touch one and it gives a little, to the end, even if you've left
   document.querySelectorAll('.glass').forEach(glass); if (!reduce) document.querySelectorAll('.glass').forEach((a) => { a.addEventListener('pointerenter', () => a.classList.add('is-jiggling')); a.addEventListener('animationend', () => a.classList.remove('is-jiggling')); });
-  const cat = end.querySelector('.pabo'), LINES = [['Meow', 'meow'], ['Treats first', 'ask'], ['Purrr', 'purr'], ['Can’t stop, very busy', 'chirp']]; let line = 0, hush = 0; const purr = bubble(reduce);
+  const cat = end.querySelector('.pabo'), LINES = [['Meow', 'meow'], ['Treats first', 'ask'], ['Purrr', 'purr'], ['Can’t stop, very busy', 'chirp']]; let line = 0, hush = 0, grabbed = 0, fond = 0; const purr = bubble(reduce), palm = hand(reduce);
   // Pabo comes after the pointer, wherever it goes on the ground. A finger has none: tap the grass, and that's where he goes, for a while. Click him, and he stops and says something
   let tapped = 0; const lure = (e) => { const r = e && there && on && !view.covers() && field.getBoundingClientRect(); grass?.lure(r ? { x: e.clientX - r.left, y: e.clientY - r.top } : null); };
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') lure(e); }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => lure(null)); addEventListener('blur', () => lure(null));
@@ -330,7 +331,7 @@ export function deck({ reduce, fine, seek }) {
     const el = sky(); if (el) el.style.transform = `translateY(${px(-(smooth(span(s, 0, 1.05)) * .13 + fell * .30) * H)}px)`;
     if (fell) blue.style.opacity = (TINT(P) * (1 - smooth(span(fell, 0, .6)))).toFixed(3);
     box.style.transform = fell ? `translateY(${px(-fell * H)}px)` : ''; if (fell === 1) box.style.visibility = 'hidden';
-    const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); const c = fell > .985 && grass?.cat(); cat.hidden = !c; const talks = !!c && performance.now() < hush; if (talks) purr.place(c.tx, c.ty - 6); purr.show(talks); if (c) { cat.style.width = `${px(c.rx * 2)}px`; cat.style.height = `${px(c.ry * 2)}px`; cat.style.transform = `translate(${px(c.x - c.rx)}px, ${px(c.y - c.ry)}px)`; } } else { purr.show(false); }
+    const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); const c = fell > .985 && grass?.cat(); cat.hidden = !c; const now = performance.now(), loves = !!c && !!grass.pabo.petted; fond = loves ? fond + dt : 0; if (fond > .35) { if (now > hush) purr.show(true, 'Purrr'); hush = Math.max(hush, now + 700); } purring(fond > .35); if (c && grass.pabo.grabs !== grabbed) palm.caught(); grabbed = grass?.pabo.grabs ?? 0; alt.classList.toggle('is-aside', !!c && c.x + c.rx > W - 150 && c.y > H * .6); palm.frame(dt, fell > .6 && !view.covers(), loves); const talks = !!c && now < hush; if (talks) purr.place(c.tx, c.ty - 6); purr.show(talks); if (c) { cat.style.width = `${px(c.rx * 2)}px`; cat.style.height = `${px(c.ry * 2)}px`; cat.style.transform = `translate(${px(c.x - c.rx)}px, ${px(c.y - c.ry)}px)`; } } else { purr.show(false); purring(false); palm.frame(dt, false); }
     const down = fell > .12; if (down !== there) { there = down; end.classList.toggle('is-there', down); } end.style.visibility = down ? 'visible' : 'hidden';
     // once we're nearly down, "Like my work?" starts writing itself, and a moment later (LEAD) "Let's talk" gathers out of the air under it
     if (inkAsk) { if (!asked && fell > .45) { asked = true; lead = 0; inkAsk.write(); } else if (asked && !down) { asked = false; inkAsk.hide(); } } lead += dt;

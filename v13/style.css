@@ -41,6 +41,7 @@
 /* ── how high we are: a line with a stop for each part, and a marker that rides down it ── */
 .alt { --a: 0; position: absolute; z-index: 8; right: clamp(18px, 2vw, 34px); top: 38%; height: 40%; width: 12px; color: #fff; pointer-events: none; transition: opacity 400ms ease; }
 .alt::before { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 1.5px; background: rgba(255, 255, 255, .45); }
+.alt__now { transition: opacity 300ms ease; } .alt.is-aside .alt__now { opacity: 0; } /* (Pabo's behind it) */
 .alt button { all: unset; position: absolute; right: -8px; top: calc((1 - var(--at)) * 100%); width: 28px; height: 28px; margin-top: -14px; cursor: pointer; pointer-events: auto; }
 .alt button::before { content: ""; position: absolute; right: 8px; top: 13px; width: 7px; height: 1.5px; background: #fff; transition: width 200ms ease; }
 @media (hover: hover) and (pointer: fine) { .alt button:hover::before { width: 14px; } } .alt button:focus-visible { outline: 2px solid #fff; border-radius: 6px; }

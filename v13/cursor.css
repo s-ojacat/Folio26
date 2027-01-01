@@ -14,7 +14,17 @@
   :is(input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, [contenteditable="true"]) { cursor: text !important; }
   /* only while Pabo's note is up in its place (cursor.js) */
   :root.has-note, :root.has-note * { cursor: none !important; }
+  /* and on the ground, where it's a hand (hand.js) */
+  :root.has-hand, :root.has-hand * { cursor: none !important; }
 }
+/* the hand: where the pointer is, is under its fingers; over a link, at the tip of the one that points */
+.hand { position: fixed; z-index: 95; left: 0; top: 0; width: 0; height: 0; pointer-events: none; visibility: hidden; will-change: transform; } .has-hand .hand { visibility: visible; }
+.hand svg { position: absolute; left: -29px; top: -28px; display: block; overflow: visible; transform-origin: 50% 90%; transform: rotate(-14deg); transition: transform 220ms cubic-bezier(.23, 1, .32, 1), translate 220ms cubic-bezier(.23, 1, .32, 1); }
+.hand path { transition: transform 220ms cubic-bezier(.23, 1, .32, 1); } .hand__a { transform: rotate(-5deg); } .hand__c { transform: rotate(4deg); } .hand__d { transform: rotate(8deg); }
+.hand.is-petting svg { transform: rotate(-20deg) scale(.96); } .hand.is-petting .hand__a { transform: rotate(4deg) scaleY(.9); } .hand.is-petting .hand__b { transform: scaleY(.88); } .hand.is-petting .hand__c { transform: rotate(-3deg) scaleY(.88); } .hand.is-petting .hand__d { transform: rotate(-6deg) scaleY(.9); } .hand.is-petting .hand__t { transform: rotate(14deg); }
+.hand.is-pointing svg { translate: 17px 15px; } .hand.is-pointing .hand__a { transform: none; } .hand.is-pointing .hand__b { transform: translateY(22px); } .hand.is-pointing .hand__c { transform: translateY(21px); } .hand.is-pointing .hand__d { transform: translate(-3px, 11px) scaleY(.76); } .hand.is-pointing .hand__t { transform: rotate(22deg) scale(.8); }
+.hand.is-down svg { transform: rotate(-14deg) scale(.9); }
+.hand.is-caught svg { animation: caught 420ms cubic-bezier(.23, 1, .32, 1); } @keyframes caught { 22% { transform: translate(-2px, 9px) rotate(-25deg) scale(.93); } 55% { transform: translate(2px, -3px) rotate(-7deg); } }
 /* Pabo's note: a comment, its sharp corner where the pointer was */
 .pabo-note { position: fixed; z-index: 90; left: 0; top: 0; pointer-events: none; will-change: transform; }
 .pabo-note span { position: absolute; left: -2px; bottom: -2px; display: flex; align-items: center; gap: 9px; padding: 4px 16px 4px 4px; border-radius: 27px 27px 27px 4px; background: #fff; box-shadow: 0 0 0 1px rgba(17, 18, 20, .1); color: #111214; font: 500 14px/1 "Lab Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.015em; white-space: nowrap; transform-origin: 0 100%; scale: .3; opacity: 0; transition: scale 160ms cubic-bezier(.23, 1, .32, 1), opacity 90ms ease; }
