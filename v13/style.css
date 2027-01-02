@@ -215,8 +215,8 @@
 
 /* the end of a case study, when there's another to read */
 .cs-end__tag { margin: 0 0 5px; font-size: 13px; font-weight: 500; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: #9a9da4; }
-.cs-end__ways { display: flex; justify-content: center; gap: 12px; margin-top: 44px; } .drawer .cs-end__ways .cs-next { margin-top: 0; white-space: nowrap; } .drawer .cs-next--back { padding: 11px 26px 11px 11px; }
-@media (max-width: 760px) { .cs-end__ways { gap: 8px; } .drawer .cs-end__ways .cs-next { gap: 10px; padding: 7px 7px 7px 16px; font-size: 16px; } .drawer .cs-end__ways .cs-next--back { padding: 7px 16px 7px 7px; } .cs-end__ways .cs-next i { width: 34px; height: 34px; } .cs-end__ways .cs-next svg { width: 17px; height: 17px; } }
+.cs-end__ways { display: flex; justify-content: center; gap: 12px; margin-top: 44px; } .drawer .cs-end__ways .cs-next { margin-top: 0; white-space: nowrap; }
+@media (max-width: 760px) { .cs-end__ways { gap: 8px; } .drawer .cs-end__ways .cs-next { gap: 10px; padding: 7px 7px 7px 16px; font-size: 16px; } .cs-end__ways .cs-next i { width: 34px; height: 34px; } .cs-end__ways .cs-next svg { width: 17px; height: 17px; } }
 /* what comes out of a card stays behind its phone. The card lets it past its edges, and it comes from further in, so the phone covers a good part of it */
 [data-cards] .deck.is-ready .card__front { overflow: visible; } [data-cards] .card__out { z-index: 0; transform: none; }
 [data-cards] .card__out i:nth-child(1) { --x: -35; --y: -16; --s: 33; } [data-cards] .card__out i:nth-child(2) { --x: 35; --y: -20; --s: 32; } [data-cards] .card__out i:nth-child(3) { --x: 36; --y: 13; --s: 35; } [data-cards] .card__out i:nth-child(4) { --x: -36; --y: 12; --s: 32; }

@@ -10,17 +10,16 @@ import { zee, mountZee } from '../zee5/zee.js';
 const CASES = {
   wealth: { hash: '#case-indmoney', path: '/indmoney/', name: 'INDmoney', next: 'cafe', page: equity, mount: mountEquity },
   cafe: { hash: '#case-zepto-cafe', path: '/zepto-cafe/', name: 'Zepto Cafe', next: 'zee', page: cafe, mount: mountCafe },
-  zee: { hash: '#case-zee5', path: '/zee5/', name: 'Zee5', page: zee, mount: mountZee },
+  zee: { hash: '#case-zee5', path: '/zee5/', name: 'Zee5', next: 'wealth', page: zee, mount: mountZee },
 };
 // on the live site each has a page of its own to be found and shared by (tools/publish.sh makes them); here, it's a # on this one
 const LIVE = 'live' in document.documentElement.dataset, HOME = 'Saksham Jamwal — Product Designer', addr = (c) => (LIVE ? c.path : c.hash);
 const linked = () => Object.values(CASES).find((c) => c.hash === location.hash || (LIVE && location.pathname.replace(/\/?$/, '/') === c.path));
 const GROW = 820, SHRINK = 640, MOVE = 'cubic-bezier(.45, 0, .1, 1)', OUT = 'cubic-bezier(.23, 1, .32, 1)';
-// it ends with the way on to the next one, if there is one
+// it ends with the way on to the next one, and the last leads back to the first. (The cross is the way out)
 const arrow = (d) => `<i aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></i>`;
-const back = `<button type="button" class="cs-next cs-next--back" data-close>${arrow('M16.5 10h-13M9 4.5L3.5 10 9 15.5')}<span>Back to cards</span></button>`;      // (back on the left, on on the right, and both the same size)
-const end = (c) => `<footer class="cs-end">${c.next ? `<p class="cs-end__tag">Next case study</p><h2>${CASES[c.next].name}</h2>` : '<h2>Thanks for reading</h2>'}
-  <div class="cs-end__ways">${back}${c.next ? `<button type="button" class="cs-next" data-next="${c.next}"><span>Read next</span>${arrow('M3.5 10h13M11 4.5l5.5 5.5-5.5 5.5')}</button>` : ''}</div></footer>`;
+const end = (c) => `<footer class="cs-end"><p class="cs-end__tag">Next case study</p><h2>${CASES[c.next].name}</h2>
+  <div class="cs-end__ways"><button type="button" class="cs-next" data-next="${c.next}"><span>Read next</span>${arrow('M3.5 10h13M11 4.5l5.5 5.5-5.5 5.5')}</button></div></footer>`;
 const frames = (n) => new Promise((r) => { const go = () => (n-- ? requestAnimationFrame(go) : r()); go(); });
 
 export function caseView({ reduce, aside, reach }) {
