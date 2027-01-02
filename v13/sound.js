@@ -116,7 +116,7 @@ export function ink(R, letters, pace = 1, at = R.ctx.currentTime + .005) {
 let leaves = null;
 export function rustle(R, v, t = R.ctx.currentTime) {
   const { ctx } = R; if (leaves?.ctx !== ctx) { const s = ctx.createBufferSource(), g = gain(ctx, 0, R.air), p = filter(ctx, 'bandpass', 900, .7, g); s.buffer = noise(ctx, 3); s.loop = true; s.connect(p); s.start(t); leaves = { ctx, g: g.gain, f: p.frequency }; }
-  const { g, f } = leaves; g.cancelScheduledValues(t); g.setTargetAtTime(.008 + .030 * v ** .7, t, .05); g.setTargetAtTime(0, t + .07, .11); f.cancelScheduledValues(t); f.setTargetAtTime(850 + 1300 * v, t, .07);
+  const { g, f } = leaves; g.cancelScheduledValues(t); g.setTargetAtTime(.003 + .014 * v ** .8, t, .08); g.setTargetAtTime(0, t + .07, .11); f.cancelScheduledValues(t); f.setTargetAtTime(700 + 800 * v, t, .09);
 }
 
 // she jumps on her egg: a soft push that goes up, and a low, round landing on something that gives
