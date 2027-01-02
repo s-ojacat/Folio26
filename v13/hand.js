@@ -44,7 +44,7 @@ function painter(canvas) {
 
 export function hand(still) {
   const root = document.documentElement, el = document.createElement('div'), canvas = document.createElement('canvas'); el.className = 'hand'; el.setAttribute('aria-hidden', 'true'); canvas.style.width = canvas.style.height = `${SIZE}px`; el.append(canvas); document.body.append(el);
-  let paint = null, broken = false; canvas.addEventListener('webglcontextlost', () => { broken = true; show(false); });      // (then it's the ordinary pointer)
+  let paint = null, broken = false; canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); paint = null; broken = true; show(false); }); canvas.addEventListener('webglcontextrestored', () => { broken = false; });      // (in between it's the ordinary pointer)
   // the joints, and the place the pointer's at, each on a spring to where the pose has it
   const flat = (p) => [...p.f.flat(), ...p.at], now = flat(POSES.peace), speed = now.map(() => 0);
   let on = false, x = -99, y = 0, was = [0, 0], go = [0, 0], seen = false, over = false, down = false, hit = 0, tilt = -8, side = 0, head = [0, 0], beat = 0, press = 0;

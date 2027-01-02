@@ -12,10 +12,8 @@
   :is(a[href], button, [role="button"], summary, label):not(:disabled), :is(a[href], button, [role="button"], summary, label):not(:disabled) * { cursor: var(--link), pointer !important; }
   :root:active, :root:active * { cursor: var(--press), default !important; }
   :is(input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, [contenteditable="true"]) { cursor: text !important; }
-  /* only while Pabo's note is up in its place (cursor.js) */
-  :root.has-note, :root.has-note * { cursor: none !important; }
-  /* and on the ground, where it's a hand (hand.js) */
-  :root.has-hand, :root.has-hand * { cursor: none !important; }
+  /* no pointer at all while Pabo's note is up in its place (cursor.js), or on the ground, where it's a hand (hand.js). The #_ is there so that this wins over the rules for links and buttons above */
+  :root:is(.has-note, .has-hand):not(#_), :root:is(.has-note, .has-hand):not(#_) :is(*, #_), :root:is(.has-note, .has-hand):not(#_) *::before, :root:is(.has-note, .has-hand):not(#_) *::after { cursor: none !important; }
 }
 /* the hand (it's all in hand.js) */
 .hand { position: fixed; z-index: 95; left: 0; top: 0; width: 0; height: 0; pointer-events: none; visibility: hidden; will-change: transform; } .has-hand .hand { visibility: visible; } .hand canvas { position: absolute; left: 0; top: 0; display: block; }
