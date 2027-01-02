@@ -1,7 +1,7 @@
 // V12 · words made of cloud: "HEY THERE" behind whoever is on the egg, and "LET'S TALK" on the ground. The letters are drawn once and turned into a map of how far every point is from
 // an edge; the shader heaps soft puffs on that, lights them from the same sun as the sky (clouds.js), and frays the edges.
 // Both are alive: each letter floats on its own, and the cloud in it keeps turning over.
-// The pointer stirs them, as it does the "hello" in V1 (../hero.js): they're pulled along with it like something liquid, curl, and slowly settle back (flow, below).
+// The pointer goes through them like a hand: the cloud gives way in front of it, leaves a soft furrow behind it with a little heaped up along both sides, curls, and slowly closes again (flow, below; from the "hello" in V1, ../hero.js).
 // draw(k): 0 there's nothing, then wisps gather into the letters, 1 it's all there.
 const HALF = 2, REACH = 72;
 // the letters are single fat strokes, with room inside them, so they stay readable once they're puffed up: [path, width], 100 tall
@@ -39,17 +39,18 @@ function map({ W, H, wide: WIDE, letters }) {
 }
 
 // the liquid the pointer stirs, as in ../hero.js, only gentler: a coarse grid of how fast it's going at every point, in the words' own px a second, y down. It carries itself along, keeps its volume (so it curls), and dies away
-const CELLS = 120, WIDE = 44, GRIP = .28, FADES = 3, SHIFT = .08, MOST = 24;      // (WIDE: how wide the pointer stirs. GRIP: how much of its speed it gives. SHIFT: how far the cloud goes for that, and MOST it can, in px)
+const CELLS = 120, WIDE = 44, GRIP = .28, FADES = 2.4, SHIFT = .08, MOST = 24, PALM = 34, CLOSES = .85;      // (WIDE: how wide the pointer stirs. GRIP: how much of its speed it gives. SHIFT: how far the cloud goes for that, and MOST it can, in px. PALM: how wide the furrow is, and CLOSES how fast it fills in again)
 function flow(W, H) {
-  const n = CELLS, m = Math.round(CELLS * H / W), cell = W / n, N = n * m, px = new Uint8Array(N * 4).fill(128), grid = () => new Float32Array(N); let u = grid(), v = grid(), a = grid(), b = grid(), p = grid(), q = grid(), moving = false; const div = grid();
+  const n = CELLS, m = Math.round(CELLS * H / W), cell = W / n, N = n * m, px = new Uint8Array(N * 4).fill(128).map((n, i) => (i % 4 === 2 ? 0 : n)), grid = () => new Float32Array(N); let u = grid(), v = grid(), a = grid(), b = grid(), p = grid(), q = grid(), gap = grid(), g2 = grid(), moving = false; const div = grid();
   const each = (f) => { for (let y = 0; y < m; y++) { const up = y ? -n : 0, dn = y < m - 1 ? n : 0; for (let x = 0; x < n; x++) { const i = y * n + x; f(i, x ? i - 1 : i, x < n - 1 ? i + 1 : i, i + up, i + dn, x, y); } } };
   return {
     n, m, px,
     // the pointer went from one place to another, at this speed
     stir(x0, y0, x1, y1, vx, vy) {
-      const far = Math.hypot(x1 - x0, y1 - y0), steps = Math.min(40, Math.max(1, Math.ceil(far / (WIDE / 2)))), k = GRIP * far / steps / (WIDE * 1.77), R = WIDE * 2.4; if (!far) return; moving = true;
+      const far = Math.hypot(x1 - x0, y1 - y0), steps = Math.min(40, Math.max(1, Math.ceil(far / (WIDE / 2)))), k = GRIP * far / steps / (WIDE * 1.77), R = WIDE * 2.4, ax = (x1 - x0) / far, ay = (y1 - y0) / far, pace = Math.hypot(vx, vy), cuts = .55 + .45 * Math.min(1, pace / 1400); if (!far) return; moving = true;
       for (let s = 1; s <= steps; s++) { const x = x0 + (x1 - x0) * s / steps, y = y0 + (y1 - y0) * s / steps;
-        for (let j = Math.max(0, Math.floor((y - R) / cell)); j <= Math.min(m - 1, (y + R) / cell); j++) for (let i = Math.max(0, Math.floor((x - R) / cell)); i <= Math.min(n - 1, (x + R) / cell); i++) { const g = k * Math.exp(-(((i + .5) * cell - x) ** 2 + ((j + .5) * cell - y) ** 2) / WIDE ** 2), c = j * n + i; u[c] += vx * g; v[c] += vy * g; } }
+        for (let j = Math.max(0, Math.floor((y - R) / cell)); j <= Math.min(m - 1, (y + R) / cell); j++) for (let i = Math.max(0, Math.floor((x - R) / cell)); i <= Math.min(n - 1, (x + R) / cell); i++) { const X = (i + .5) * cell - x, Y = (j + .5) * cell - y, r2 = X * X + Y * Y, g = k * Math.exp(-r2 / WIDE ** 2), c = j * n + i, off = (X * -ay + Y * ax) / WIDE, out = off * pace * 1.1;      // (out: off to both sides of its way)
+          u[c] += (vx + -ay * out) * g; v[c] += (vy + ax * out) * g; gap[c] = Math.max(gap[c], cuts * Math.exp(-((r2 / PALM ** 2) ** 1.5))); } }
     },
     // is there anything new to see?
     step(dt) {
@@ -57,12 +58,12 @@ function flow(W, H) {
       each((i, l, r, t, d) => { div[i] = .5 * (u[r] - u[l] + v[d] - v[t]); p[i] *= .8; });
       for (let k = 0; k < 6; k++) { each((i, l, r, t, d) => { q[i] = (p[l] + p[r] + p[t] + p[d] - div[i]) * .25; }); [p, q] = [q, p]; }
       each((i, l, r, t, d) => { u[i] -= .5 * (p[r] - p[l]); v[i] -= .5 * (p[d] - p[t]); });
-      const slow = 1 / (1 + FADES * dt); let top = 0;
+      const slow = 1 / (1 + FADES * dt), shut = 1 / (1 + CLOSES * dt); let top = 0;
       each((i, l, r, t, d, x, y) => {
         const X = Math.max(0, Math.min(n - 1.001, x - u[i] * dt / cell)), Y = Math.max(0, Math.min(m - 1.001, y - v[i] * dt / cell)), x0 = X | 0, y0 = Y | 0, fx = X - x0, fy = Y - y0, c = y0 * n + x0, A = (1 - fx) * (1 - fy), B = fx * (1 - fy), C = (1 - fx) * fy, D = fx * fy;
-        a[i] = (u[c] * A + u[c + 1] * B + u[c + n] * C + u[c + n + 1] * D) * slow; b[i] = (v[c] * A + v[c + 1] * B + v[c + n] * C + v[c + n + 1] * D) * slow; top = Math.max(top, Math.abs(a[i]), Math.abs(b[i]));
-      }); [u, a, v, b] = [a, u, b, v]; if (top < .6) { moving = false; u.fill(0); v.fill(0); p.fill(0); }
-      const code = (s) => 128 + Math.sign(s) * Math.sqrt(Math.min(1, Math.abs(s) * SHIFT / MOST)) * 127; for (let i = 0; i < N; i++) { px[i * 4] = Math.round(code(u[i])); px[i * 4 + 1] = Math.round(code(v[i])); } return true;      // (as its square root, so the small movements stay smooth)
+        a[i] = (u[c] * A + u[c + 1] * B + u[c + n] * C + u[c + n + 1] * D) * slow; b[i] = (v[c] * A + v[c + 1] * B + v[c + n] * C + v[c + n + 1] * D) * slow; g2[i] = (gap[c] * A + gap[c + 1] * B + gap[c + n] * C + gap[c + n + 1] * D) * shut; top = Math.max(top, Math.abs(a[i]), Math.abs(b[i]), g2[i] * 60);
+      }); [u, a, v, b] = [a, u, b, v]; [gap, g2] = [g2, gap]; if (top < .6) { moving = false; u.fill(0); v.fill(0); p.fill(0); gap.fill(0); }
+      const code = (s) => 128 + Math.sign(s) * Math.sqrt(Math.min(1, Math.abs(s) * SHIFT / MOST)) * 127; for (let i = 0; i < N; i++) { px[i * 4] = Math.round(code(u[i])); px[i * 4 + 1] = Math.round(code(v[i])); px[i * 4 + 2] = Math.round(gap[i] * 255); } return true;      // (as its square root, so the small movements stay smooth)
     },
   };
 }
@@ -75,14 +76,16 @@ const frag = ({ W, H, alive }, N) => `
   // round puffs, smaller ones on them, and a little fluff: -1 to 1, more or less
   float puffs(vec2 p){ vec2 q = p/62. + vec2(T*.035, -T*.02); float f = (1.-abs(n2(q))*3.4)*-.55; q = R*q*2.1+3.1; f += (abs(n2(q+T*.03))*3.2-.8)*.36; q = R*q*2.1+7.7; f += n2(q-T*.04)*.22; return f; }
   float edge(vec2 p){ vec2 w = vec2(n2(p/90.+vec2(T*.05,1.)), n2(p/90.+vec2(5.,T*.045))); p += w*9.; return (texture2D(M, p/vec2(${W}.,${H}.)).r*2.-1.)*${REACH}.; }
-  float deep(vec2 p){ return edge(p) + puffs(p)*7. + 2. - (1.-k)*(62. + 90.*n2(p/70.+vec2(T*.12,-2.))); }
+  // where the hand has been: a hollow in the cloud, heaped up a little along its sides, and frayed
+  vec2 was; float hollow(vec2 p){ float g = texture2D(F, (p+was)/vec2(${W}.,${H}.)).b; if (g < .004) return 0.; g = clamp(g*(1.+n2(p/26.+vec2(T*.05,3.))*.55), 0., 1.); return g*g*30. - g*(1.-g)*16.; }
+  float deep(vec2 p){ return edge(p) + puffs(p)*7. + 2. - hollow(p) - (1.-k)*(62. + 90.*n2(p/70.+vec2(T*.12,-2.))); }
   float high(vec2 p){ float t = clamp(deep(p)/46., 0., 1.); return sqrt(1.-(1.-t)*(1.-t))*36. + puffs(p)*7.*smoothstep(0.,.3,t); }
   void main(){
     vec2 p = vec2(uv.x, 1.-uv.y)*vec2(${W}.,${H}.), s = (texture2D(F, p/vec2(${W}.,${H}.)).rg*255.-128.)/127.; s *= abs(s)*${MOST}.; p -= s;      // (s: how far the pointer has pulled it)${alive ? `
     // every letter has its own drift and lean; between two of them the cloud stretches from one to the other
     vec2 m = L[0].xy + L[0].z*vec2(${H / 2}.-p.y, p.x-C[0]);
     for (int i = 1; i < ${N}; i++) m = mix(m, L[i].xy + L[i].z*vec2(${H / 2}.-p.y, p.x-C[i]), smoothstep(B[i]-26., B[i]+26., p.x));
-    p -= m;` : ''}
+    p -= m;` : ''} was = vec2(uv.x, 1.-uv.y)*vec2(${W}.,${H}.) - p;
     vec2 q = p/7.; float d = deep(p);
     d += 3.4*n2(q+T*.05) + 2.4*n2(R*q*2.2) + 1.5*n2(R*q*4.7) - min(9., length(s)*.12);                    // the fluff along the edge
     float a = smoothstep(-3., 9., d), mist = smoothstep(-24., 4., d)*.30*(.6+n2(p/24.+T*.08));
@@ -93,7 +96,7 @@ const frag = ({ W, H, alive }, N) => `
     float o = max(a, mist)*smoothstep(0., .12, k); gl_FragColor = vec4(mix(vec3(1.), c, a)*o, o);
   }`;
 
-// (rustle(how hard, 0 to 1) is called for every frame in which the pointer's brushing over the letters)
+// (rustle(how hard, 0 to 1, and from which side, -1 to 1) is called for every frame in which the pointer's brushing over the letters)
 export async function hey(canvas, text = HEY, rustle) {
   const MAP = map(text), { W, H, alive, calm = 1 } = text;      // (calm: how much the letters float)
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) throw new Error('no webgl');
@@ -111,7 +114,7 @@ export async function hey(canvas, text = HEY, rustle) {
   const stir = (k) => {
     const now = performance.now(), dt = Math.min(.25, Math.max(1 / 120, (now - drawn) / 1000)); drawn = now;
     if (to && (to[0] !== from[0] || to[1] !== from[1])) { const b = canvas.getBoundingClientRect(), z = W / b.width, [x0, y0, x1, y1] = [(from[0] - b.left) * z, (from[1] - b.top) * z, (to[0] - b.left) * z, (to[1] - b.top) * z]; water.stir(x0, y0, x1, y1, (x1 - x0) / dt, (y1 - y0) / dt); from = to;
-      const i = Math.floor(x1 / HALF), j = Math.floor(y1 / HALF); if (rustle && k > .5 && i >= 0 && j >= 0 && i < w && j < h && px[j * w + i] > 105) rustle(Math.min(1, Math.hypot(x1 - x0, y1 - y0) / dt / 2200)); }
+      const i = Math.floor(x1 / HALF), j = Math.floor(y1 / HALF); if (rustle && k > .5 && i >= 0 && j >= 0 && i < w && j < h && px[j * w + i] > 105) rustle(Math.min(1, Math.hypot(x1 - x0, y1 - y0) / dt / 2200), to[0] / innerWidth * 2 - 1); }
     if (water.step(Math.min(dt, 1 / 30))) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, water.n, water.m, gl.RGBA, gl.UNSIGNED_BYTE, water.px);
   };
   return {

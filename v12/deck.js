@@ -93,7 +93,7 @@ export function deck({ reduce, fine, seek }) {
   }
   if (!reduce) { addEventListener('touchstart', () => { held = true; }, { passive: true }); ['touchend', 'touchcancel'].forEach((n) => addEventListener(n, (e) => { held = e.touches.length > 0; still = Math.min(still, 0); }, { passive: true })); }
 
-  let W = 1, H = 1, P = 0, air = null, grass = null, k = 1, rest = { x: 0, y: 0 }; const S = () => P * SCREENS;
+  let W = 1, H = 1, P = 0, air = null, grass = null, k = 1, intro = 0, rest = { x: 0, y: 0 }; const S = () => P * SCREENS;
   const row = { w: 1, h: 1, gap: 1, x: 0, y: 0, run: 0, pan: 0 };
   function layout() {
     W = sec.clientWidth; H = sec.clientHeight; from = null;
@@ -112,7 +112,7 @@ export function deck({ reduce, fine, seek }) {
     box.style.setProperty('--cw', `${row.w}px`);      // the words are sized to the card
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${more ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
-    air?.resize(W, H); k = Math.min(W / 1920, H / 1080); rest = { x: W / 2 + 10 * k, y: H / 2 + 116 * k };      // (where the egg sits in the composition, style.css)
+    air?.resize(W, H); k = Math.min(W / 1920, H / 1080); rest = { x: W / 2 + 10 * k, y: H / 2 + 116 * k }; intro = text.offsetTop - text.offsetHeight / 2;      // (where the egg sits in the composition, style.css)
     grass?.resize(W, H); if (hello) hello.resize(); bye?.resize();
   }
 
@@ -237,7 +237,7 @@ export function deck({ reduce, fine, seek }) {
   // put the pointer on her and she feels for her balance, and the egg gives a little that way; press, and she jumps: a crouch, up off the egg and down again in one even curve, while it dips under her and rocks back.
   // For that she's cut off the egg: the egg alone, her shadow on it, and her in the air (hop-*.webp, fetched once there's a reason to)
   const CROUCH = .26, AIR = .74, HIGH = 168, SINK = HOLD[0] + HOLD[1] + HOLD[2], give = { y: 0, vy: 0, r: 0, vr: 0, lean: 0 }; let hopping = -1, apart = null, landed = false;
-  const cutouts = () => (apart ||= Promise.all(['egg', 'shade', 'up', 'top'].map(async (n) => { const m = new Image(); m.alt = ''; m.src = `assets/hop-${n}.webp`; await m.decode(); return m; })).then((all) => { all[1].style.transformOrigin = '45% 77%'; frame.before(...all); apart.all = all; }).catch((e) => { console.warn('V12: she can’t jump', e); apart = null; }));
+  const cutouts = () => (apart ||= Promise.all(['egg', 'shade', 'up', 'top'].map(async (n) => { const m = new Image(); m.alt = ''; m.src = `assets/hop-${n}.webp?v=2`;      /* (v: a new address when the pictures change. Browsers keep the old ones for a day) */ await m.decode(); return m; })).then((all) => { all[1].style.transformOrigin = '45% 77%'; frame.before(...all); apart.all = all; }).catch((e) => { console.warn('V12: she can’t jump', e); apart = null; }));
   if (!reduce) {
     const her = Object.assign(document.createElement('button'), { type: 'button', className: 'stage__hop' }); her.setAttribute('aria-label', 'Jump'); egg.append(her);
     her.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; cutouts(); if (!surf && hopping < 0) surf = HOLD[0]; });
@@ -261,8 +261,8 @@ export function deck({ reduce, fine, seek }) {
   function path(s) {
     const t = 1 - (1 - flown) ** 2.1, left = 1 - t, wave = Math.sin(t * Math.PI * 2.6 + .5) * left ** .8 * H * .21;      // in from the left, in waves that die down
     let x = rest.x - left * (W * .5 + 620 * k), y = rest.y + wave, z = 1 - left * .22;
-    // down with us, in one long curve, to its place over the intro
-    const e = smooth(span(s, .06, 1.02)), over = Math.min(.8, H * .148 / (627 * k)); if (e) { x = mix(x, W * .5, e) + Math.sin(e * Math.PI) * W * .23; y = mix(y, H * (W < 761 ? .155 : .160), e) + Math.sin(e * Math.PI) * H * .17; z = mix(z, over, 1 - (1 - e) ** 1.5); }
+    // down with us, in one long curve, to its place just over the intro's first line
+    const e = smooth(span(s, .06, 1.02)), over = Math.min(.8, H * (W < 761 ? .148 : .176) / (627 * k)), sits = Math.max(H * .155, intro - H * .035 - 400 * over * k); if (e) { x = mix(x, W * .5, e) + Math.sin(e * Math.PI) * W * .23; y = mix(y, sits, e) + Math.sin(e * Math.PI) * H * .17; z = mix(z, over, 1 - (1 - e) ** 1.5); }
     // and away, up to the right
     const o = span(s, PILE - .12, PILE + .62); if (o) { x += o ** 1.6 * (W * .55 + 500 * k); y += Math.sin(o * Math.PI * 1.5) * H * .05 - o ** 2 * H * .10; z *= 1 + o * .5; }
     return { x, y, z };
