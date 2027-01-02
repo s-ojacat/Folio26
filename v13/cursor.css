@@ -13,6 +13,11 @@
       --point: image-set(url("assets/cursor/frost-arrow.png") 1x, url("assets/cursor/frost-arrow@2x.png") 2x) 6 6; --press: image-set(url("assets/cursor/frost-arrow-press.png") 1x, url("assets/cursor/frost-arrow-press@2x.png") 2x) 6 6;
       --link: image-set(url("assets/cursor/frost-hand.png") 1x, url("assets/cursor/frost-hand@2x.png") 2x) 11 6; --tap: image-set(url("assets/cursor/frost-hand-press.png") 1x, url("assets/cursor/frost-hand-press@2x.png") 2x) 11 6;
     }
+    /* and glass (?cursor=glass) */
+    :root[data-cursor="glass"] {
+      --point: image-set(url("assets/cursor/glass-arrow.png") 1x, url("assets/cursor/glass-arrow@2x.png") 2x) 6 6; --press: image-set(url("assets/cursor/glass-arrow-press.png") 1x, url("assets/cursor/glass-arrow-press@2x.png") 2x) 6 6;
+      --link: image-set(url("assets/cursor/glass-hand.png") 1x, url("assets/cursor/glass-hand@2x.png") 2x) 11 6; --tap: image-set(url("assets/cursor/glass-hand-press.png") 1x, url("assets/cursor/glass-hand-press@2x.png") 2x) 11 6;
+    }
   }
   *, ::before, ::after { cursor: var(--point), default !important; }
   :is(a[href], button, [role="button"], summary, label):not(:disabled), :is(a[href], button, [role="button"], summary, label):not(:disabled) * { cursor: var(--link), pointer !important; }
@@ -24,7 +29,7 @@
 }
 /* the hand (it's all in hand.js) */
 .hand { position: fixed; z-index: 95; left: 0; top: 0; width: 0; height: 0; pointer-events: none; visibility: hidden; will-change: transform; } .has-hand .hand { visibility: visible; } .hand canvas { position: absolute; left: 0; top: 0; display: block; }
-/* while we're choosing between the two finishes (cursor.js) */
+/* while we're choosing between the three finishes (cursor.js) */
 .try { position: fixed; z-index: 60; right: 16px; bottom: 14px; display: flex; gap: 2px; align-items: center; padding: 4px; border-radius: 99px; background: rgba(20, 24, 16, .78); color: #fff; font: 500 12px/1 Helvetica, Arial, sans-serif; } .try span { padding: 0 6px 0 10px; opacity: .6; } .try button { all: unset; padding: 8px 12px; border-radius: 99px; } .try button[aria-pressed="true"] { background: #fff; color: #111; } .try button:focus-visible { outline: 2px solid #fff; }
 @media not all and (hover: hover) and (pointer: fine) { .try { display: none; } }
 /* Pabo's note: a comment, its sharp corner where the pointer was */

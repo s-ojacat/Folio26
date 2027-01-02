@@ -6,8 +6,8 @@
 import { painter, LOOKS, ACROSS, MIDDLE } from '../v13/hand.js';
 const N = 56, BIG = 1344;
 // what it is, where its tip is (in its own space, and in the picture), how it leans, how it's turned, and how many dots one of its units is
-const KINDS = { arrow: { at: [-.72, 1.085], hot: [6, 6], lean: 0, yaw: .16, pitch: .10, k: 23 }, hand: { at: [LOOKS.point.at[0], LOOKS.point.at[1] + .03], hot: [11, 6], lean: -24, yaw: .22, pitch: .06, k: 25.5 } };
-const LOOK = new URLSearchParams(location.search).get('look') || 'blue'; document.documentElement.dataset.cursor = LOOK;      // ?look=frost for the other finish
+const KINDS = { arrow: { at: [-.72, 1.085], hot: [6, 6], lean: 0, yaw: .16, pitch: .10, k: 26 }, hand: { at: [LOOKS.point.at[0], LOOKS.point.at[1] + .03], hot: [11, 6], lean: -24, yaw: .22, pitch: .06, k: 25.5 } };
+const LOOK = new URLSearchParams(location.search).get('look') || 'blue'; document.documentElement.dataset.cursor = LOOK;      // ?look=frost or glass for the other finishes
 const row = (bg, cls = '') => { const d = document.createElement('div'); d.style.background = bg; d.className = cls; document.body.append(d); return d; }, made = {};
 for (const [name, c] of Object.entries(KINDS)) {
   const src = document.createElement('canvas'), pose = name === 'hand' ? LOOKS.point : LOOKS.open; painter(src, BIG, name === 'arrow')([...pose.f.flat(), ...pose.at], c.yaw, c.pitch, c.lean * Math.PI / 180);

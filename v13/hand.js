@@ -12,7 +12,7 @@ const POSES = {
   point: { at: [.33, 1.13], f: [[-.45, .22, .10, -.36, -.02, .38], [-.21, .36, .12, -.15, .08, .42], [.04, .40, .12, .05, .12, .42], [.30, .58, .00, .33, 1.00, .00], [.60, -.06, .20, .34, .20, .40]] },
 };
 export const LOOKS = POSES, ACROSS = VIEW, MIDDLE = MID; for (const j of ROOT) { j[0] *= -1; j[2] *= -1; } for (const p of Object.values(POSES)) { p.at[0] *= -1; for (const j of p.f) for (const i of [0, 2, 3, 5]) j[i] *= -1; }
-const FRAG = `precision highp float; varying vec2 v; uniform vec3 A[5], M[5], T[5]; uniform vec2 R[5]; uniform mat3 turn; uniform vec3 sun; uniform float dot_, arrow, line, small, frost;
+const FRAG = `precision highp float; varying vec2 v; uniform vec3 A[5], M[5], T[5]; uniform vec2 R[5]; uniform mat3 turn; uniform vec3 sun; uniform float dot_, arrow, line, small, finish;
   float smin(float a, float b, float k){ float h = max(k-abs(a-b), 0.)/k; return min(a,b)-h*h*h*k/6.; }
   float bone(vec3 p, vec3 a, vec3 b, float r, float s){ vec3 q = p-a, d = b-a; float h = clamp(dot(q,d)/dot(d,d), 0., 1.); return length(q-d*h)-mix(r,s,smoothstep(0.,1.,h)); }
   float palm(vec3 p){ vec3 q = p-vec3(-.03,-.13,0.); q.x *= 1.-.24*clamp(q.y*1.6, -1., 1.); q.z *= 1.25; vec3 b = abs(q)-vec3(.13,.10,0.); b = .5*(b+sqrt(b*b+.012)); return (length(b)-.392)*.78; }      // (there's no wrist: it's round at the heel)
@@ -20,8 +20,8 @@ const FRAG = `precision highp float; varying vec2 v; uniform vec3 A[5], M[5], T[
     for (int i = 0; i < 5; i++) { float m = mix(R[i].x, R[i].y, .40), a = bone(p, A[i], M[i], R[i].x, m), b = bone(p, M[i], T[i], m, R[i].y); body = smin(body, a, .15); f = smin(f, smin(a, b, .09), .022); }
     return smin(body, f, .038); }
   float edge(vec2 p, vec2 a, vec2 b, inout float side){ vec2 e = b-a, w = p-a, q = w-e*clamp(dot(w,e)/dot(e,e), 0., 1.); bvec3 c = bvec3(p.y >= a.y, p.y < b.y, e.x*w.y > e.y*w.x); if (all(c) || all(not(c))) side = -side; return dot(q,q); }
-  float point(vec3 p){ p -= vec3(-.02,.25,0.); vec2 a = vec2(-.62,.74), b = vec2(-.40,-.56), c = vec2(-.02,-.13), d = vec2(.62,.10); float s = 1., g = min(min(edge(p.xy,a,b,s), edge(p.xy,b,c,s)), min(edge(p.xy,c,d,s), edge(p.xy,d,a,s))); g = s*sqrt(g);
-    vec2 m = p.xy-vec2(-.22,.16); float w = .150*exp(-dot(m,m)*6.5), h = length(vec2(.5*(g+sqrt(g*g+.0016)), p.z))-.140-w; return smin(h, bone(p, vec3(-.06,-.02,0.), vec3(.34,-.68,0.), .165, .185), .10)*.85; }
+  float point(vec3 p){ p -= vec3(-.02,.25,0.); vec2 a = vec2(-.62,.74), b = vec2(-.37,-.60), c = vec2(-.07,-.04), d = vec2(.66,.14); float s = 1., g = min(min(edge(p.xy,a,b,s), edge(p.xy,b,c,s)), min(edge(p.xy,c,d,s), edge(p.xy,d,a,s))); g = s*sqrt(g);
+    vec2 m = p.xy-vec2(-.20,.20); float w = .150*exp(-dot(m,m)*6.5); return (length(vec2(.5*(g+sqrt(g*g+.0016)), p.z))-.150-w)*.85; }
   float map(vec3 p){ return arrow > .5 ? point(p) : hand(p); }
   void main(){
     // to where the line of sight meets it, or to where it comes closest: round its edge there's a fine line (pale on the small ones, which have the sky behind them), and that fades out over one dot
@@ -33,12 +33,22 @@ const FRAG = `precision highp float; varying vec2 v; uniform vec3 A[5], M[5], T[
     vec3 c = mix(vec3(.140,.330,.820), vec3(.420,.650,.960), clamp(up*.80+lit*.45-.10, 0., 1.)); c = mix(c, vec3(.700,.860,1.), clamp(up*lit*.85+front*lit*.60, 0., 1.)*.92);
     c = mix(vec3(.100,.260,.770), c, .22+.78*near); c = mix(c, vec3(.120,.290,.800), smoothstep(.62, .10, lit)*.55);      // (and so does what's turned away)
     c += vec3(.50,.52,.45)*rim*(.20+.80*lit)*lit; c += vec3(.15)*pow(clamp(dot(N, normalize(L+vec3(0.,0.,1.))), 0., 1.), 20.)*near;      // light along its edge, and a soft one on top: it's satin, not glass
-    if (frost > .5) {      // the other finish: matte, like frosted silicone. Pale at the ends, where light gets through, and deeper towards the heel; nothing shines, its edge glows, and the folds are lit from inside
+    if (finish > .5 && finish < 1.5) {      // the other finish: matte, like frosted silicone. Pale at the ends, where light gets through, and deeper towards the heel; nothing shines, its edge glows, and the folds are lit from inside
       float tip = 0.; if (arrow > .5) tip = smoothstep(-.75, 1.05, p.y-p.x*.55)*.95; else { for (int i = 0; i < 5; i++) { vec3 q = p-T[i], b = M[i]-T[i]; float k = clamp(dot(q,b)/dot(b,b), 0., 1.); float g = exp(-k*k*2.6)*(1.-smoothstep(R[i].y*.95, R[i].y*2.1, length(q-b*k))); tip = tip+g-tip*g; } float g = smoothstep(-.60, 1.25, p.y)*.62; tip = tip*.80; tip = tip+g-tip*g; }
       float wrap = smoothstep(.02, .98, lit), fold = 1.-near; c = mix(vec3(.150,.340,.825), vec3(.310,.530,.895), wrap); c = mix(c, mix(vec3(.420,.620,.910), vec3(.610,.790,.965), wrap), tip);
       c = mix(c, vec3(.215,.400,.850), smoothstep(.15, .85, fold)*.62); c = mix(c, vec3(.640,.690,.945), smoothstep(.30, .62, fold)*smoothstep(1., .68, fold)*.24*face); c = mix(c, vec3(.755,.880,.985), pow(1.-face, 1.5)*(.16+.80*lit)*near); c = mix(c, vec3(.165,.345,.810), smoothstep(.52, .04, lit)*.62);
     }
-    c = mix(min(c, 1.), mix(vec3(.80,.91,1.), vec3(.94,.975,1.), small), out_); gl_FragColor = vec4(c*a, a); }`;
+    float body = 1.;
+    if (finish > 1.5) {      // and glass: the satin blue inside, deep on top and lit through at the bottom, in a clear rim that you can see past, with a bright edge, a touch of rainbow in it, and the sky's reflection
+      vec3 V = vec3(0.,0.,1.), r = reflect(-V, N); float way = arrow > .5 ? smoothstep(.95, -.25, p.y-p.x*.12) : smoothstep(1.05, -.50, p.y);
+      vec3 in_ = mix(vec3(.105,.225,.760), vec3(.215,.455,.945), smoothstep(.0, .55, way)); in_ = mix(in_, vec3(.560,.830,1.), smoothstep(.45, 1., way)*.90); in_ = mix(in_, vec3(.420,.650,.960), smoothstep(.45, .95, lit)*.35); in_ = mix(vec3(.075,.180,.700), in_, .25+.75*near);
+      // (q: how far in from the edge, as its slope tells it. From the outside: clear, a dark line where the blue begins, a bright one just inside, then the blue)
+      float q = arrow > .5 ? face*.80 : face, in2 = smoothstep(.38, .66, q), glow = pow(clamp(dot(N, normalize(L+vec3(0.,0.,1.1))), 0., 1.), 7.); vec3 bow = .5+.5*cos(6.2832*(q*1.25+p.x*.60-p.y*.50+vec3(.02,.36,.70)));
+      in_ = mix(in_, vec3(.480,.740,1.), glow*(arrow > .5 ? .22 : .50)*near); if (arrow > .5) in_ = mix(in_, vec3(.800,.950,1.), smoothstep(.70, 1.05, way)*.75); vec3 clear_ = mix(vec3(.420,.680,1.), vec3(.880,.970,1.), smoothstep(.20, .80, lit)); clear_ = mix(clear_, .35+.72*bow, (arrow > .5 ? .80 : .50)*smoothstep(.02, .16, q)*smoothstep(.60, .34, q)*(.55+.45*near));
+      c = mix(clear_, in_, in2*near+(1.-near)*.85); c = mix(c, vec3(.080,.200,.740), smoothstep(small > .5 ? .10 : .16, .0, abs(q-.50))*(small > .5 ? .50 : .34)*near); c = mix(c, vec3(.90,.975,1.), smoothstep(.085, .0, abs(q-.66))*(.12+.70*smoothstep(.45, .92, lit))*near);
+      float glint = arrow > .5 ? smoothstep(.13, .03, length((p.xy-vec2(-.47,.70))*mat2(.89,.45,-.45,.89)*vec2(.55,1.9)))*.75 : smoothstep(.945, .985, dot(r, normalize(vec3(L.x*.9, L.y*.9, .62)))), low = smoothstep(.90, .99, dot(r, normalize(vec3(.35,-.62,.55)))); c = mix(c, vec3(1.), (glint*.80+low*.26)*near*near); body = mix(.72, .96, max(in2, glint));
+    }
+    c = mix(min(c, 1.), mix(vec3(.80,.91,1.), vec3(.94,.975,1.), small), out_); a *= mix(body, finish > 1.5 ? .85 : 1., out_); gl_FragColor = vec4(c*a, a); }`;
 
 export function painter(canvas, big = 0, arrow = false) {      // (big, arrow: only for the pictures)
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) throw new Error('no webgl');
@@ -47,12 +57,12 @@ export function painter(canvas, big = 0, arrow = false) {      // (big, arrow: o
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
   const at = (n) => gl.getUniformLocation(p, n), M = at('M'), T = at('T'), turn = at('turn'), sun = at('sun'); gl.uniform3fv(at('A'), ROOT.flatMap((r) => r.slice(0, 3))); gl.uniform2fv(at('R'), ROOT.flatMap((r) => r.slice(3)));
   return (joints, yaw, pitch, lean) => {
-    // drawn at half as big again as the size it's shown at, so its edge is smooth
-    const px = big || Math.round(SIZE * Math.min(3, 1.5 * devicePixelRatio)); if (canvas.width !== px) { canvas.width = canvas.height = px; } gl.viewport(0, 0, px, px);
+    // drawn at twice the size it's shown at, so its edge and the fine lines in the glass are smooth
+    const px = big || Math.round(SIZE * Math.min(4, 2 * devicePixelRatio)); if (canvas.width !== px) { canvas.width = canvas.height = px; } gl.viewport(0, 0, px, px);
     const m = new Float32Array(15), t = new Float32Array(15); for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) { m[i * 3 + k] = joints[i * 6 + k]; t[i * 3 + k] = joints[i * 6 + 3 + k]; }
     const a = Math.cos(yaw), b = Math.sin(yaw), c = Math.cos(pitch), d = Math.sin(pitch); gl.uniformMatrix3fv(turn, false, [a, 0, -b, b * d, c, a * d, b * c, -d, a * c]); gl.uniform3f(sun, -.35 * Math.cos(lean) - .8 * Math.sin(lean), -.35 * Math.sin(lean) + .8 * Math.cos(lean), .55);      // (the light stays above, however it's turned)
     gl.uniform3fv(M, m); gl.uniform3fv(T, t);
-    gl.uniform1f(at('dot_'), 1.2 * VIEW / px); gl.uniform1f(at('line'), arrow ? LINE / 23 : big ? LINE / 25.5 : HAIR * VIEW / SIZE); gl.uniform1f(at('small'), big ? 1 : 0); gl.uniform1f(at('frost'), document.documentElement.dataset.cursor === 'frost' ? 1 : 0); gl.uniform1f(at('arrow'), big && arrow ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform1f(at('dot_'), 1.2 * VIEW / px); gl.uniform1f(at('line'), arrow ? LINE / 26 : big ? LINE / 25.5 : HAIR * VIEW / SIZE); gl.uniform1f(at('small'), big ? 1 : 0); gl.uniform1f(at('finish'), ['blue', 'frost', 'glass'].indexOf(document.documentElement.dataset.cursor)); gl.uniform1f(at('arrow'), big && arrow ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
 
