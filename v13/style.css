@@ -10,15 +10,14 @@
 .ride__sky, .story__blue { -webkit-mask: none; mask: none; }      /* the clouds go all the way to the top */
 
 /* HEY THERE in cloud, behind her head, and under it the name, in the headline font, as far from her on one side as on the other, and just behind her arms (deck.js moves it with her) */
-/* in script, big enough for its loops to run up into the cloud, which thins out into the sky down there so the name stays clear. (Sloop Script has no web licence yet: this version is only for looking at here) */
-@font-face { font-family: "Sloop Script"; src: url("../v2/fonts/sloop-script.ttf") format("truetype"); font-display: block; }
-.stage__name { top: 458px; font: 400 198px/1 "Sloop Script", cursive; letter-spacing: -.012em; color: #fff; white-space: nowrap;
-  padding: .3em 1.3em .45em; margin: -.3em -1.3em -.45em; -webkit-text-stroke: .007em #fff; -webkit-mask: linear-gradient(#000 28%, rgba(0, 0, 0, .62) 62%); mask: linear-gradient(#000 28%, rgba(0, 0, 0, .62) 62%); }      /* white at the top, and the sky comes through further down. (the padding is for its loops: they go far outside the line) */
+/* in Saksham's own lettering (assets/ink), big enough for its loops to run up into the cloud, which thins out into the sky down there so the name stays clear. The sizes are in ems, so one font-size scales it all */
+.stage__name { top: 458px; margin: -.18em 0 0; height: 1.037em; font-size: 198px; -webkit-mask: linear-gradient(#000 36%, rgba(0, 0, 0, .62) 93%); mask: linear-gradient(#000 36%, rgba(0, 0, 0, .62) 93%); }      /* white at the top, and the sky comes through further down */
+.pen__text, :is(.stage__name, .ground__ask) img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; max-width: none; }
 .stage__hey { -webkit-mask: linear-gradient(#000 46%, rgba(0, 0, 0, .34) 76%); mask: linear-gradient(#000 46%, rgba(0, 0, 0, .34) 76%); }
-.stage__name--first { left: auto; right: 1004px; } .stage__name small { position: absolute; left: 4.5em; top: 1.48em; font-size: .3em; line-height: 1; letter-spacing: .01em; -webkit-text-stroke-width: .014em; transform-origin: 0 .636em; rotate: -44deg; }      /* (it lies on the slope of the S) */
+.stage__name--first { left: auto; right: calc(1004px - .186em); width: 2.682em; }
 .ride .stage__name { transition: opacity 120ms ease-out; }
-.pen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; visibility: hidden; } .is-writing .pen { visibility: inherit; } .is-writing .pen__text, .is-blank { visibility: hidden; }      /* (pen.js: the ink while it's being written, and then the text) */
- .stage__name--last { left: 1016px; right: auto; }
+.pen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; visibility: hidden; } .is-writing .pen { visibility: inherit; } .is-writing .pen__text, .is-blank { visibility: hidden; }      /* (pen.js: the ink while it's being written, and then the picture) */
+.stage__name--last { left: calc(1016px - .199em); right: auto; width: 3.433em; }
 .ride .stage__hey { left: 112px; top: 47px; width: 1716px; height: 585px; will-change: transform; }
 .stage__egg { position: absolute; left: 536px; top: 343px; width: 868px; height: 627px; will-change: transform; } .stage__egg > * { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .stage__egg > .is-on { opacity: 1; } .stage__egg > .stage__hop { z-index: 1; inset: 2% 27% 20% 26%; width: auto; height: auto; padding: 0; border: 0; background: none; opacity: 1; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; } .stage__hop:focus-visible { outline: 2px solid #fff; border-radius: 24px; }
 /* on the way up there's only the egg. The words slide out from it once it's up there */
@@ -86,8 +85,8 @@
 .ground { position: absolute; inset: 0; z-index: 7; display: block; padding: 0; pointer-events: none; overflow: hidden; background: none; } .ground:not(.is-there) :is(a, button) { visibility: hidden; } .ground :is(a, button) { pointer-events: auto; }
 /* "Like my work?", just above the cloud, and behind it where its loops come down, in a pale blue that lets more of the sky through further down */
 .ground { --top: 18%; --big: min(13vw, 25vh); }
-.ground__ask { position: absolute; left: 50%; top: calc(var(--top) - var(--big) * .17); margin: 0; padding: .5em .95em .6em; translate: -50.5% -1.136em; font: 400 calc(var(--big) * .565)/1 "Sloop Script", cursive; letter-spacing: -.014em; white-space: nowrap; pointer-events: none;
-  color: #d6ecfc; -webkit-text-stroke: .006em #d6ecfc; -webkit-mask: linear-gradient(rgba(0, 0, 0, .96) 20%, rgba(0, 0, 0, .74) 54%), radial-gradient(circle at 1.68em 1.37em, transparent .15em, #000 .2em); mask: linear-gradient(rgba(0, 0, 0, .96) 20%, rgba(0, 0, 0, .74) 54%), radial-gradient(circle at 1.68em 1.37em, transparent .15em, #000 .2em); -webkit-mask-composite: source-in; mask-composite: intersect; }      /* (the second one takes off the very end of the y's loop, which would come up again above the cloud) */
+.ground__ask { position: absolute; left: 50%; top: calc(var(--top) - var(--big) * .17); margin: 0; width: 4.695em; height: 1.342em; translate: -50% -.781em; font-size: calc(var(--big) * .565); pointer-events: none;
+  -webkit-mask: linear-gradient(rgba(0, 0, 0, .96) 5%, rgba(0, 0, 0, .74) 58%); mask: linear-gradient(rgba(0, 0, 0, .96) 5%, rgba(0, 0, 0, .74) 58%); }      /* (the picture's a pale blue) */
 .ground__title { position: absolute; left: 0; right: 0; top: var(--top); margin: 0; text-align: center; color: #fff; white-space: nowrap; font: 500 min(13vw, 25vh)/1.1 var(--sans); font-stretch: 125%; letter-spacing: -.075em; }
 /* the same words in cloud (hey.js), once they're ready. The text stays for screen readers */
 .ground__title canvas { position: absolute; left: 50%; top: 50%; width: min(74vw, 142vh); aspect-ratio: 1600 / 460; translate: -50% -50%; opacity: 0; } .ground.is-cloud .ground__title canvas { opacity: 1; } .ground.is-cloud .ground__title span { opacity: 0; }

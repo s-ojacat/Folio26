@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>The green cursor</title>
+<!-- The site's glass arrow (v13/hand.js), small and in green, for the INDmoney case study.
+     python3 tools/cursor.py, then open http://127.0.0.1:5202/tools/cursor-green.html : it saves glass-green.png in v13/assets/cursor. It's used from v6/equity/cursor-green.png -->
+<style>body { margin: 0; } div { display: flex; gap: 40px; padding: 30px; align-items: center; }</style>
+<script type="module">
+import { painter, LOOKS, ACROSS, MIDDLE } from '../v13/hand.js';
+const N = 30, HOT = 3, K = 14.5, BIG = 1344, AT = [-.72, 1.085], src = document.createElement('canvas'), pose = LOOKS.open; painter(src, BIG, true)([...pose.f.flat(), ...pose.at], .16, .10, 0);
+const draw = (m) => { const o = document.createElement('canvas'); o.width = o.height = N * m; const g = o.getContext('2d'), one = BIG / ACROSS, s = K * m / one; g.imageSmoothingQuality = 'high'; g.translate(HOT * m, HOT * m); g.scale(s, s); g.drawImage(src, -(BIG / 2 + AT[0] * one), -(BIG / 2 - (AT[1] - MIDDLE) * one)); return o; };
+let m = 32, o = draw(m); while (m > 4) { m /= 2; const h = document.createElement('canvas'); h.width = h.height = N * m; const g = h.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o, 0, 0, N * m, N * m); o = h; }
+// its blue becomes green, and the whites in it stay white
+const g = o.getContext('2d'), im = g.getImageData(0, 0, o.width, o.height), d = im.data;
+for (let i = 0; i < d.length; i += 4) { const [r, v, b] = [d[i] / 255, d[i + 1] / 255, d[i + 2] / 255], s = Math.max(0, b - r), dim = 1 - .46 * s; d[i] = 255 * r * dim * (1 - .72 * s); d[i + 1] = 255 * b * dim; d[i + 2] = 255 * (v * .62 + r * .38 + .10 * s) * dim; }
+g.putImageData(im, 0, 0); const blob = await new Promise((r) => o.toBlob(r)), url = URL.createObjectURL(blob);
+if (location.port === '5202') await fetch('/save/glass-green.png', { method: 'PUT', body: blob });
+for (const bg of ['#16181d', '#fff', '#5b93dc']) { const r = document.createElement('div'); r.style.background = bg; for (const w of [N, N * 6]) r.append(Object.assign(new Image(), { src: url, width: w })); document.body.append(r); }
+document.title = 'done';
+</script>

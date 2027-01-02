@@ -34,7 +34,7 @@ export function problem(img, A) {
       <div class="cl-slide"><div>${img(S, '')}${img(B, '')}</div></div>${piece(S, strip, 'pb-tabs')}${piece(B, strip, 'pb-tabs')}<i class="pb-foot"></i>${piece(B, [8.2, 88.25, 84.2, 7.6], 'pb-bar')}<i class="pb-dim"></i>
       <i class="cl-empty">No analytics here</i>${piece(S, TOTAL)}${piece(S, TAB)}${ROWS.map((r) => piece(B, r)).join('')}
       ${img(L2, '', 'pb-in')}<i class="pb-dim"></i>${piece(L2, LIST)}<i class="ch-tap"></i>
-      <p class="cl-chip">Bought on INDmoney</p><p class="cl-chip">Bought anywhere else</p><div class="pb-cursor" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M2.2 2.2 18 7.9 10.9 10.9 7.9 18Z" /></svg><span>Saksham</span></div></div></div></div></div></section>`;
+      <p class="cl-chip">Bought on INDmoney</p><p class="cl-chip">Bought anywhere else</p><div class="pb-cursor" aria-hidden="true"><i></i><span>Saksham</span></div></div></div></div></div></section>`;
 }
 
 export function mountProblem(root, scroller, reduce) {
