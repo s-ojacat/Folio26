@@ -58,18 +58,18 @@ export function changed(img, HERE) {
   </div></section>`;
 }
 
-// the cursor in each clip: [when it sets off, where to (% of the phone), what its tag says]. It's there before every tap
+// the cursor in each clip: [when it sets off, where to (% of the phone), how the user feels by then]. It's there before every tap
 const ROWY = (ROW[0] + ROW[1]) / 2 / 15.64;
 const MOVES = [
-  [[0, 66, 31, 'Adding it all up'], [SCROLL[0] - 250, 60, 66, 'Finding All Brokers'], [TAP - 420, 50, ROWY, 'Opening All Brokers'], [GROW + OPEN + 350, 64, 30, 'Every broker, one page']],
-  [[0, 58, 44, 'Brokers in a list'], [1150, 52, 20.5, 'Turning into tabs'], [2950, 71, 17, 'One tap to each']],
-  [[0, 52, 31, 'Everything together'], [1950, 43, 16.6, 'Only INDmoney'], [4150, 17, 16.6, 'Back to Overall'], [5400, 46, 30, 'All of it, added up']],
-  [[0, 70, 62, 'Checking holdings'], [1800, 63, 9.5, 'Switching to Family'], [3400, 72, 60, 'The family’s money'], [6620, 36, 53.6, 'Opening a stock'], [8300, 68, 66, 'One stock, up close']],
+  [[0, 66, 31, 'hopeful'], [SCROLL[0] - 250, 60, 66, 'hopeful'], [TAP - 420, 50, ROWY, 'hopeful'], [GROW + OPEN + 350, 64, 30, 'relieved']],
+  [[0, 58, 44, 'curious'], [1150, 52, 20.5, 'curious'], [2950, 71, 17, 'impressed']],
+  [[0, 52, 31, 'reassured'], [1950, 43, 16.6, 'in control'], [4150, 17, 16.6, 'in control'], [5400, 46, 30, 'in control']],
+  [[0, 70, 62, 'confident'], [1800, 63, 9.5, 'confident'], [3400, 72, 60, 'confident'], [6620, 36, 53.6, 'confident'], [8300, 68, 66, 'delighted']],
 ];
 function course(i, t) {
-  let [, x, y, say] = MOVES[i][0];
-  for (const [when, tx, ty, what] of MOVES[i].slice(1)) { if (t < when) break; const far = Math.hypot(tx - x, (ty - y) * 2.07), k = inOut(part(t, when, when + 300 + 5.2 * Math.min(far, 110))), b = Math.sin(Math.PI * k) * Math.min(7, far * .1); x = mix(x, tx, k) + b * .55; y = mix(y, ty, k) + b * .3; say = what; }
-  return [x, y, say];
+  let [, x, y, feel] = MOVES[i][0];
+  for (const [when, tx, ty, what] of MOVES[i].slice(1)) { if (t < when) break; const far = Math.hypot(tx - x, (ty - y) * 2.07), k = inOut(part(t, when, when + 300 + 5.2 * Math.min(far, 110))), b = Math.sin(Math.PI * k) * Math.min(7, far * .1); x = mix(x, tx, k) + b * .55; y = mix(y, ty, k) + b * .3; feel = what; }
+  return [x, y, feel];
 }
 
 export function mountChanged(root, scroller, reduce, steps = (i) => i) {
@@ -134,7 +134,7 @@ export function mountChanged(root, scroller, reduce, steps = (i) => i) {
     // up close, the phone grows from its top edge and runs off the bottom of the page
     phone.style.transform = over.style.transform = `scale(${s.zoom.toFixed(4)})`;
     // from one clip to the next it carries on from where it was
-    const [cx, cy, say] = course(i, t), late = 1 - inOut(part(t, 0, 650)); spot[0] = cx + lag[0] * late; spot[1] = cy + lag[1] * late; cursor.say(say); cursor.at(spot[0], spot[1], { dt: step, press: s.tap ? s.tap[2] : 0, zoom: s.zoom });
+    const [cx, cy, feel] = course(i, t), late = 1 - inOut(part(t, 0, 650)); spot[0] = cx + lag[0] * late; spot[1] = cy + lag[1] * late; cursor.feels(feel); cursor.at(spot[0], spot[1], { dt: step, press: s.tap ? s.tap[2] : 0, zoom: s.zoom });
     bars.forEach((b, n) => (b.firstElementChild.style.transform = `scaleX(${n < i ? 1 : n > i ? 0 : part(t, 0, LONG[i] - 700).toFixed(4)})`));
   }
   function carry() { const [x, y] = course(at, 0); lag[0] = spot[0] - x; lag[1] = spot[1] - y; }

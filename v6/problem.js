@@ -23,8 +23,6 @@ const TOTAL = [5.5, 17.6, 54, 8.8], TAB = [71.2, 12.35, 21.2, 3.75], ROWS = [[6.
 const TO = [[10, 15.3], [83, 15.3], [85.5, 53.4]], BACK = [9, 10.3];
 // Zerodha's page opens out of its row: its logo and name start where the row has them, this much lower (% of the phone)
 const DROP = 42.24;
-// what the cursor's tag says on its way to a screen
-const DOING = ['Back to Stocks', 'Opening All Brokers', 'Opening Zerodha'];
 
 export function problem(img, A) {
   const S = 's19-phone-indstocks', B = 's19-phone-allbrokers', L2 = 'equity/old-zerodha', src = (n) => img(n, '').match(/src="([^"]+)/)[1];
@@ -61,10 +59,10 @@ export function mountProblem(root, scroller, reduce) {
 
   // what there is to see at each problem. It ends with the cursor over whatever leads to the next one, so the next click can come at once
   const SEE = [
-    (w) => { then(w, () => { move(50, 25.5); to('total', 1, 420); cursor.say('Bought on INDmoney'); }); then(w + 2100, () => { to('total', 0, 340); move(...TO[BROKERS]); }); then(w + 2620, () => { to('tab', 1, 380); cursor.say('Bought elsewhere'); }); then(w + 4500, () => { to('tab', 0, 340); }); return w + 4840; },
-    (w) => { then(w, () => { move(...TO[ZERODHA]); to('row1', 1); cursor.say('Just an amount'); }); then(w + 1400, () => { to('row1', 0); to('row2', 1); move(85.5, 63.4); }); then(w + 2800, () => { to('row2', 0); move(...TO[ZERODHA]); cursor.say('Anything more inside?'); }); return w + 3200; },
-    (w) => { then(w, () => { move(66, 40); to('list', 1, 440); cursor.say('Just another list'); }); then(w + 900, () => move(66, 64)); then(w + 2300, () => { to('list', 0); move(...BACK); cursor.say('Going back'); }); return w + 2900; },
-    (w) => { then(w, () => { move(82, 80); to('empty', 1, 520, out); cursor.say('Nothing to learn'); }); return w + 900; },
+    (w) => { then(w, () => { move(50, 25.5); to('total', 1, 420); cursor.feels(''); }); then(w + 2100, () => { to('total', 0, 340); move(...TO[BROKERS]); }); then(w + 2620, () => { to('tab', 1, 380); cursor.feels('confused'); }); then(w + 4500, () => { to('tab', 0, 340); }); return w + 4840; },
+    (w) => { then(w, () => { move(...TO[ZERODHA]); to('row1', 1); cursor.feels('unsure'); }); then(w + 1400, () => { to('row1', 0); to('row2', 1); move(85.5, 63.4); }); then(w + 2800, () => { to('row2', 0); move(...TO[ZERODHA]); cursor.feels('curious'); }); return w + 3200; },
+    (w) => { then(w, () => { move(66, 40); to('list', 1, 440); cursor.feels('let down'); }); then(w + 900, () => move(66, 64)); then(w + 2300, () => { to('list', 0); move(...BACK); }); return w + 2900; },
+    (w) => { then(w, () => { move(82, 80); to('empty', 1, 520, out); cursor.feels('frustrated'); }); return w + 900; },
   ];
   // the way to problem i: one click for each screen in between
   function head(i) {
@@ -73,7 +71,7 @@ export function mountProblem(root, scroller, reduce) {
     // (the last one's on its way there already: what's lifted settles first, under the cursor)
     rest(240); let from = place, when = 0;
     const click = (n) => {
-      const p = via[n], spot = p === BROKERS && from === ZERODHA ? BACK : TO[p], near = Math.hypot(spot[0] - now.x, spot[1] - now.y) < 4; when = t + move(...spot) + 30; if (!near) cursor.say(spot === BACK ? 'Going back' : DOING[p]); from = p;
+      const p = via[n], spot = p === BROKERS && from === ZERODHA ? BACK : TO[p]; when = t + move(...spot) + 30; from = p;
       then(when, () => { to('press', 1, 90, out); });
       then(when + 100, () => { to('press', 0, 320); turn(p, 620); if (n === via.length - 1) { tell(i); long = SEE[i](t + 560) - t; } else then(t + 300, () => click(n + 1)); });
     };

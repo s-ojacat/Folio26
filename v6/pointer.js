@@ -1,15 +1,16 @@
-// The green glass cursor that works the phones in "The problem" and "What we changed", and the tag that trails it, which says what's being done.
+// The green glass cursor that works the phones in "The problem" and "What we changed", and the tag that trails it: it's the user, and how they feel about it by now.
 // It's placed in % of the phone. The tag keeps inside the page: where there's no room on the right of the cursor, it moves over.
-export const pointer = () => '<div class="pb-cursor" aria-hidden="true"><i></i><span><b></b></span></div>';
+export const pointer = () => '<div class="pb-cursor" aria-hidden="true"><i></i><span><b>User</b><em></em></span></div>';
 const TALL = 2.0688;      // the phone's height, in widths
 
 export function mountPointer(el, phone, stage) {
-  const [arrow, tag] = el.children, text = tag.firstElementChild; let said = '', wide = 0, left = 0, unit = 1, room = 1e4, nx = null, ny = 0;
+  const [arrow, tag] = el.children, text = tag.lastElementChild; let said = null, wide = 0, left = 0, unit = 1, room = 1e4, nx = null, ny = 0;
   const fit = () => { unit = phone.offsetWidth / 100; left = phone.offsetLeft; room = stage.clientWidth; }, ro = new ResizeObserver(fit); ro.observe(stage); ro.observe(phone); fit();
   return {
-    say(t) {
-      if (t === said) return; const from = said && tag.offsetWidth; said = t; text.textContent = t; tag.getAnimations().forEach((a) => a.cancel()); wide = tag.offsetWidth; if (!from) return;
-      tag.animate([{ width: `${from}px` }, { width: `${wide}px` }], { duration: 320, easing: 'cubic-bezier(.23, 1, .32, 1)' }); text.animate([{ opacity: 0, filter: 'blur(3px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 260, easing: 'ease-out' });
+    // a feeling, or nothing. 'User' stays, and only the word beside it changes
+    feels(t) {
+      if (t === said) return; const from = said !== null && tag.offsetWidth; said = t; text.textContent = t; tag.getAnimations().forEach((a) => a.cancel()); wide = tag.offsetWidth; if (!from) return;
+      tag.animate([{ width: `${from}px` }, { width: `${wide}px` }], { duration: 320, easing: 'cubic-bezier(.23, 1, .32, 1)' }); text.animate([{ opacity: 0, filter: 'blur(3px)' }, {}], { duration: 260, easing: 'ease-out' });
     },
     // x and y: where it is. dt: ms since the last frame, as the tag comes along a little behind. zoom: how much the phone is enlarged, which the cursor isn't
     at(x, y, { dt = 16, press = 0, show = 1, zoom = 1 } = {}) {
