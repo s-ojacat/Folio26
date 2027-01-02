@@ -4,6 +4,7 @@
 // Screens, clips and food are from the Zepto Cafe Figma file. Figures are from Saksham's CV.
 import { opening } from '../v6/opening.js';
 import { pieces, onSight } from '../v6/reveal.js';
+import { glide, lighting } from '../v6/glide.js';
 
 const A = new URL('./assets/', import.meta.url).href;
 const SIZE = { frame: [756, 1564], 'home-long': [720, 3002], 'header-food': [1440, 3144], 'home-nav': [720, 158], 'before-long': [720, 4958], 'after-long': [720, 6226], 'store-1': [720, 960], 'store-2': [720, 960], 'store-3': [720, 960], 'store-4': [720, 960], offer: [720, 1564], 'card-plain': [1080, 580], 'card-cart': [1080, 580], 'card-out': [1080, 580], card: [1080, 580], 'scene-1': [540, 960], 'scene-2': [540, 960], 'scene-3': [540, 960], 'scene-4': [540, 960] };
@@ -148,7 +149,7 @@ function tour(face, scroller) {
 }
 
 /* the food adrift, as INDmoney's coins are: where each one is on the stage (fractions) and how wide it looks (% of the stage), which also sets its blur and how far it moves */
-const STEPS = [.2, .42, .7], READ = [.6, .9, 1.4, .5];
+const STEPS = [.2, .42, .7];
 const WIDE = [[.245, .69, 11], [.035, .225, 16], [.77, .185, 15], [.015, .74, 22], [.995, .7, 21], [.128, .45, 7.4], [.6, .84, 13], [.79, .61, 5.6], [.4, .93, 9], [.835, .86, 13], [.935, .34, 8.4]];
 const TALL = [[.24, .67, 23], [.05, .22, 31], [.82, .17, 31], [-.01, .84, 44], [1.02, .67, 39], [.3, .33, 14], [.55, .8, 26], [.56, .65, 11], [.27, 1, 30], [.93, .88, 26], [.66, .32, 15]];
 const SHARP = [14.5, 28];
@@ -158,11 +159,11 @@ export function mountCafe(root, scroller, reduce, wait = 0) {
   const live = reduce ? null : tour($('.eq-face'), scroller), endOpening = reduce ? null : opening($('.eq-top'), wait, { load: boot($('.eq-face')).play, start: live.start });
   eq.classList.toggle('is-still', reduce);
   let vw, vh, raf = 0;
-  const pinned = (r) => (r.bottom < 0 || r.top > vh ? null : clamp(-r.top / Math.max(1, r.height - vh)));
+  const gl = glide(root, scroller, reduce);
 
   /* ── the story ── */
-  const story = $('[data-story]'), says = $$('.eq-lines > div'), food = $$('.eq-coins > div'), told = [0, 0, 0, 0], eye = { x: 0, y: 0, tx: 0, ty: 0 };
-  let line = -2, at = -1, mid = 0, wide1 = 0, awayT = 0, ringT = 0, gatherT = 0, slots = [], turned = 0, pace = 0, last = 0, stop = null;
+  const story = $('[data-story]'), says = $$('.eq-lines > div'), food = $$('.eq-coins > div'), eye = { x: 0, y: 0, tx: 0, ty: 0 };
+  let line = -2, mid = 0, wide1 = 0, awayT = 0, ringT = 0, gatherT = 0, slots = [], turned = 0, pace = 0, last = 0, stop = null;
   if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) story.addEventListener('pointermove', (e) => { eye.tx = e.clientX / vw * 2 - 1; eye.ty = e.clientY / vh * 2 - 1; });
   // the ring is a flat oval round the headline. Its points are measured along the edge, so the food stays the same distance apart all the way round
   let oval = [0, 0], edge = [];
@@ -182,8 +183,7 @@ export function mountCafe(root, scroller, reduce, wait = 0) {
     const small = vw < 760, map = small ? TALL : WIDE, sharp = SHARP[+small], focal = sharp * vw / 100, unit = food[0].firstElementChild.offsetWidth, loose = reduce ? 0 : 1, full = Math.PI * 2;
     // four beats: adrift, out of sight, the ring, the coffee. Scrolling only picks the beat, and each change then plays out by itself
     const dt = Math.min(.1, Math.max(0, clock - last)), beat = p < STEPS[0] ? 0 : p < STEPS[1] ? 1 : p < STEPS[2] ? 2 : 3; last = clock;
-    told.forEach((t, i) => { told[i] = beat < i ? 0 : t + (line === i ? dt : 0); });
-    const run = (t, yes, secs) => clamp(t + (yes ? dt : -1.4 * dt) / secs);
+    const run = (t, yes, secs) => clamp(t + (yes ? dt : -1.4 * dt) * gl.rate / secs);
     if (reduce) ringT = 1; else { awayT = run(awayT, beat === 1, .7); ringT = run(ringT, beat > 1 || gatherT > .1, 1.05); gatherT = run(gatherT, beat > 2 && ringT > .85, 1.45); }
     const away = ease(awayT), ring = ease(ringT), focus = ease(part(gatherT, .55, 1)), big = wide1 / unit, drift = loose * (1 - ring), camera = .16 * part(p, 0, .16) - .5 * enter;
     const settle = soft(part(gatherT, 0, .5)), lap = soft(part(gatherT, .04, .78));
@@ -218,13 +218,6 @@ export function mountCafe(root, scroller, reduce, wait = 0) {
     const x = mix(a.left + a.width / 2, b.left + b.width / 2, k) - box.left, y = mix(a.top + a.height / 2 - lift, b.top + b.height / 2 - top + vh * .03, k) - box.top, w = a.width * (b.width / a.width) ** k;
     flown.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${(w / flown.offsetWidth).toFixed(4)})`;
   }
-  // a hard flick can't carry you past a line before it's been read (as in V6)
-  function hold(r) {
-    const long = r.height - vh, p = -r.top / long, from = at; at = p; if (p < 0 || p - from > vh * 1.2 / long) return r;
-    const ends = [...STEPS, 1], i = ends.findIndex((end, i) => told[i] < READ[i] && from < end && p >= end); if (i < 0) return r;
-    at = ends[i] - .004; scroller.scrollTop += r.top + at * long; return story.getBoundingClientRect();
-  }
-
   /* ── the kitchen: what they pictured, what we saw in the dark store, and then the app comes up and the photos go into it ── */
   const kitchen = $('[data-kitchen]'), tellsK = $$('.zc-bts__say'), made = $('.zc-bts .zc-page'); let kb = -1;
   function cook(b) { if (b === kb) return; kb = b; kitchen.dataset.beat = b;  tellsK.forEach((e, n) => e.classList.toggle('on', reduce || n === b)); }
@@ -292,24 +285,18 @@ export function mountCafe(root, scroller, reduce, wait = 0) {
     off.push(onSight(['.zc-head', '.cl', '.us', '.eq-more'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 30], [`${q} h2 + p`, 180]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller));
   }
 
-  /* one section at a time: whatever isn't in the middle of the screen is out of focus (as in V6) */
-  const slides = [...eq.children].filter((el) => !el.matches('.zc-fly')).map((el) => ({ el, on: el.querySelector(':scope > .eq-pin') || el, was: -1 })), end = slides.length - 1, goal = $('[data-words]'), said = $$('[data-words] span');
-  function focusOn() {
-    const box = slides.map(({ el }) => el.getBoundingClientRect());
-    slides.forEach((s, i) => { const k = Math.round(Math.max(i ? part(box[i].top / vh, .36, .76) : 0, i < end ? part(box[i].bottom / vh, .64, .24) : 0) * 24) / 24; if (k === s.was) return; s.was = k; s.on.style.opacity = k ? (1 - k).toFixed(3) : ''; s.on.style.filter = k && k < 1 ? `blur(${(k * 16).toFixed(1)}px)` : ''; });
-  }
+  const goal = $('[data-words]'), light = lighting($$('[data-words] span')), cookStep = gl.steps();
   function frame(ms) {
-    raf = requestAnimationFrame(frame); if (reduce) return;
-    let r = hold(story.getBoundingClientRect()); const p = pinned(r); if (p !== null) place(p, ms / 1000, clamp(r.top / vh));
-    focusOn(); land();
-    r = goal.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) { const k = clamp((vh * .82 - r.top) / (vh * .5)) * said.length; said.forEach((w, i) => (w.style.opacity = mix(.16, 1, clamp(k - i)))); }
-    const w = pinned(kitchen.getBoundingClientRect()); if (w !== null) cook(w < .3 ? 0 : w < .64 ? 1 : 2);
-    const v = pinned(ba.getBoundingClientRect()); if (v !== null) compare(v);
+    raf = requestAnimationFrame(frame); if (reduce) return; gl.tick(ms);
+    const p = gl.through(story); if (p !== null) place(p, ms / 1000, clamp(gl.rect(story).top / vh));
+    gl.focus(); land(); light(gl.rect(goal), vh);
+    const w = gl.through(kitchen); if (w !== null) cook(cookStep(w < .3 ? 0 : w < .64 ? 1 : 2));
+    const v = gl.through(ba); if (v !== null) compare(v);
   }
   seat(); document.fonts?.ready.then(seat);
   const ro = new ResizeObserver(() => { seat(); aim(); baAt = -1; if (reduce) place(.6, 0); }); ro.observe(scroller);
   place(reduce ? .6 : 0, 0); raf = requestAnimationFrame(frame);
   // with ?type in the address, a panel to try out the type in the before and after notes
   let gone = false; if (new URLSearchParams(location.search).has('type')) import('./type-panel.js').then(({ typePanel }) => { if (!gone) off.push(typePanel(root, root.closest('.drawer') || document.body)); });
-  return () => { gone = true; cancelAnimationFrame(raf); clearTimeout(turn); endOpening?.(); live?.stop(); ro.disconnect(); off.forEach((f) => f()); };
+  return () => { gone = true; cancelAnimationFrame(raf); clearTimeout(turn); endOpening?.(); live?.stop(); gl.stop(); ro.disconnect(); off.forEach((f) => f()); };
 }

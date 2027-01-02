@@ -1,5 +1,6 @@
 // "What we changed": four short clips made from the real screens. Nothing is dragged along by the scroll: it only picks which one plays.
 import { pieces } from './reveal.js';
+import { pointer, mountPointer } from './pointer.js';
 import { netWorth, mountNet, END, BROKERS_ROW } from './networth.js';
 
 const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t, part = (t, a, b) => clamp((t - a) / (b - a));
@@ -53,11 +54,25 @@ export function changed(img, HERE) {
       <div class="ch-grow" aria-hidden="true">${[[57, 420], [540, 105], [645, 54]].map(([x, w], n) => row(`${HERE}equity/networth-long.png`, x, w, n)).join('')}${LOAD.map((r) => lift(src('s23-phone2-indstocks'), pct(...r), 'l')).join('')}${lift(src('s23-phone2-indstocks'), pct(...CHART), 'c')}${lift(src('s23-phone2-indstocks'), pct(...VALUE), 'v')}${img('s23-phone2-indstocks', '')}</div>
       ${APPS.map(([n, f]) => `<div class="ch-app" aria-hidden="true"><img src="${new URL(`equity/coins/air-${f}.webp`, import.meta.url).href}" alt="" width="640" height="640" decoding="async" /><span>${n}</span></div>`).join('')}
       <div class="ch-tog" aria-hidden="true"><i></i>${lift(src('equity/family'), [TOG[0], TOG[1], 22.23, TOG[3]], '')}${lift(src('s23-phone2-indstocks'), [51.46, TOG[1], 19.3, TOG[3]], '')}</div>
-      ${BROKERS.map(([n, l, v]) => `<div class="eq-row" aria-hidden="true">${img(`equity/logo-${l}`, '')}<b>${n}</b><span>${v}</span></div>`).join('')}<i class="ch-tap"></i></div></div></div>
+      ${BROKERS.map(([n, l, v]) => `<div class="eq-row" aria-hidden="true">${img(`equity/logo-${l}`, '')}<b>${n}</b><span>${v}</span></div>`).join('')}<i class="ch-tap"></i></div><div class="ch-phone ch-over">${pointer()}</div></div></div>
   </div></section>`;
 }
 
-export function mountChanged(root, scroller, reduce) {
+// the cursor in each clip: [when it sets off, where to (% of the phone), what its tag says]. It's there before every tap
+const ROWY = (ROW[0] + ROW[1]) / 2 / 15.64;
+const MOVES = [
+  [[0, 66, 31, 'Adding it all up'], [SCROLL[0] - 250, 60, 66, 'Finding All Brokers'], [TAP - 420, 50, ROWY, 'Opening All Brokers'], [GROW + OPEN + 350, 64, 30, 'Every broker, one page']],
+  [[0, 58, 44, 'Brokers in a list'], [1150, 52, 20.5, 'Turning into tabs'], [2950, 71, 17, 'One tap to each']],
+  [[0, 52, 31, 'Everything together'], [1950, 43, 16.6, 'Only INDmoney'], [4150, 17, 16.6, 'Back to Overall'], [5400, 46, 30, 'All of it, added up']],
+  [[0, 70, 62, 'Checking holdings'], [1800, 63, 9.5, 'Switching to Family'], [3400, 72, 60, 'The family’s money'], [6620, 36, 53.6, 'Opening a stock'], [8300, 68, 66, 'One stock, up close']],
+];
+function course(i, t) {
+  let [, x, y, say] = MOVES[i][0];
+  for (const [when, tx, ty, what] of MOVES[i].slice(1)) { if (t < when) break; const far = Math.hypot(tx - x, (ty - y) * 2.07), k = inOut(part(t, when, when + 300 + 5.2 * Math.min(far, 110))), b = Math.sin(Math.PI * k) * Math.min(7, far * .1); x = mix(x, tx, k) + b * .55; y = mix(y, ty, k) + b * .3; say = what; }
+  return [x, y, say];
+}
+
+export function mountChanged(root, scroller, reduce, steps = (i) => i) {
   const sec = root.querySelector('[data-changed]'), $ = (s) => sec.querySelector(s), $$ = (s) => [...sec.querySelectorAll(s)];
   const say = $('.ch-say'), see = new IntersectionObserver(([e]) => say.classList.toggle('in', e.isIntersecting), { root: scroller, threshold: .5 });
   if (!reduce) { say.querySelectorAll('h2').forEach((h) => pieces(h, 30)); say.querySelectorAll('h2 + p').forEach((t) => pieces(t, 180)); see.observe(say); }
@@ -65,7 +80,7 @@ export function mountChanged(root, scroller, reduce) {
   let room = 60;      // the space on each side of the phone, in % of the phone
   const fit = () => { room = Math.max(20, (stage.clientWidth / Math.max(1, phone.offsetWidth) - 1) * 50); }, ro = new ResizeObserver(fit); ro.observe(stage);
   const [hold, famL] = $$('.eq-pane'), tabs = $('.eq-tabs');
-  let at = -1, t = 0, last = 0;
+  const over = $('.ch-over'), cursor = mountPointer($('.pb-cursor'), phone, stage), spot = [50, 50], lag = [0, 0]; let at = -1, t = 0, last = 0, step = 16;
 
   // one frame of clip i, t ms in. Everything starts from the Overall page and changes only what the clip needs
   function pose(i, t) {
@@ -117,11 +132,14 @@ export function mountChanged(root, scroller, reduce) {
     const x = 100 * (1 - s.stock); stock.style.opacity = +(s.stock > 0); stock.style.transform = `translateX(${x.toFixed(2)}%)`; stock.style.clipPath = x > .05 ? `inset(1.6% ${Math.max(3.8, x + 3.8).toFixed(2)}% 1.6% 3.8% round 12cqw)` : '';
     tap.style.opacity = s.tap ? s.tap[2].toFixed(3) : 0; if (s.tap) { tap.style.left = `${s.tap[0]}%`; tap.style.top = `${s.tap[1]}%`; tap.style.scale = (1.25 - .35 * s.tap[2]).toFixed(3); }
     // up close, the phone grows from its top edge and runs off the bottom of the page
-    phone.style.transform = `scale(${s.zoom.toFixed(4)})`;
+    phone.style.transform = over.style.transform = `scale(${s.zoom.toFixed(4)})`;
+    // from one clip to the next it carries on from where it was
+    const [cx, cy, say] = course(i, t), late = 1 - inOut(part(t, 0, 650)); spot[0] = cx + lag[0] * late; spot[1] = cy + lag[1] * late; cursor.say(say); cursor.at(spot[0], spot[1], { dt: step, press: s.tap ? s.tap[2] : 0, zoom: s.zoom });
     bars.forEach((b, n) => (b.firstElementChild.style.transform = `scaleX(${n < i ? 1 : n > i ? 0 : part(t, 0, LONG[i] - 700).toFixed(4)})`));
   }
+  function carry() { const [x, y] = course(at, 0); lag[0] = spot[0] - x; lag[1] = spot[1] - y; }
   function pick(i) {
-    if (i === at) return; const first = at < 0; at = i; t = 0;
+    if (i === at) return; const first = at < 0; at = i; t = 0; carry();
     says.forEach((e, n) => { e.classList.toggle('on', n === i); }); bars.forEach((b, n) => b.setAttribute('aria-current', n === i ? 'step' : 'false'));
     if (!first && !reduce) phone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
   }
@@ -133,9 +151,9 @@ export function mountChanged(root, scroller, reduce) {
     // q is how far through the section you are, or null when it's off screen
     tick(ms, q) {
       const dt = Math.min(50, ms - last); last = ms; if (q === null) return;
-      pick(Math.min(POINTS.length - 1, Math.floor(q * POINTS.length)));
-      t += dt; if (t > LONG[at]) { t = 0; phone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); } pose(at, t);
+      pick(steps(Math.min(POINTS.length - 1, Math.floor(q * POINTS.length))));
+      step = dt; t += dt; if (t > LONG[at]) { t = 0; carry(); phone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); } pose(at, t);
     },
-    stop() { see.disconnect(); ro.disconnect(); },
+    stop() { see.disconnect(); ro.disconnect(); cursor.stop(); },
   };
 }

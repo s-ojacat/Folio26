@@ -4,6 +4,7 @@
 // redrawn here from its screens, so it stays sharp and can move. The show is Taj: Reign of Revenge: a few seconds of it that Saksham recorded, and the looks are cut from the same frames.
 import { opening } from '../v6/opening.js';
 import { pieces, onSight } from '../v6/reveal.js';
+import { glide, lighting } from '../v6/glide.js';
 
 const A = new URL('./assets/', import.meta.url).href, FRAME = new URL('../zepto-cafe/assets/frame.webp', import.meta.url).href;
 const pic = (n, alt = '', w = 235, h = w) => `<img src="${A}${n}.jpg" alt="${alt}" width="${w}" height="${h}" decoding="async" />`;
@@ -151,17 +152,14 @@ export function mountZee(root, scroller, reduce, wait = 0) {
     off.push(onSight([['.zv-head .eq-tag', 0], ['.zv-head h2', 30], ['.zv-time .eq-tag', 0], ['.zv-time h2', 30], ['.zv-time h2 + p', 180]].map(([q, w]) => [$(q), w]), scroller));
   } else $('.zv-ch .ch-say').classList.add('in');
 
-  /* one section at a time: whatever isn't in the middle of the screen is out of focus (as in V6) */
-  const slides = [...eq.children].map((el) => ({ el, on: el.querySelector(':scope > .eq-pin') || el, was: -1 })), end = slides.length - 1, goal = $('[data-words]'), words = $$('[data-words] span');
-  const through = (el) => { const r = el.getBoundingClientRect(); return r.bottom < 0 || r.top > vh ? null : clamp(-r.top / Math.max(1, r.height - vh)); };
-  function frame() {
-    raf = requestAnimationFrame(frame); vh = scroller.clientHeight; const box = slides.map(({ el }) => el.getBoundingClientRect());
-    slides.forEach((s, i) => { const k = Math.round(Math.max(i ? part(box[i].top / vh, .36, .76) : 0, i < end ? part(box[i].bottom / vh, .64, .24) : 0) * 24) / 24; if (k === s.was) return; s.was = k; s.on.style.opacity = k ? (1 - k).toFixed(3) : ''; s.on.style.filter = k && k < 1 ? `blur(${(k * 16).toFixed(1)}px)` : ''; });
-    let p = through(story); if (p !== null) tell(p < .26 ? 0 : p < .62 ? 1 : 2);
-    p = through(read); if (p !== null) point(Math.min(READ.length, Math.floor(p * (READ.length + .4) - .4 + 1)) - 1);
-    p = through(change); if (p !== null) alter(Math.min(CHANGE.length - 1, Math.floor(p * CHANGE.length)));
-    const r = goal.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) { const k = clamp((vh * .82 - r.top) / (vh * .5)) * words.length; words.forEach((w, i) => { w.style.opacity = .16 + .84 * clamp(k - i); }); }
+  const gl = glide(root, scroller, reduce), goal = $('[data-words]'), light = lighting($$('[data-words] span')), tellStep = gl.steps(), pointStep = gl.steps(), alterStep = gl.steps();
+  function frame(ms) {
+    raf = requestAnimationFrame(frame); gl.tick(ms); vh = gl.vh; gl.focus();
+    let p = gl.through(story); if (p !== null) tell(tellStep(p < .26 ? 0 : p < .62 ? 1 : 2));
+    p = gl.through(read); if (p !== null) point(pointStep(Math.min(READ.length, Math.floor(p * (READ.length + .4) - .4 + 1)) - 1));
+    p = gl.through(change); if (p !== null) alter(alterStep(Math.min(CHANGE.length - 1, Math.floor(p * CHANGE.length))));
+    light(gl.rect(goal), vh);
   }
   tell(reduce ? 2 : 0); point(reduce ? 0 : -1); alter(0); if (!reduce) raf = requestAnimationFrame(frame);
-  return () => { gone = true; cancelAnimationFrame(raf); endOpening?.(); off.forEach((f) => f()); $$('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); }); };
+  return () => { gone = true; cancelAnimationFrame(raf); gl.stop(); endOpening?.(); off.forEach((f) => f()); $$('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); }); };
 }

@@ -8,6 +8,7 @@ import { pieces, onSight } from './reveal.js';
 import { changed, mountChanged } from './changed.js';
 import { insights, mountInsights } from './insights.js';
 import { problem, mountProblem } from './problem.js';
+import { glide, lighting } from './glide.js';
 
 // (addresses are from this file, not from the page: V12 shows this case study too)
 const HERE = new URL('./', import.meta.url).href, A = new URL('../wealth-tracking/assets/', HERE).href, N = 'equity/';
@@ -62,7 +63,7 @@ export const equity = () => `<div class="eq">
 
 const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t;
 const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), part = (p, a, b) => clamp((p - a) / (b - a));
-const STEPS = [.18, .42, .7], READ = [.6, .9, 1.5, .5];   // where each step of the coin story ends, and how many seconds its line stays up at least
+const STEPS = [.18, .42, .7];   // where each step of the coin story ends
 const CLOSE = [0, 6];   // equity and EPF each get a close-up, turned to face you
 // the coins adrift, in COINS order: where each one is on the stage (fractions) and how wide it looks (% of the stage).
 // They are all the same coin, so how wide it looks is how near it is, and that also sets its blur and how far it moves
@@ -79,16 +80,15 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   let vw, vh, raf = 0, count0 = 0, lit = -1, line = -2;
   eq.classList.toggle('is-still', reduce);
   const size = () => { vw = scroller.clientWidth; vh = scroller.clientHeight; seat(); land(); };
-  const pinned = (el, r = el.getBoundingClientRect()) => (r.bottom < 0 || r.top > vh ? null : clamp(-r.top / Math.max(1, r.height - vh)));
+  const gl = glide(root, scroller, reduce), light = lighting(said);
 
   if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) story.addEventListener('pointermove', (e) => { eye.tx = e.clientX / vw * 2 - 1; eye.ty = e.clientY / vh * 2 - 1; });
 
-  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]'), others = mountGrew(root, scroller, reduce), older = $('[data-grew]'), extra = mountMore(root, scroller, reduce), asks = mountInsights(root, scroller, reduce), asked = $('[data-insights]'), before = mountProblem(root, scroller, reduce), was = $('[data-problem]');
+  const news = mountChanged(root, scroller, reduce, gl.steps()), changes = $('[data-changed]'), others = mountGrew(root, scroller, reduce), older = $('[data-grew]'), extra = mountMore(root, scroller, reduce), asks = mountInsights(root, scroller, reduce), asked = $('[data-insights]'), before = mountProblem(root, scroller, reduce), was = $('[data-problem]');
   function setLit(n) {
     if (n === lit) return; lit = n;
     dots.forEach((d, i) => d.classList.toggle('on', i < n)); count.textContent = `${n}K`;
   }
-  const told = [0, 0, 0, 0]; let at = -1;   // seconds each line has been up, and how far the story had been scrolled
   const eye = { x: 0, y: 0, tx: 0, ty: 0 };   // the pointer moves the camera a little
   // each coin's place on the ring is the one nearest to where it drifts, so they close in without crossing. EPF starts from the middle, so it takes the bottom
   let mid = 0, wide1 = 0, forgetT = 0, ringT = 0, gatherT = 0, slots = [], turned = 0, pace = 0, last = 0, stop = null;
@@ -106,19 +106,20 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
     const at = (e) => { let x = 0, y = 0; for (let n = e; n && n !== ways; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return [x + e.offsetWidth / 2, y + e.offsetHeight / 2]; };
     const pin = ways.firstElementChild.offsetTop; makers.forEach((m) => { const [x, y] = at(m); m.style.setProperty('--from', `${(vw / 2 - x).toFixed(1)}px`); rest = [y - pin, m.offsetWidth]; });
   }
-  function dropCoin(r, clock) {
-    const gone = r.bottom / vh, go = gone < 1 && gatherT === 1, split = gone <= .004; ways.classList.toggle('in', split || (gone < .5 && !go));
+  const held = { x: 0, y: 0, size: 1, turn: 0 };      // where equity is on the stage
+  function dropCoin(r) {
+    const gone = r.bottom / vh, go = gone < 1, split = gone <= .06; ways.classList.toggle('in', split);
     drop.style.visibility = go && gone > -1.2 ? 'visible' : 'hidden'; drop.classList.toggle('split', split); if (!go) return;
-    const k = ease(part(1 - gone, 0, .99)), y = mix(mid + Math.sin(clock * 1.1) * 5 * (1 - k), rest[0], k) + Math.sin(Math.PI * k) * vh * .035;
+    const k = ease(part(1 - gone, 0, .99)), y = mix(held.y, rest[0], k) + Math.sin(Math.PI * k) * vh * .035;
+    // (it leaves from wherever it is, even if the story was scrolled through too fast for it to have got to the middle)
     coins[0].style.opacity = 0; drop.style.width = `${wide1 * 1.32}px`;
-    drop.style.translate = `${(vw / 2 - wide1 * .66).toFixed(1)}px ${(y - Math.max(r.top, -1e6) - wide1 * .66).toFixed(1)}px`; drop.style.rotate = `${(Math.sin(Math.PI * k) * -16).toFixed(2)}deg`; drop.style.setProperty('--fit', mix(1, rest[1] / (wide1 * 1.32), k).toFixed(4));
+    drop.style.translate = `${(mix(held.x, vw / 2, k) - wide1 * .66).toFixed(1)}px ${(y - Math.max(r.top, -1e6) - wide1 * .66).toFixed(1)}px`; drop.style.rotate = `${(held.turn * (1 - k) + Math.sin(Math.PI * k) * -16).toFixed(2)}deg`; drop.style.setProperty('--fit', mix(held.size, rest[1] / (wide1 * 1.32), k).toFixed(4));
   }
   function placeCoins(p, clock, enter = 0) {
     const small = vw < 760, map = small ? TALL : WIDE, sharp = SHARP[+small], focal = sharp * vw / 100, unit = coins[0].firstElementChild.offsetWidth, loose = reduce ? 0 : 1;
     // four beats: adrift, EPF, the ring, equity. Scrolling only picks the beat, and each change then plays out by itself, so one scroll is enough
     const dt = Math.min(.1, Math.max(0, clock - last)), beat = p < STEPS[0] ? 0 : p < STEPS[1] ? 1 : p < STEPS[2] ? 2 : 3; last = clock;
-    told.forEach((t, i) => { told[i] = beat < i ? 0 : t + (line === i ? dt : 0); });
-    const run = (t, yes, secs) => clamp(t + (yes ? dt : -1.4 * dt) / secs);
+    const run = (t, yes, secs) => clamp(t + (yes ? dt : -1.4 * dt) * gl.rate / secs);
     if (reduce) forgetT = ringT = 1; else { forgetT = run(forgetT, beat > 0, .7); ringT = run(ringT, beat > 1 || gatherT > .1, 1.05); gatherT = run(gatherT, beat > 2 && ringT > .85, 1.45); }
     const forget = ease(forgetT), ring = ease(ringT), focus = ease(part(gatherT, .55, 1)), big = wide1 / unit, drift = loose * (1 - ring);
     const camera = .16 * part(p, 0, .16) - .5 * enter;   // it moves in as you scroll, so near coins pass by faster than far ones
@@ -152,36 +153,18 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
       coin.style.transform = `rotate(${turn.toFixed(2)}deg) scale(${(s / 2 * flip).toFixed(4)}, ${(s / 2).toFixed(4)})`; blur = Math.round(blur * 2) / 2; coin.style.filter = blur ? `blur(${(blur / (s / 2)).toFixed(1)}px)` : '';
       // the headline is at 30: coins on the near side of the ring pass in front of it, the rest behind
       let z = ring > .5 ? Math.round(30 + front * 20) + (front > 0) : own || hero ? 25 : Math.min(24, Math.round(near * 12));
+      if (hero) Object.assign(held, { x, y, size: s / big, turn });
       if (hero) top = z; else if (tuck) z = Math.min(z, top - 1);
       c.style.zIndex = z;
     });
     const now = beat < 2 ? (ringT > .4 ? -1 : beat) : gatherT > .5 ? (beat > 2 ? 3 : -1) : beat < 3 && ringT > .3 ? 2 : -1;   // -1: nothing is said while the coins are on the move
     if (now !== line) { line = now; says.forEach((e, i) => { e.classList.toggle('on', i === now); }); }
   }
-  // a hard flick would carry you straight past a step, so the scroll waits at the end of each one until its line has been read.
-  // Everything here is pinned, so the wait itself can't be seen. A jump of more than a screen (the End key, a link) goes through
-  function hold(r) {
-    const long = r.height - vh, p = -r.top / long, from = at; at = p;
-    if (p < 0 || p - from > vh * 1.2 / long) return r;
-    const i = [...STEPS, 1].findIndex((end, i) => told[i] < READ[i] && from < end && p >= end); if (i < 0) return r;
-    at = [...STEPS, 1][i] - .004; scroller.scrollTop += r.top + at * long; return story.getBoundingClientRect();
-  }
-  // one section at a time: whatever isn't in the middle of the screen is out of focus, and gone by the time the next one has landed
-  const slides = [...eq.children].map((el) => ({ el, on: el.querySelector(':scope > .eq-pin') || el, was: -1 })), end = slides.length - 1;
-  function focus() {
-    const at = slides.map(({ el }) => el.getBoundingClientRect());
-    slides.forEach((s, i) => {
-      const k = Math.round(Math.max(i ? part(at[i].top / vh, .36, .76) : 0, i < end ? part(at[i].bottom / vh, .64, .24) : 0) * 24) / 24; if (k === s.was) return; s.was = k;
-      s.on.style.opacity = k ? (1 - k).toFixed(3) : ''; s.on.style.filter = k && k < 1 ? `blur(${(k * 16).toFixed(1)}px)` : '';
-    });
-  }
   function frame(ms) {
-    raf = requestAnimationFrame(frame);
-    let r = story.getBoundingClientRect(); if (!reduce) r = hold(r); let p = pinned(story, r); if (p !== null && !reduce) placeCoins(p, ms / 1000, clamp(r.top / vh)); if (!reduce) dropCoin(r, ms / 1000);
-    if (reduce) return; focus();
-    r = goal.getBoundingClientRect();
-    if (r.bottom > 0 && r.top < vh) { const k = clamp((vh * .82 - r.top) / (vh * .5)) * said.length; said.forEach((w, i) => (w.style.opacity = mix(.16, 1, clamp(k - i)))); }
-    news.tick(ms, pinned(changes)); others.tick(pinned(older)); asks.tick(ms, pinned(asked)); before.tick(ms, pinned(was));
+    raf = requestAnimationFrame(frame); if (reduce) return; gl.tick(ms);
+    const r = gl.rect(story), p = gl.through(story); if (p !== null) placeCoins(p, ms / 1000, clamp(r.top / vh)); dropCoin(r);
+    gl.focus(); light(gl.rect(goal), vh);
+    news.tick(ms, gl.through(changes)); others.tick(gl.through(older)); asks.tick(ms, gl.through(asked)); before.tick(ms, gl.through(was));
   }
 
   const setFacts = (k) => facts.forEach(([e, a, b, u]) => { e.textContent = `${mix(+a, +b, k).toFixed(1)}${u}`; });
@@ -203,5 +186,5 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   size(); document.fonts?.ready.then(size);
   const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.62, 0); }); ro.observe(scroller);
   setLit(reduce ? 268 : 78); placeCoins(reduce ? .62 : 0, 0); raf = requestAnimationFrame(frame);
-  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); news.stop(); others.stop(); extra.stop(); ro.disconnect(); seen.disconnect(); unsee(); arrive.disconnect(); leave.disconnect(); };
+  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); gl.stop(); before.stop(); news.stop(); others.stop(); extra.stop(); ro.disconnect(); seen.disconnect(); unsee(); arrive.disconnect(); leave.disconnect(); };
 }
