@@ -4,6 +4,7 @@ import './cards.js';
 import { deck, RIDE } from './deck.js';
 import './cursor.js';
 import './sound.js';
+import './bar.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -21,7 +22,7 @@ function measure() {
   hero.querySelector('.stage').style.setProperty('--s', Math.min(hero.clientWidth / 1920, hero.clientHeight / 1080).toFixed(4));      // fit the composition (as in V7)
   PIN = vh * RIDE.screens;
   spacer.style.height = `${vh + PIN}px`;
-  world.style.transform = `translateY(${vh - world.offsetHeight}px)`;
+  world.style.transform = `translateY(${vh - plane.offsetHeight}px)`;
 }
 
 /* ───────── scroll ───────── */

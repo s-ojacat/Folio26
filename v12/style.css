@@ -56,6 +56,12 @@
 .alt__now::before { content: ""; position: absolute; right: -26px; top: 50%; width: 18px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: #fff; }
 .alt__now b { display: block; font-weight: 600; } .alt__now span { display: block; font-size: .86em; opacity: .8; }
 .deck__head { z-index: 9; } .deck__nav[hidden] { display: none; }
+/* back and on, when the cards don't all fit: two fine arrows in a hairline ring */
+.deck__nav { gap: 8px; } .deck__nav button { width: 42px; height: 42px; background: none; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .38); } .deck__nav button:disabled { opacity: .4; } .deck__nav svg { display: block; }
+@media (hover: hover) { .deck__nav button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8); } }
+/* the strip behind a phone's clock (bar.js): the world reaches a little below the screen, and the top of the sky fades into the strip's blue */
+.world { padding-bottom: 12vh; }
+.bar { display: none; position: absolute; z-index: 8; left: 0; right: 0; top: 0; height: 84px; pointer-events: none; -webkit-mask: linear-gradient(#000, rgba(0, 0, 0, .74) 22%, rgba(0, 0, 0, .3) 58%, transparent); mask: linear-gradient(#000, rgba(0, 0, 0, .74) 22%, rgba(0, 0, 0, .3) 58%, transparent); } @media (pointer: coarse) { .bar { display: block; } }
 
 /* clouds going past, near us */
 .drift { position: absolute; z-index: 4; top: 0; visibility: hidden; pointer-events: none; background: url("assets/puff.webp") 50% 50% / 100% 100% no-repeat; will-change: transform; aspect-ratio: 1200 / 520; }
