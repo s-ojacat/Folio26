@@ -15,7 +15,8 @@ import { clouds } from './clouds.js';
 import { hey, TALK } from './hey.js';
 import { glass } from './glass.js';
 import { KINDS } from './cards.js';
-import { meow, tap, forms, hop, listen } from './sound.js';
+import { meow, tap, forms, hop, listen, purring } from './sound.js';
+import { hand } from './hand.js';
 import { bubble } from './bubble.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -157,7 +158,7 @@ export function deck({ reduce, fine, seek }) {
   function tick(t) {
     if (!on) return;
     requestAnimationFrame(tick);
-    if (view.covers()) { last = 0; return; }
+    if (view.covers()) { last = 0; palm.frame(.016, false); purring(false); return; }
     const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t; if (!reduce) clock += dt;
     ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
     speed = mix(speed, clamp(Math.abs(P - p0) / dt * 3.2), .06); p0 = P;
@@ -270,12 +271,23 @@ export function deck({ reduce, fine, seek }) {
   document.querySelectorAll('.glass').forEach(glass); if (!reduce) document.querySelectorAll('.glass').forEach((a) => { a.addEventListener('pointerenter', () => a.classList.add('is-jiggling')); a.addEventListener('animationend', () => a.classList.remove('is-jiggling')); });
   // press the line at the bottom right, and down we go to the work
   const ride = part('.hero__ride'); ride.addEventListener('click', () => seek(STOPS[2][0], { duration: 2.2 }));
-  const cat = end.querySelector('.pabo'), LINES = [['Meow', 'meow'], ['Treats first', 'ask'], ['Purrr', 'purr'], ['Can’t stop, very busy', 'chirp']]; let line = 0, hush = 0; const purr = bubble(reduce);
+  const cat = end.querySelector('.pabo'), LINES = [['Meow', 'meow'], ['Treats first', 'ask'], ['Excuse me?', 'chirp'], ['Purrr', 'purr'], ['Can’t stop, very busy', 'chirp'], ['Do I poke you?', 'ask'], ['My lawyer will hear about this', 'chirp']]; let line = 0, grabbed = 0, fond = 0; const purr = bubble(reduce), palm = hand(reduce);
+  // what Pabo has to say: when the hand comes onto him, while he's petted, and when it stops. Each list is gone through in a new order every time, so nothing comes round again soon
+  const SASS = {
+    hover: ['Can’t stop, very busy', 'Do you have an appointment?', 'Oh, it’s you again', 'I’m the popular one', 'I don’t do autographs', 'This hill is mine', 'You’re in my light', 'Look all you want'],
+    pet: ['Fine, five minutes', 'A little to the left', 'This changes nothing', 'Purrr', 'Not bad, for a human', 'You may continue', 'Don’t tell anyone', 'Ears next, please', 'I’m still the boss', 'Hire my mom already'],
+    bye: ['Did I say stop?', 'That’s it?', 'Rude', 'I was nearly asleep'],
+  }, unsaid = {}, lately = {};
+  const sass = (of) => { if (!unsaid[of]?.length) { unsaid[of] = lately[of] ? [...SASS[of]].sort(() => Math.random() - .5) : [...SASS[of]]; if (unsaid[of][0] === lately[of]) unsaid[of].push(unsaid[of].shift()); } return (lately[of] = unsaid[of].shift()); };
+  // (if he's already saying something, that bubble closes first)
+  let words = null, calmly = 0; const speak = (text, ms) => { const now = performance.now(), from = words && now > words.from && now < words.till ? now + 170 : now; words = { text, from, till: from + ms, told: false }; calmly = words.till + 1500; };
+  const greet = () => { if (performance.now() > calmly) speak(sass('hover'), 2300); };
+  cat.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') greet(); });
   // Pabo comes after the pointer, wherever it goes on the ground. A finger has none: tap the grass, and that's where he goes, for a while. Click him, and he stops and says something
   let tapped = 0; const lure = (e) => { const r = e && there && on && !view.covers() && field.getBoundingClientRect(); grass?.lure(r ? { x: e.clientX - r.left, y: e.clientY - r.top } : null); };
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') lure(e); }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => lure(null)); addEventListener('blur', () => lure(null));
   addEventListener('click', (e) => { if ((e.pointerType ? e.pointerType === 'mouse' : fine) || !there || e.target.closest('a, button')) return; clearTimeout(tapped); lure(e); tapped = setTimeout(lure, 9000); });
-  cat.addEventListener('click', (e) => { e.stopPropagation(); grass?.poke(); const [words, sound] = LINES[line++ % LINES.length]; purr.show(true, words); meow(sound); hush = performance.now() + 2000; });
+  cat.addEventListener('click', (e) => { e.stopPropagation(); grass?.poke(); const [text, sound] = LINES[line++ % LINES.length]; speak(text, 2000); meow(sound); });
   function flight(dt, s) {
     const root = document.documentElement.classList;
     // in from the left, by itself; a scroll hurries it along
@@ -328,7 +340,7 @@ export function deck({ reduce, fine, seek }) {
     const el = sky(); if (el) el.style.transform = `translateY(${px(-(smooth(span(s, 0, 1.05)) * .13 + fell * .30) * H)}px)`;
     if (fell) blue.style.opacity = (TINT(P) * (1 - smooth(span(fell, 0, .6)))).toFixed(3);
     box.style.transform = fell ? `translateY(${px(-fell * H)}px)` : ''; if (fell === 1) box.style.visibility = 'hidden';
-    const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); const c = fell > .985 && grass?.cat(); cat.hidden = !c; const talks = !!c && performance.now() < hush; if (talks) purr.place(c.tx, c.ty - 6); purr.show(talks); if (c) { cat.style.width = `${px(c.rx * 2)}px`; cat.style.height = `${px(c.ry * 2)}px`; cat.style.transform = `translate(${px(c.x - c.rx)}px, ${px(c.y - c.ry)}px)`; } } else { purr.show(false); }
+    const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); const c = fell > .985 && grass?.cat(); cat.hidden = !c; const now = performance.now(), loves = !!c && !!grass.pabo.petted; if (c && !loves && fond > 2.5) speak(sass('bye'), 1900); fond = loves ? fond + dt : 0; if (fond > .6 && now > calmly - 300) speak(sass('pet'), 2400); purring(fond > .35); if (c && grass.pabo.grabs !== grabbed) { palm.caught(); greet(); } grabbed = grass?.pabo.grabs ?? 0; alt.classList.toggle('is-aside', !!c && c.x + c.rx > W - 150 && c.y > H * .6); palm.frame(dt, fell > .6 && !view.covers(), loves, c); if (grass) grass.pabo.press = palm.press; const talks = !!c && !!words && now >= words.from && now < words.till; if (talks && !words.told) { words.told = true; purr.show(false, words.text); } if (talks) purr.place(c.tx, c.ty - 6 - 30 * Math.min(1, fond * 4)); purr.show(talks); if (c) { cat.style.width = `${px(c.rx * 2)}px`; cat.style.height = `${px(c.ry * 2)}px`; cat.style.transform = `translate(${px(c.x - c.rx)}px, ${px(c.y - c.ry)}px)`; } } else { purr.show(false); purring(false); palm.frame(dt, false); }
     const down = fell > .12; if (down !== there) { there = down; end.classList.toggle('is-there', down); } end.style.visibility = down ? 'visible' : 'hidden';
     // "Let's talk" gathers out of the air once we're nearly down
     if (bye && down) { told = reduce ? 1 : clamp(told + dt / (fell > .45 ? HEY : -.6)); bye.draw(smooth(told), clock, ptr); } else told = 0;
