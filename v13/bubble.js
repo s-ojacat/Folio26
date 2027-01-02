@@ -1,6 +1,6 @@
 // V12 · what Pabo says when he's clicked: a speech bubble in clear glass, with a tail that points at him. The bubble and its tail are one piece, cut from one outline, so nothing shows where they meet. It grows out of the tail, and goes back into it.
 import { cutGlass } from './glass.js';
-const HALF = 14, TIP = 17;      // the tail: half as wide as it starts, and how far down it comes
+const HALF = 12, TIP = 14;      // the tail: half as wide as it starts, and how far down it comes
 const tail = (x, y) => `${x + HALF} ${y}C${x + 8} ${y} ${x + 5} ${y + 6} ${x + 2.4} ${y + TIP - 3}Q${x} ${y + TIP + 1} ${x - 2.4} ${y + TIP - 3}C${x - 5} ${y + 6} ${x - 8} ${y} ${x - HALF} ${y}`;
 
 export function bubble(still) {

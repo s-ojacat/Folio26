@@ -270,11 +270,11 @@ export function deck({ reduce, fine, seek }) {
   }
   // the pills are glass, but soft: touch one and it gives a little, to the end, even if you've left
   document.querySelectorAll('.glass').forEach(glass); if (!reduce) document.querySelectorAll('.glass').forEach((a) => { a.addEventListener('pointerenter', () => a.classList.add('is-jiggling')); a.addEventListener('animationend', () => a.classList.remove('is-jiggling')); });
-  const cat = end.querySelector('.pabo'), LINES = [['Meow', 'meow'], ['Treats first', 'ask'], ['Excuse me?', 'chirp'], ['Purrr', 'purr'], ['Can’t stop, very busy', 'chirp'], ['Do I poke you?', 'ask'], ['My lawyer will call', 'chirp']]; let line = 0, grabbed = 0, fond = 0; const purr = bubble(reduce), palm = hand(reduce);
+  const cat = end.querySelector('.pabo'), LINES = [['Meow', 'meow'], ['Treats first', 'ask'], ['Excuse me?', 'chirp'], ['Purrr', 'purr'], ['Can’t stop, very busy', 'chirp'], ['Do I poke you?', 'ask'], ['My lawyer will hear about this', 'chirp']]; let line = 0, grabbed = 0, fond = 0; const purr = bubble(reduce), palm = hand(reduce);
   // what Pabo has to say: when the hand comes onto him, while he's petted, and when it stops. Each list is gone through in a new order every time, so nothing comes round again soon
   const SASS = {
-    hover: ['Can’t stop, very busy', 'Do you have an appointment?', 'Oh, it’s you again', 'Yes, I’m the famous one', 'I don’t do autographs', 'This hill is mine', 'You’re in my light', 'Look all you want'],
-    pet: ['Fine, five minutes', 'A little to the left', 'This changes nothing', 'Purrr', 'Not bad, for a human', 'You may continue', 'Don’t tell anyone', 'Ears next, please', 'I’m still the boss', 'Hire my human already'],
+    hover: ['Can’t stop, very busy', 'Do you have an appointment?', 'Oh, it’s you again', 'I’m the popular one', 'I don’t do autographs', 'This hill is mine', 'You’re in my light', 'Look all you want'],
+    pet: ['Fine, five minutes', 'A little to the left', 'This changes nothing', 'Purrr', 'Not bad, for a human', 'You may continue', 'Don’t tell anyone', 'Ears next, please', 'I’m still the boss', 'Hire my mom already'],
     bye: ['Did I say stop?', 'That’s it?', 'Rude', 'I was nearly asleep'],
   }, unsaid = {}, lately = {};
   const sass = (of) => { if (!unsaid[of]?.length) { unsaid[of] = lately[of] ? [...SASS[of]].sort(() => Math.random() - .5) : [...SASS[of]]; if (unsaid[of][0] === lately[of]) unsaid[of].push(unsaid[of].shift()); } return (lately[of] = unsaid[of].shift()); };
