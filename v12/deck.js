@@ -15,7 +15,7 @@ import { clouds } from './clouds.js';
 import { hey, TALK } from './hey.js';
 import { glass } from './glass.js';
 import { KINDS } from './cards.js';
-import { meow, tap, forms, hop, listen, purring } from './sound.js';
+import { meow, tap, forms, hop, listen, purring, brushes } from './sound.js';
 import { hand } from './hand.js';
 import { bubble } from './bubble.js';
 
@@ -93,7 +93,7 @@ export function deck({ reduce, fine, seek }) {
   }
   if (!reduce) { addEventListener('touchstart', () => { held = true; }, { passive: true }); ['touchend', 'touchcancel'].forEach((n) => addEventListener(n, (e) => { held = e.touches.length > 0; still = Math.min(still, 0); }, { passive: true })); }
 
-  let W = 1, H = 1, P = 0, air = null, grass = null, k = 1, rest = { x: 0, y: 0 }; const S = () => P * SCREENS;
+  let W = 1, H = 1, P = 0, air = null, grass = null, k = 1, intro = 0, rest = { x: 0, y: 0 }; const S = () => P * SCREENS;
   const row = { w: 1, h: 1, gap: 1, x: 0, y: 0, run: 0, pan: 0 };
   function layout() {
     W = sec.clientWidth; H = sec.clientHeight; from = null;
@@ -112,7 +112,7 @@ export function deck({ reduce, fine, seek }) {
     box.style.setProperty('--cw', `${row.w}px`);      // the words are sized to the card
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${more ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
-    air?.resize(W, H); k = Math.min(W / 1920, H / 1080); rest = { x: W / 2 + 10 * k, y: H / 2 + 116 * k };      // (where the egg sits in the composition, style.css)
+    air?.resize(W, H); k = Math.min(W / 1920, H / 1080); rest = { x: W / 2 + 10 * k, y: H / 2 + 116 * k }; intro = text.offsetTop - text.offsetHeight / 2;      // (where the egg sits in the composition, style.css)
     grass?.resize(W, H); if (hello) hello.resize(); bye?.resize();
   }
 
@@ -261,8 +261,8 @@ export function deck({ reduce, fine, seek }) {
   function path(s) {
     const t = 1 - (1 - flown) ** 2.1, left = 1 - t, wave = Math.sin(t * Math.PI * 2.6 + .5) * left ** .8 * H * .21;      // in from the left, in waves that die down
     let x = rest.x - left * (W * .5 + 620 * k), y = rest.y + wave, z = 1 - left * .22;
-    // down with us, in one long curve, to its place over the intro
-    const e = smooth(span(s, .06, 1.02)), over = Math.min(.8, H * .148 / (627 * k)); if (e) { x = mix(x, W * .5, e) + Math.sin(e * Math.PI) * W * .23; y = mix(y, H * (W < 761 ? .155 : .160), e) + Math.sin(e * Math.PI) * H * .17; z = mix(z, over, 1 - (1 - e) ** 1.5); }
+    // down with us, in one long curve, to its place just over the intro's first line
+    const e = smooth(span(s, .06, 1.02)), over = Math.min(.8, H * (W < 761 ? .148 : .176) / (627 * k)), sits = Math.max(H * .155, intro - H * .035 - 400 * over * k); if (e) { x = mix(x, W * .5, e) + Math.sin(e * Math.PI) * W * .23; y = mix(y, sits, e) + Math.sin(e * Math.PI) * H * .17; z = mix(z, over, 1 - (1 - e) ** 1.5); }
     // and away, up to the right
     const o = span(s, PILE - .12, PILE + .62); if (o) { x += o ** 1.6 * (W * .55 + 500 * k); y += Math.sin(o * Math.PI * 1.5) * H * .05 - o ** 2 * H * .10; z *= 1 + o * .5; }
     return { x, y, z };
@@ -294,7 +294,7 @@ export function deck({ reduce, fine, seek }) {
     if (ready && !land.early) { land.early = true; import('./field.js').catch(() => {}); }      // the hills' code comes down while he flies in, so they and Pabo are up sooner
     if (ready && flown < 1) flown = Math.min(1, flown + dt * (s > .01 ? 2.4 : 1) / FLY_IN);
     if (flown > .2 && said < 1) said = hello === false ? 1 : hello ? Math.min(1, said + dt * (s > .01 ? 2.4 : 1) / HEY) : 0;      // the greeting gathers while he's still on his way
-    if (flown === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); hey(end.querySelector('.ground__title canvas'), TALK).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); listen(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
+    if (flown === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); hey(end.querySelector('.ground__title canvas'), TALK, brushes).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); listen(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
     const fell = span(s, DROP, SCREENS), feet = FEET(P) * (1 - fell);
 
     // the line
@@ -358,7 +358,7 @@ export function deck({ reduce, fine, seek }) {
   const lift = () => { delete document.documentElement.dataset.wait;
     const t0 = performance.now(); let was = t0, calm = 0;
     const look = (t) => { calm = t - was < 24 ? calm + 1 : 0; was = t; if (calm > 5 || t - t0 > 700) ready = true; else requestAnimationFrame(look); }; requestAnimationFrame(look); };
-  Promise.all([poses[0].decode().catch(() => {}), hey(part('.stage__hey')).then((h) => { hello = h; }).catch((e) => { hello = false; console.warn('V12: no greeting', e); }), running(sec).then((a) => { air = a; layout(); }).catch((e) => console.warn('V12: no clouds', e))]).then(() => { last = 0; requestAnimationFrame(() => requestAnimationFrame(lift)); });
+  Promise.all([poses[0].decode().catch(() => {}), hey(part('.stage__hey'), undefined, brushes).then((h) => { hello = h; }).catch((e) => { hello = false; console.warn('V12: no greeting', e); }), running(sec).then((a) => { air = a; layout(); }).catch((e) => console.warn('V12: no clouds', e))]).then(() => { last = 0; requestAnimationFrame(() => requestAnimationFrame(lift)); });
   return { progress(p) { P = p; } };
 }
 
