@@ -127,6 +127,10 @@ export const forms = (what, i) => { if (on && R) form(R, what, i); };
 export const hop = (what) => { if (on && R) spring(R, what); };
 export const tap = () => { if (on && R) knock(R); };
 
+// "CLICK FOR", or "TAP FOR", in the same small pixels as the button's own word: it stands in front of it until there's sound. Each letter is seven rows, five dots across
+const DOTS = { C: [14, 17, 16, 16, 16, 17, 14], L: [16, 16, 16, 16, 16, 16, 31], I: [14, 4, 4, 4, 4, 4, 14], K: [17, 18, 20, 24, 20, 18, 17], F: [31, 16, 16, 30, 16, 16, 16], O: [14, 17, 17, 17, 17, 17, 14], R: [30, 17, 17, 30, 20, 18, 17], T: [31, 4, 4, 4, 4, 4, 4], A: [14, 17, 17, 31, 17, 17, 17], P: [30, 17, 17, 30, 16, 16, 16], ' ': [0, 0, 0, 0, 0, 0, 0] };
+const cue = (text) => { let d = '', x = 0; for (const c of text) { DOTS[c].forEach((row, y) => { for (let i = 0; i < 5; i++) if (row >> (4 - i) & 1) d += `M${x + i} ${y + 1}h1v1h-1z`; }); x += c === ' ' ? 4 : 6; } return `<svg class="sound__cue" viewBox="0 0 ${x} 9" width="${x * 1.5}" height="13.5" aria-hidden="true"><path d="${d}"/></svg>`; };
+
 const button = document.querySelector('.sound'), drawer = document.querySelector('.drawer');
 if (button && (window.AudioContext || window.webkitAudioContext)) {
   const fade = (to, s) => { const g = R.music.gain, t = R.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, s / 3); }, level = () => (on && drawer?.hidden !== false ? .62 : 0);
@@ -148,16 +152,17 @@ if (button && (window.AudioContext || window.webkitAudioContext)) {
   // one gust, for what moves without a scroll: a case study's card flying up to us, and back
   const gust = (size, down, s = .32) => { if (!on || !blow) return; fly(size, down); clearTimeout(calm); calm = setTimeout(() => fly(0, down), s * 1000); };
   const set = (now) => { on = now; button.setAttribute('aria-pressed', on); if (!on) fly(0); if (on) { open(); blow ||= wind(R); ahead(); gust(.6, false, .7); clearInterval(timer); timer = setInterval(ahead, 1000); } else clearInterval(timer); fade(level(), on ? 2.2 : .5); };
-  // it's on unless they've turned it off here before. Browsers keep a page quiet until it's been clicked, tapped or typed at, so it starts with the first of those, whatever it's on; or right away, where that's allowed
-  const keep = (v) => { try { if (v === undefined) return localStorage.getItem('sound'); localStorage.setItem('sound', v); } catch { return null; } }, FIRST = ['pointerdown', 'pointerup', 'keydown', 'click'];
-  let waiting = keep() !== 'off', woke = 0;
-  const wake = (e) => { if (!waiting || document.hidden || (e && navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; waiting = false; FIRST.forEach((n) => removeEventListener(n, wake, true)); if (e && button.contains(e.target)) woke = performance.now(); button.classList.remove('is-waiting'); set(true); };
-  if (waiting) {
-    button.classList.add('is-waiting'); button.setAttribute('aria-pressed', true); FIRST.forEach((n) => addEventListener(n, wake, true));
-    try { const { ctx } = open(), go = () => ctx.state === 'running' && wake(); ctx.addEventListener('statechange', go); go(); } catch (e) { console.warn('V12: no sound', e); }
+  // it's on every time the site is opened; the button turns it off for as long as it stays open. Browsers keep a page quiet until it's been clicked, tapped or typed at, so it starts with the first of those, whatever it's on; or right away, where that's allowed
+  const FIRST = ['pointerdown', 'pointerup', 'keydown', 'click'];
+  let waiting = true, woke = 0;
+  const wake = (e) => { if (!waiting || document.hidden || (e && navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; waiting = false; FIRST.forEach((n) => removeEventListener(n, wake, true)); if (e && button.contains(e.target)) woke = performance.now(); button.classList.remove('is-waiting'); button.setAttribute('aria-label', 'Sound'); set(true); };
+  {
+    const touch = matchMedia('(hover: none)').matches; button.insertAdjacentHTML('afterbegin', cue(touch ? 'TAP FOR ' : 'CLICK FOR ')); button.classList.add('is-waiting'); button.setAttribute('aria-label', `${touch ? 'Tap' : 'Click'} anywhere for sound`);      // (nothing says it's on until it is)
+    FIRST.forEach((n) => addEventListener(n, wake, true));
+    try { const { ctx } = open(), go = () => ctx.state === 'running' && wake(); ctx.addEventListener('statechange', go); document.addEventListener('visibilitychange', () => { if (waiting && !document.hidden) { ctx.resume(); go(); } }); go(); } catch (e) { console.warn('V12: no sound', e); }
   }
   // (if that first click was on this very button, it has just started the sound, so it doesn't also turn it off)
-  button.addEventListener('click', () => { if (woke && performance.now() - woke < 800) { woke = 0; return; } set(!on); keep(on ? 'on' : 'off'); }); button.hidden = false;
+  button.addEventListener('click', () => { if (woke && performance.now() - woke < 800) { woke = 0; return; } set(!on); }); button.hidden = false;
   if (drawer) new MutationObserver(() => { if (!R) return; fade(level(), 1.2); gust(.5, drawer.hidden, .5); }).observe(drawer, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('visibilitychange', () => { if (!R) return; if (document.hidden) R.ctx.suspend(); else if (on) R.ctx.resume(); });
 }
