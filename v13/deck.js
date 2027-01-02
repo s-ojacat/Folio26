@@ -16,7 +16,7 @@ import { hey, TALK } from './hey.js';
 import { pen } from './pen.js';
 import { glass } from './glass.js';
 import { KINDS } from './cards.js';
-import { meow, tap, forms, hop, listen, purring } from './sound.js';
+import { meow, tap, forms, hop, listen, purring, writes } from './sound.js';
 import { hand } from './hand.js';
 import { bubble } from './bubble.js';
 
@@ -285,7 +285,7 @@ export function deck({ reduce, fine, seek }) {
     // in from the left, by itself; a scroll hurries it along
     if (ready && !land.early) { land.early = true; import('./field.js').catch(() => {}); }      // the hills' code comes down while he flies in, so they and Pabo are up sooner
     if (ready && flown < 1) flown = Math.min(1, flown + dt * (s > .01 ? 2.4 : 1) / FLY_IN);
-    haste = s > .01 ? 2.4 : 1; if (!named && inkName && said >= SIGN) { named = .5; inkName.write({ pace: () => haste }).then(() => { named = 1; }); }
+    haste = s > .01 ? 2.4 : 1; if (!named && inkName && said >= SIGN) { named = .5; inkName.write({ pace: () => haste, hear: (...l) => writes('name', haste, ...l) }).then(() => { named = 1; }); }
     if (flown > .2 && said < 1) said = hello === false ? 1 : hello ? Math.min(1, said + dt * (s > .01 ? 2.4 : 1) / HEY) : 0;      // the greeting gathers while he's still on his way
     if (flown === 1 && named === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); if (!reduce) pen([ask]).then((ink) => { inkAsk = ink; ask.classList.remove('is-blank'); }).catch(plain([ask])); hey(end.querySelector('.ground__title canvas'), TALK).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); listen(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
     const fell = span(s, DROP, SCREENS), feet = FEET(P) * (1 - fell);
@@ -334,7 +334,7 @@ export function deck({ reduce, fine, seek }) {
     const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); const c = fell > .985 && grass?.cat(); cat.hidden = !c; const now = performance.now(), loves = !!c && !!grass.pabo.petted; fond = loves ? fond + dt : 0; if (fond > .35) { if (now > hush) purr.show(true, 'Purrr'); hush = Math.max(hush, now + 700); } purring(fond > .35); if (c && grass.pabo.grabs !== grabbed) palm.caught(); grabbed = grass?.pabo.grabs ?? 0; alt.classList.toggle('is-aside', !!c && c.x + c.rx > W - 150 && c.y > H * .6); palm.frame(dt, fell > .6 && !view.covers(), loves, c); if (grass) grass.pabo.press = palm.press; const talks = !!c && now < hush; if (talks) purr.place(c.tx, c.ty - 6 - 30 * Math.min(1, fond * 4)); purr.show(talks); if (c) { cat.style.width = `${px(c.rx * 2)}px`; cat.style.height = `${px(c.ry * 2)}px`; cat.style.transform = `translate(${px(c.x - c.rx)}px, ${px(c.y - c.ry)}px)`; } } else { purr.show(false); purring(false); palm.frame(dt, false); }
     const down = fell > .12; if (down !== there) { there = down; end.classList.toggle('is-there', down); } end.style.visibility = down ? 'visible' : 'hidden';
     // once we're nearly down, "Like my work?" starts writing itself, and a moment later (LEAD) "Let's talk" gathers out of the air under it
-    if (inkAsk) { if (!asked && fell > .45) { asked = true; lead = 0; inkAsk.write(); } else if (asked && !down) { asked = false; inkAsk.hide(); } } lead += dt;
+    if (inkAsk) { if (!asked && fell > .45) { asked = true; lead = 0; inkAsk.write({ hear: (...l) => writes('ask', 1, ...l) }); } else if (asked && !down) { asked = false; inkAsk.hide(); } } lead += dt;
     if (bye && down) { told = reduce ? 1 : clamp(told + (fell > .45 ? (!inkAsk || lead > LEAD ? dt / HEY : 0) : -dt / .6)); bye.draw(smooth(told), clock, ptr); } else told = 0;
   }
   // the button, until we land

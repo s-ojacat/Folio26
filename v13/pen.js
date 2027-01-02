@@ -46,7 +46,7 @@ const maps = {};
 // when each bit of a letter comes in, in seconds: every letter begins before the last one is done, and a capital takes its time
 const STEP = .05, CAPITAL = .75, SMALL = .45, when = (l, i, d) => i * STEP + (1 - (1 - d) ** (1 / 1.6)) * (l.cap ? CAPITAL : SMALL);      // (d: how far along the letter. It starts quick and settles)
 
-// gets some lines ready, and gives back { write, hide }. write({ pace }) writes them; hide() takes the ink away again
+// gets some lines ready, and gives back { write, hide }. write({ pace, hear }) writes them, and calls hear(which letter, of how many, where it is from -1 to 1, is it a capital) as each one starts; hide() takes the ink away again
 export async function pen(lines) {
   await document.fonts.load('100px "Sloop Script"'); const probe = document.createElement('canvas').getContext('2d'); if (!('letterSpacing' in probe)) throw new Error('no letter spacing');
   const sheets = [], letters = []; let clock = 0;
@@ -62,7 +62,7 @@ export async function pen(lines) {
       g.save(); g.translate(x, y); g.rotate(turn); g.translate(-x, -y); g.fillText(word, x, y); g.lineWidth = parseFloat(s.webkitTextStrokeWidth) * r || .1; g.strokeText(word, x, y); g.restore();
       for (let n = 0; n < word.length; n++) {
         const ch = word[n]; if (ch === ' ') { clock += EM * .12; continue; }
-        const m = (maps[ch] ||= along(ch, family)), z = EM / em, left = x + g.measureText(word.slice(0, n)).width, slow = turn ? .5 : 1, me = letters.push({ cap: !turn && ch !== ch.toLowerCase(), at: clock, far: m.far * slow }) - 1;      // (small writing doesn't take as long)
+        const m = (maps[ch] ||= along(ch, family)), z = EM / em, left = x + g.measureText(word.slice(0, n)).width, slow = turn ? .5 : 1, me = letters.push({ cap: !turn && ch !== ch.toLowerCase(), at: clock, far: m.far * slow, x: left / c.width * 2 - 1 }) - 1;      // (small writing doesn't take as long)
         const more = turn ? m.w / z : 0, x0 = Math.max(0, Math.floor(left - m.pad / z - more)), x1 = Math.min(c.width, left + (m.w - m.pad) / z + more), y0 = Math.max(0, Math.floor(y - m.base / z - more)), y1 = Math.min(c.height, y + (m.h - m.base) / z + more);
         for (let v = y0; v < y1; v++) for (let u = x0; u < x1; u++) { const p = (u - x) * cos + (v - y) * sin + x, o = (v - y) * cos - (u - x) * sin + y, a = Math.round((p - left) * z + m.pad), b = Math.round((o - y) * z + m.base); if (a < 0 || b < 0 || a >= m.w || b >= m.h) continue; const t = clock + m.d[b * m.w + a] * slow, i = v * c.width + u; if (t < when[i]) { when[i] = t; of[i] = me; } }
         clock += m.far * slow * .9; await rest();      // (the next letter starts just as this one's done)
@@ -81,9 +81,9 @@ export async function pen(lines) {
     for (let i = 0; i < n; i++) { const k = count[slot(t[i])]++; s.order[k] = s.ink[i]; s.at[k] = t[i]; }
   }
   const hide = () => { run++; for (const s of sheets) { for (const j of s.ink) s.img.data[j * 4 + 3] = 0; s.from = 0; s.g.putImageData(s.img, 0, 0); s.p.classList.add('is-writing'); } };
-  const write = ({ pace = () => 1 } = {}) => new Promise((done) => {
-    const mine = ++run; let t = 0, was = 0; const frame = (now) => {
-      if (mine !== run) return; t += (was ? Math.min(.05, (now - was) / 1000) : 0) * pace(); was = now; const end = t >= total;
+  const write = ({ pace = () => 1, hear } = {}) => new Promise((done) => {
+    const mine = ++run; let t = 0, was = 0, heard = 0; const frame = (now) => {
+      if (mine !== run) return; t += (was ? Math.min(.05, (now - was) / 1000) : 0) * pace(); was = now; const end = t >= total; for (; hear && heard < letters.length && t >= heard * STEP; heard++) hear(heard, letters.length, letters[heard].x, letters[heard].cap);
       for (const s of sheets) { const W = s.c.width; let i = s.from, l = W, r = -1, o = s.c.height, b = -1;
         for (; i < s.order.length; i++) { const j = s.order[i], a = end ? 1 : (t - s.at[i]) / soft; if (a <= 0) break; s.img.data[j * 4 + 3] = s.full[j] * Math.min(1, a); if (a >= 1 && i === s.from) s.from++; const x = j % W, y = (j / W) | 0; if (x < l) l = x; if (x > r) r = x; if (y < o) o = y; if (y > b) b = y; }
         if (r >= 0) s.g.putImageData(s.img, 0, 0, l, o, r - l + 1, b - o + 1); }
