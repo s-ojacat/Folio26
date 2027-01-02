@@ -27,7 +27,20 @@
 :is([data-wait], .is-climbing) .hero__ride, [data-wait] .stage__name { opacity: 0; transition-duration: 0s; transition-delay: 0s; } .is-climbing .hero__ride { pointer-events: none; } :is([data-wait], .is-climbing) .hero__ride { translate: 0 18px; }
 
 /* the intro: clear of the egg above it and the altitude on the right */
-.story { left: 9.5vw; right: 9.5vw; top: 56.5%; font-size: min(2.8vw, 5vh); letter-spacing: -.055em; }
+.story { left: max(9.5vw, 146px); right: max(9.5vw, 146px); top: 56.5%; font-size: min(2.8vw, 5vh); letter-spacing: -.055em; }
+.story__word { display: inline; } .story img { display: inline; width: 1.1em; height: 1.1em; margin-inline: .025em; vertical-align: -.19em; object-fit: contain; }      /* (an image and its word never part: they're one .story__word) */
+/* the images: each springs up as the light gets to it (deck.js). Then, one after another, each does one small thing of its own, and rests */
+@media (prefers-reduced-motion: no-preference) {
+  .story img { --ease: cubic-bezier(.45, 0, .25, 1); } .story img.is-in { animation: 7.2s var(--ease) var(--wait, 0s) infinite backwards; }
+  .story img[src*="design"] { animation-name: tile-click; --wait: .6s; } .story img[src*="coin"] { animation-name: tile-rock; --wait: 1.7s; } .story img[src*="wealth"] { animation-name: tile-rise; --wait: 2.8s; }
+  .story img[src*="payments"] { animation-name: tile-hop; --wait: 3.9s; } .story img[src*="bag"] { animation-name: tile-swing; transform-origin: 50% 8%; --wait: 5s; } .story img[src*="glasses"] { animation-name: tile-peek; --wait: 6.1s; }
+}
+@keyframes tile-click { 0%, 100% { scale: 1; } 4% { scale: .84; } 9% { scale: 1.06; } 14% { scale: 1; } }
+@keyframes tile-rock { 0%, 24%, 100% { rotate: 0deg; } 5% { rotate: -14deg; } 11% { rotate: 10deg; } 17% { rotate: -5deg; } }
+@keyframes tile-rise { 0%, 22%, 100% { translate: 0 0; rotate: 0deg; } 8% { translate: 4% -14%; rotate: -5deg; } 15% { translate: 0 2%; rotate: 0deg; } }
+@keyframes tile-hop { 0%, 6%, 12%, 100% { translate: 0 0; } 3% { translate: 0 -13%; } 9% { translate: 0 -6%; } }
+@keyframes tile-swing { 0%, 28%, 100% { rotate: 0deg; } 5% { rotate: 7deg; } 12% { rotate: -6deg; } 18% { rotate: 3deg; } 23% { rotate: -1deg; } }
+@keyframes tile-peek { 0%, 24%, 100% { rotate: 0deg; translate: 0 0; } 6%, 14% { rotate: -9deg; translate: 0 -5%; } }
 
 /* the cards are frosted glass: the sky shows through, blurred, with light along the rim */
 .card__front, .card__back {

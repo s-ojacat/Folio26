@@ -46,19 +46,14 @@ const px = (v) => v.toFixed(2);
 export function deck({ reduce, fine, seek }) {
   const sec = document.querySelector('.ride'), hero = sec.querySelector('.hero'), box = sec.querySelector('.deck'), head = sec.querySelector('.deck__head'), end = sec.querySelector('.foot');
   const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), letters = [], egg = hero.querySelector('.stage__egg'), field = sec.querySelector('.field'), land = field.querySelector('.field__land');
-  const marks = []; let puffy = null;
-  {   // each letter on its own, kept together in words; screen readers get the sentence. A company (<b>) also gets
-      // its puffy icon in front of it (puffs.js)
-    const say = text.textContent, all = document.createElement('span'), span = (cls, t) => { const e = document.createElement('span'); if (cls) e.className = cls; if (t) e.textContent = t; return e; };
+  const marks = [], tiles = []; let long = 0, begun = false;
+  {   // each letter on its own; screen readers get the sentence. An image and the word it belongs to (<span>) come in together, as one.
+      // The cards come out of three of the images (data-card)
+    const say = text.textContent.replace(/\s+/g, ' '), all = document.createElement('span'), span = (cls, t) => { const e = document.createElement('span'); if (cls) e.className = cls; if (t) e.textContent = t; return e; };
     all.setAttribute('aria-hidden', 'true');
-    let word = null;
-    const put = (t, into) => { for (const ch of t) { const s = span('', ch); into.append(s); letters.push({ s, o: -1 }); } };
-    text.childNodes.forEach((n) => {
-      if (n.nodeName === 'B') {
-        const from = letters.length, puff = document.createElement('canvas'); puff.className = 'story__puff'; word = span('story__word'); word.append(puff);
-        n.textContent.split(/( )/).forEach((t) => (t === ' ' ? word.append('\u00a0') : put(t, word))); all.append(word); marks.push({ puff, from, on: -1 }); return;
-      }
-      n.textContent.split(/( )/).forEach((t) => { if (t === ' ') { all.append(' '); word = null; } else if (t) { if (!word) all.append(word = span('story__word')); put(t, word); } });
+    [...text.childNodes].forEach((n) => {
+      if (n.nodeName === 'SPAN') { const size = n.textContent.trim().length; n.className = 'story__word'; letters.push({ s: n, at: long + size / 2, o: -1 }); long += size; const el = n.querySelector('img'); tiles.push({ el, at: long - size / 2, on: -1 }); if ('card' in n.dataset) marks.push(el); all.append(n); return; }
+      for (const t of n.textContent.split(/( )/)) { if (t === ' ') all.append(' '); else if (t) { const word = span('story__word'); for (const ch of t) { const s = span('', ch); word.append(s); letters.push({ s, at: long++, o: -1 }); } all.append(word); } }
     });
     text.replaceChildren(span('sr-only', say), all);
   }
@@ -66,17 +61,14 @@ export function deck({ reduce, fine, seek }) {
     i, late: BORN[i], deep: all.length - 1 - BORN[i], el, turn: el.querySelector('.card__turn'), words: el.querySelector('.card__words'), phone: el.querySelector('.card__phone'),
     hasCase: !!el.dataset.case, ph: 1,
   }));
-  // the three icons in the sentence
-  // (after the climb, so making them doesn't make it stutter)
-  const makePuffs = () => import('../v8/puffs.js').then(({ puffs }) => { puffy = puffs(marks.map((m) => m.puff), { one: true }); marks.forEach((m, i) => puffy.draw(i, 0, { x: 0, y: 0 })); }).catch(() => marks.forEach((m) => m.puff.remove()));
   const view = caseView({ reduce, aside: '.card, .deck__head, .alt, .story, .talk',
     reach: (el) => { if (row.run) seek(pOf(stop(cards.findIndex((c) => c.el === el) * step())), { immediate: true, force: true }); } });      // (the row runs sideways: bring that card in, for when it's closed)
 
-  // the middle of each icon, with the text at rest: where the cards come out
+  // the middle of each of the three images, with the text at rest: where the cards come out
   let from = null;
   function sources() {
     const a = sec.getBoundingClientRect(), lift = TEXT(P) * H;
-    from = marks.map(({ puff }) => { const r = puff.getBoundingClientRect(); return { x: r.left + r.width / 2 - a.left, y: r.top + r.height / 2 - a.top - lift }; });
+    from = marks.map((m) => { const r = m.getBoundingClientRect(); return { x: r.left + r.width / 2 - a.left, y: r.top + r.height / 2 - a.top - lift }; });
   }
   // how far along things are, 0–1 (deal: 0–DEALT): each card leaving its icon, the pile fanning, the row being dealt.
   // They follow the scroll, a touch behind it, which takes the steps out of a mouse wheel
@@ -155,7 +147,7 @@ export function deck({ reduce, fine, seek }) {
 
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
   if (fine && !reduce) addEventListener('pointermove', (e) => { ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; });
-  let on = false, last = 0, clock = 20, speed = 0, p0 = 0, beat = 0;
+  let on = false, last = 0, clock = 20, speed = 0, p0 = 0;
   function tick(t) {
     if (!on) return;
     requestAnimationFrame(tick);
@@ -163,22 +155,21 @@ export function deck({ reduce, fine, seek }) {
     const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t; if (!reduce) clock += dt;
     ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
     speed = mix(speed, clamp(Math.abs(P - p0) / dt * 3.2), .06); p0 = P;
-    const s = S(); beat ^= 1; advance(dt, s);      // once the cards are out, half the icons are redrawn each frame
+    const s = S(); advance(dt, s);
 
     const ty = TEXT(P);
     blue.style.opacity = TINT(P).toFixed(3);
     const reading = ty < .79 && (reduce ? s < DEAL : play.deal < .5) && s < DROP; text.style.visibility = reading ? 'visible' : 'hidden';
     if (reading) {
       text.style.transform = `translateY(calc(-50% + ${px(ty * H)}px))`;
-      const head = clamp((P - LIT[0]) / (LIT[1] - LIT[0])) * (letters.length + 12);
-      letters.forEach((l, i) => { const o = +mix(.16, 1, clamp((head - i) / 12)).toFixed(2); if (o !== l.o) l.s.style.opacity = l.o = o; });
-      marks.forEach((m, i) => {      // the icon springs up as the light gets to it
-        const k = clamp((head - m.from + 2) / 13), on = +(1 + 2.6 * (k - 1) ** 3 + 1.6 * (k - 1) ** 2).toFixed(3);
-        if (on !== m.on) { m.on = on; m.puff.style.transform = `scale(${mix(.62, 1, on).toFixed(3)}) rotate(${((1 - on) * -14).toFixed(1)}deg)`; m.puff.style.opacity = mix(.14, 1, clamp(k * 1.8)).toFixed(3); }
-        if (reduce ? m.lit !== on : play.deal === 0 && i % 2 === beat && (on > .02 || !m.lit)) { m.lit = reduce ? on : !!puffy; puffy?.draw(i, clock, ptr); }
+      const head = clamp((P - LIT[0]) / (LIT[1] - LIT[0])) * (long + 12);
+      letters.forEach((l) => { const o = reduce ? 1 : +mix(.16, 1, clamp((head - l.at) / 12)).toFixed(2); if (o !== l.o) l.s.style.opacity = l.o = o; });
+      if (!reduce) tiles.forEach((m) => {      // an image springs up as the light gets to it
+        const k = clamp((head - m.at + 2) / 13), on = +(1 + 2.6 * (k - 1) ** 3 + 1.6 * (k - 1) ** 2).toFixed(3);
+        if (on !== m.on) { m.on = on; m.el.style.transform = on === 1 ? '' : `scale(${mix(.62, 1, on).toFixed(3)}) rotate(${((1 - on) * -14).toFixed(1)}deg)`; m.el.classList.toggle('is-in', k === 1); }
       });
     }
-    // the words step back while the cards are out; the icons stay bright
+    // the words step back while the cards are out; the images stay bright
     const dim = +(1 - .62 * (reduce ? 0 : smooth(clamp(play.out[0] / .6)))).toFixed(3); if (dim !== text.dim) { text.dim = dim; text.style.color = `rgba(255, 255, 255, ${dim})`; }
     text.style.opacity = ((1 - (reduce ? smooth(span(s, DEAL - .4, DEAL)) : smooth(clamp(play.deal / .5)))) * (1 - smooth(span(s, DEAL + .4, DROP)))).toFixed(3);      // (gone by the end, however fast you got there)
 
@@ -199,7 +190,7 @@ export function deck({ reduce, fine, seek }) {
         if (u !== c.u) {
           c.u = u; c.turn.style.opacity = u > 0 && (!under || u === 1) ? 1 : 0;
           // the icon swells as it lets go, then settles
-          if (marks[i]) marks[i].puff.style.scale = (1 + (u < .4 ? .3 * Math.sin(Math.PI * u / .4) : -.05 * Math.sin(Math.PI * (u - .4) / .6))).toFixed(3);
+          if (marks[i]) marks[i].style.scale = (1 + (u < .4 ? .3 * Math.sin(Math.PI * u / .4) : -.05 * Math.sin(Math.PI * (u - .4) / .6))).toFixed(3);
         }
         // then all of them slide apart into the row at once, straightening and growing on the way, leaning a little into the move
         x = mix(x, row.x + i * (row.w + row.gap) - row.pan * row.run, out); y = mix(y, row.y, out);
@@ -298,7 +289,7 @@ export function deck({ reduce, fine, seek }) {
     if (ready && flown < 1) flown = Math.min(1, flown + dt * (s > .01 ? 2.4 : 1) / FLY_IN);
     haste = s > .01 ? 2.4 : 1; if (!named && inkName && said >= SIGN) { named = .5; inkName.write({ pace: () => haste, hear: (n) => writes(n, haste) }).then(() => { named = 1; }); }
     if (flown > .2 && said < 1) said = hello === false ? 1 : hello ? Math.min(1, said + dt * (s > .01 ? 2.4 : 1) / HEY) : 0;      // the greeting gathers while he's still on his way
-    if (flown === 1 && named === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); if (!reduce) pen([ask]).then((ink) => { inkAsk = ink; ask.classList.remove('is-blank'); }).catch(plain([ask])); hey(end.querySelector('.ground__title canvas'), TALK, brushes).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); listen(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
+    if (flown === 1 && named === 1 && !begun) { begun = true; if (!reduce) pen([ask]).then((ink) => { inkAsk = ink; ask.classList.remove('is-blank'); }).catch(plain([ask])); hey(end.querySelector('.ground__title canvas'), TALK, brushes).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); listen(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
     const fell = span(s, DROP, SCREENS), feet = FEET(P) * (1 - fell);
 
     // the line
