@@ -237,7 +237,7 @@ export function deck({ reduce, fine, seek }) {
   // put the pointer on her and she feels for her balance, and the egg gives a little that way; press, and she jumps: a crouch, up off the egg and down again in one even curve, while it dips under her and rocks back.
   // For that she's cut off the egg: the egg alone, her shadow on it, and her in the air (hop-*.webp, fetched once there's a reason to)
   const CROUCH = .26, AIR = .74, HIGH = 168, SINK = HOLD[0] + HOLD[1] + HOLD[2], give = { y: 0, vy: 0, r: 0, vr: 0, lean: 0 }; let hopping = -1, apart = null, landed = false;
-  const cutouts = () => (apart ||= Promise.all(['egg', 'shade', 'up', 'top'].map(async (n) => { const m = new Image(); m.alt = ''; m.src = `assets/hop-${n}.webp`; await m.decode(); return m; })).then((all) => { all[1].style.transformOrigin = '45% 77%'; frame.before(...all); apart.all = all; }).catch((e) => { console.warn('V12: she can’t jump', e); apart = null; }));
+  const cutouts = () => (apart ||= Promise.all(['egg', 'shade', 'up', 'top'].map(async (n) => { const m = new Image(); m.alt = ''; m.src = `assets/hop-${n}.webp?v=2`;      /* (v: a new address when the pictures change. Browsers keep the old ones for a day) */ await m.decode(); return m; })).then((all) => { all[1].style.transformOrigin = '45% 77%'; frame.before(...all); apart.all = all; }).catch((e) => { console.warn('V12: she can’t jump', e); apart = null; }));
   if (!reduce) {
     const her = Object.assign(document.createElement('button'), { type: 'button', className: 'stage__hop' }); her.setAttribute('aria-label', 'Jump'); egg.append(her);
     her.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; cutouts(); if (!surf && hopping < 0) surf = HOLD[0]; });
