@@ -15,7 +15,7 @@ import { clouds } from './clouds.js';
 import { hey, TALK } from './hey.js';
 import { glass } from './glass.js';
 import { KINDS } from './cards.js';
-import { meow, tap, forms, hop, listen, purring } from './sound.js';
+import { meow, tap, forms, hop, listen, purring, brushes } from './sound.js';
 import { hand } from './hand.js';
 import { bubble } from './bubble.js';
 
@@ -294,7 +294,7 @@ export function deck({ reduce, fine, seek }) {
     if (ready && !land.early) { land.early = true; import('./field.js').catch(() => {}); }      // the hills' code comes down while he flies in, so they and Pabo are up sooner
     if (ready && flown < 1) flown = Math.min(1, flown + dt * (s > .01 ? 2.4 : 1) / FLY_IN);
     if (flown > .2 && said < 1) said = hello === false ? 1 : hello ? Math.min(1, said + dt * (s > .01 ? 2.4 : 1) / HEY) : 0;      // the greeting gathers while he's still on his way
-    if (flown === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); hey(end.querySelector('.ground__title canvas'), TALK).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); listen(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
+    if (flown === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); hey(end.querySelector('.ground__title canvas'), TALK, brushes).then((b) => { bye = b; b.resize(); end.classList.add('is-cloud'); }).catch((e) => console.warn('V12: plain title', e)); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); listen(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce || s > .01 ? 0 : 700); }
     const fell = span(s, DROP, SCREENS), feet = FEET(P) * (1 - fell);
 
     // the line
@@ -358,7 +358,7 @@ export function deck({ reduce, fine, seek }) {
   const lift = () => { delete document.documentElement.dataset.wait;
     const t0 = performance.now(); let was = t0, calm = 0;
     const look = (t) => { calm = t - was < 24 ? calm + 1 : 0; was = t; if (calm > 5 || t - t0 > 700) ready = true; else requestAnimationFrame(look); }; requestAnimationFrame(look); };
-  Promise.all([poses[0].decode().catch(() => {}), hey(part('.stage__hey')).then((h) => { hello = h; }).catch((e) => { hello = false; console.warn('V12: no greeting', e); }), running(sec).then((a) => { air = a; layout(); }).catch((e) => console.warn('V12: no clouds', e))]).then(() => { last = 0; requestAnimationFrame(() => requestAnimationFrame(lift)); });
+  Promise.all([poses[0].decode().catch(() => {}), hey(part('.stage__hey'), undefined, brushes).then((h) => { hello = h; }).catch((e) => { hello = false; console.warn('V12: no greeting', e); }), running(sec).then((a) => { air = a; layout(); }).catch((e) => console.warn('V12: no clouds', e))]).then(() => { last = 0; requestAnimationFrame(() => requestAnimationFrame(lift)); });
   return { progress(p) { P = p; } };
 }
 

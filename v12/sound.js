@@ -106,6 +106,18 @@ export function burst(R, id, sides, at = R.ctx.currentTime + .005) {
 // and they go back in
 export function gather({ ctx, air }, at = ctx.currentTime + .005) { const o = ctx.createOscillator(), g = gain(ctx, 0, filter(ctx, 'lowpass', 1800, .3, air)); o.frequency.setValueAtTime(hz(72), at); o.frequency.exponentialRampToValueAtTime(hz(60), at + .11); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.026, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + .18); o.connect(g); o.start(at); o.stop(at + .2); }
 
+// a hand going through the cloud letters: soft air, folding round it. Mostly low and round, a little breath over it, and never quite even; it comes up slowly, goes on for a moment after the hand has gone, and is heard from where the hand is
+let puff = null;
+export function through(R, v, side = 0, t = R.ctx.currentTime) {
+  const { ctx } = R; if (puff?.ctx !== ctx) {
+    const s = ctx.createBufferSource(), pan = ctx.createStereoPanner(), all = gain(ctx, 0, pan), uneven = gain(ctx, .8, all), body = filter(ctx, 'lowpass', 260, .5, gain(ctx, 1, uneven)), breath = filter(ctx, 'bandpass', 1100, .5, gain(ctx, .10, uneven)); pan.connect(R.air);
+    s.buffer = noise(ctx, 5); s.loop = true; s.connect(filter(ctx, 'highpass', 90, .4, body)); s.connect(breath);
+    for (const [f, d] of [[2.3, .16], [3.7, .11]]) { const o = ctx.createOscillator(); o.frequency.value = f; o.connect(gain(ctx, d, uneven.gain)); o.start(t); }      // (the billows it goes through)
+    s.start(t); puff = { ctx, g: all.gain, f: body.frequency, b: breath.frequency, p: pan.pan };
+  }
+  const { g, f, b, p } = puff; for (const a of [g, f, b, p]) a.cancelScheduledValues(t); g.setTargetAtTime(.018 + .046 * v ** .8, t, .14); g.setTargetAtTime(0, t + .09, .30); f.setTargetAtTime(240 + 420 * v, t, .12); f.setTargetAtTime(200, t + .09, .35); b.setTargetAtTime(900 + 700 * v, t, .15); p.setTargetAtTime(side * .5, t, .1);
+}
+
 // she jumps on her egg: a soft push that goes up, and a low, round landing on something that gives
 export function spring({ ctx, air }, what, at = ctx.currentTime + .005) {
   const soft = filter(ctx, 'lowpass', 900, .3, air), note = (a, b, bend, v, rise, d) => { const o = ctx.createOscillator(), g = gain(ctx, 0, soft); o.frequency.setValueAtTime(a, at); o.frequency.exponentialRampToValueAtTime(b, at + bend); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + rise); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); o.start(at); o.stop(at + d + .02); };
@@ -125,6 +137,7 @@ export const playing = () => on;
 // a card forms (see form), and a card's been clicked and its case study is opening
 export const forms = (what, i) => { if (on && R) form(R, what, i); };
 export const hop = (what) => { if (on && R) spring(R, what); };
+export const brushes = (v, side) => { if (on && R) through(R, v, side); };
 export const tap = () => { if (on && R) knock(R); };
 
 // "CLICK FOR", or "TAP FOR", in the same small pixels as the button's own word: it stands in front of it until there's sound. Each letter is seven rows, five dots across
