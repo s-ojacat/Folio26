@@ -81,7 +81,7 @@ export function brush(R, i = 0, at = R.ctx.currentTime + .005) {
   const { ctx, air } = R, f = hz(STEPS[i % 5]), soft = filter(ctx, 'lowpass', 3600, .3, air); under(R, at, .12);
   for (const [m, v, d] of [[1, .050, .24], [2, .016, .12], [4, .006, .04]]) { const o = ctx.createOscillator(), g = gain(ctx, 0, soft); o.frequency.value = f * m; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .006); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); o.start(at); o.stop(at + d + .02); }
 }
-// over the buttons on the ground it's a drop falling into water: a small, low 'plip', and the round bubble that closes up behind it, its pitch bending up as it does; then a smaller one after it. Each button's a little higher than the one before
+// over the glass buttons, in the sky and on the ground, it's a drop falling into water: a small, low 'plip', and the round bubble that closes up behind it, its pitch bending up as it does; then a smaller one after it. Each button's a little higher than the one before
 const WATER = [55, 57, 60, 62, 64];
 export function drop(R, i = 0, at = R.ctx.currentTime + .005) {
   const { ctx } = R, f = hz(WATER[i % 5]) * (.98 + Math.random() * .04), wet = filter(ctx, 'lowpass', 1500, 1.1, gain(ctx, 1, R.air)); under(R, at, .22, .68);
@@ -154,7 +154,7 @@ if (button && (window.AudioContext || window.webkitAudioContext)) {
     const it = e.pointerType === 'mouse' && e.target.closest?.(':is(a, button).glass, .deck.is-ready .card'); if (it === over) return; const left = over; over = it;
     if (!it && left && on && R && left.querySelector('.card__out')) gather(R); if (!it || !on || !R || performance.now() - last < 90) return;
     last = performance.now(); const things = [...it.querySelectorAll('.card__out i')]; if (things.length) { burst(R, it.dataset.case, things.map((n) => parseFloat(getComputedStyle(n).getPropertyValue('--x')) / 65)); return; }
-    const row = it.closest('ul, nav, .deck, .dock') || it.parentElement; (it.closest('.ground') ? drop : brush)(R, Math.max(0, [...row.querySelectorAll('.glass, .card')].indexOf(it)));
+    const row = it.closest('ul, nav, .deck, .dock') || it.parentElement; (it.closest('.ground, .talks') ? drop : brush)(R, Math.max(0, [...row.querySelectorAll('.glass, .card')].indexOf(it)));
   }, { passive: true });
   // one gust, for what moves without a scroll: a case study's card flying up to us, and back
   const gust = (size, down, s = .32) => { if (!on || !blow) return; fly(size, down); clearTimeout(calm); calm = setTimeout(() => fly(0, down), s * 1000); };
