@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>The cursor's pictures</title>
+<!-- Draws the blue arrow and the blue pointing hand (v13/hand.js) as pictures, for the browser to use as its cursor.
+     python3 tools/cursor.py, then open http://127.0.0.1:5202/tools/cursor.html : it saves them in v13/assets/cursor -->
+<style>body { margin: 0; font: 13px Helvetica; } div { display: flex; gap: 50px; padding: 26px 40px; align-items: center; } .big img { width: 336px; }</style>
+<script type="module">
+import { painter, LOOKS, ACROSS, MIDDLE } from '../v13/hand.js';
+const N = 56, BIG = 1344;
+// what it is, where its tip is (in its own space, and in the picture), how it leans, how it's turned, and how many dots one of its units is
+const KINDS = { arrow: { at: [-.72, 1.085], hot: [6, 6], lean: 0, yaw: .16, pitch: .10, k: 23 }, hand: { at: [LOOKS.point.at[0], LOOKS.point.at[1] + .03], hot: [11, 6], lean: -24, yaw: .22, pitch: .06, k: 25.5 } };
+const row = (bg, cls = '') => { const d = document.createElement('div'); d.style.background = bg; d.className = cls; document.body.append(d); return d; }, made = {};
+for (const [name, c] of Object.entries(KINDS)) {
+  const src = document.createElement('canvas'), pose = name === 'hand' ? LOOKS.point : LOOKS.open; painter(src, BIG, name === 'arrow')([...pose.f.flat(), ...pose.at], c.yaw, c.pitch, c.lean * Math.PI / 180);
+  for (const [end, grow] of [['', 1], ['-press', .9]]) for (const [at, n] of [['', 1], ['@2x', 2], ['-look', 6]]) {
+    // drawn much too big, and brought down by halves, so it's as fine as it can be at this size
+    const draw = (m) => { const o = document.createElement('canvas'); o.width = o.height = N * m; const g = o.getContext('2d'), one = BIG / ACROSS, s = c.k * m * grow / one; g.imageSmoothingQuality = 'high'; g.translate(c.hot[0] * m, c.hot[1] * m); g.rotate(c.lean * Math.PI / 180); g.scale(s, s); g.drawImage(src, -(BIG / 2 + c.at[0] * one), -(BIG / 2 - (c.at[1] - MIDDLE) * one)); return o; };
+    let m = n; while (m < 16) m *= 2; let o = draw(m); while (m > n) { m /= 2; const h = document.createElement('canvas'); h.width = h.height = N * m; const g = h.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o, 0, 0, N * m, N * m); o = h; }
+    const key = `blue-${name}${end}${at}`, blob = await new Promise((r) => o.toBlob(r)); made[key] = URL.createObjectURL(blob);
+    const px = o.getContext('2d').getImageData(0, 0, o.width, o.height).data; let cut = 0; for (let i = 0; i < o.width; i++) for (const q of [i, (o.width - 1) * o.width + i, i * o.width, i * o.width + o.width - 1]) cut = Math.max(cut, px[q * 4 + 3]); if (cut) console.warn(key, 'touches the edge of its picture', cut);
+    if (at !== '-look' && location.port === '5202') await fetch(`/save/${key}.png`, { method: 'PUT', body: blob });
+  }
+}
+const big = row('linear-gradient(90deg, #5b93dc 50%, #6f8f35 50%)', 'big'); for (const k of ['blue-arrow-look', 'blue-hand-look']) big.append(Object.assign(new Image(), { src: made[k] }));
+for (const bg of ['#4f86dd', '#a9cdf2', '#6f8f35', '#fff', '#16181d']) { const r = row(bg); for (const k of ['blue-arrow', 'blue-hand', 'blue-arrow-press', 'blue-hand-press']) r.append(Object.assign(new Image(), { src: made[k + '@2x'], width: N })); }
+document.title = 'done';
+</script>
