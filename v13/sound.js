@@ -112,6 +112,13 @@ export function ink(R, letters, pace = 1, at = R.ctx.currentTime + .005) {
   const b = ctx.createBufferSource(), g = gain(ctx, 0, air), p = filter(ctx, 'bandpass', 900, .7, g); b.buffer = grit; b.loop = true; b.connect(p); p.frequency.setValueAtTime(900, at); p.frequency.exponentialRampToValueAtTime(2300, at + long); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.020, at + .12); g.gain.setTargetAtTime(0, at + long * .6, long * .16); b.start(at); b.stop(at + long * 1.6);
 }
 
+// the pointer brushing through the cloud letters: the same paper rustle as the writing, for as long as it's moving over them; the faster, the fuller and brighter. By itself it dies away
+let leaves = null;
+export function rustle(R, v, t = R.ctx.currentTime) {
+  const { ctx } = R; if (leaves?.ctx !== ctx) { const s = ctx.createBufferSource(), g = gain(ctx, 0, R.air), p = filter(ctx, 'bandpass', 900, .7, g); s.buffer = noise(ctx, 3); s.loop = true; s.connect(p); s.start(t); leaves = { ctx, g: g.gain, f: p.frequency }; }
+  const { g, f } = leaves; g.cancelScheduledValues(t); g.setTargetAtTime(.008 + .030 * v ** .7, t, .05); g.setTargetAtTime(0, t + .07, .11); f.cancelScheduledValues(t); f.setTargetAtTime(850 + 1300 * v, t, .07);
+}
+
 // she jumps on her egg: a soft push that goes up, and a low, round landing on something that gives
 export function spring({ ctx, air }, what, at = ctx.currentTime + .005) {
   const soft = filter(ctx, 'lowpass', 900, .3, air), note = (a, b, bend, v, rise, d) => { const o = ctx.createOscillator(), g = gain(ctx, 0, soft); o.frequency.setValueAtTime(a, at); o.frequency.exponentialRampToValueAtTime(b, at + bend); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + rise); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); o.start(at); o.stop(at + d + .02); };
@@ -132,6 +139,7 @@ export const playing = () => on;
 export const forms = (what, i) => { if (on && R) form(R, what, i); };
 export const hop = (what) => { if (on && R) spring(R, what); };
 export const writes = (letters, pace) => { if (on && R) ink(R, letters, pace); };
+export const brushes = (v) => { if (on && R) rustle(R, v); };
 export const tap = () => { if (on && R) knock(R); };
 
 // "CLICK FOR", or "TAP FOR", in the same small pixels as the button's own word: it stands in front of it until there's sound. Each letter is seven rows, five dots across

@@ -39,7 +39,7 @@ function map({ W, H, wide: WIDE, letters }) {
 }
 
 // the liquid the pointer stirs, as in ../hero.js, only gentler: a coarse grid of how fast it's going at every point, in the words' own px a second, y down. It carries itself along, keeps its volume (so it curls), and dies away
-const CELLS = 120, WIDE = 44, GRIP = .28, FADES = 3, SHIFT = .12, MOST = 36;      // (WIDE: how wide the pointer stirs. GRIP: how much of its speed it gives. SHIFT: how far the cloud goes for that, and MOST it can, in px)
+const CELLS = 120, WIDE = 44, GRIP = .28, FADES = 3, SHIFT = .08, MOST = 24;      // (WIDE: how wide the pointer stirs. GRIP: how much of its speed it gives. SHIFT: how far the cloud goes for that, and MOST it can, in px)
 function flow(W, H) {
   const n = CELLS, m = Math.round(CELLS * H / W), cell = W / n, N = n * m, px = new Uint8Array(N * 4).fill(128), grid = () => new Float32Array(N); let u = grid(), v = grid(), a = grid(), b = grid(), p = grid(), q = grid(), moving = false; const div = grid();
   const each = (f) => { for (let y = 0; y < m; y++) { const up = y ? -n : 0, dn = y < m - 1 ? n : 0; for (let x = 0; x < n; x++) { const i = y * n + x; f(i, x ? i - 1 : i, x < n - 1 ? i + 1 : i, i + up, i + dn, x, y); } } };
@@ -93,7 +93,8 @@ const frag = ({ W, H, alive }, N) => `
     float o = max(a, mist)*smoothstep(0., .12, k); gl_FragColor = vec4(mix(vec3(1.), c, a)*o, o);
   }`;
 
-export async function hey(canvas, text = HEY) {
+// (rustle(how hard, 0 to 1) is called for every frame in which the pointer's brushing over the letters)
+export async function hey(canvas, text = HEY, rustle) {
   const MAP = map(text), { W, H, alive, calm = 1 } = text;      // (calm: how much the letters float)
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) throw new Error('no webgl');
   const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -107,16 +108,17 @@ export async function hey(canvas, text = HEY) {
   for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.uniform1i(at('M'), 0); gl.uniform1i(at('F'), 1);
   // where the mouse has been since the last frame; only while the words are being drawn
   let drawn = -1e3, from = null, to = null; if (!still) addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || performance.now() - drawn > 120) { from = to = null; return; } to = [e.clientX, e.clientY]; from ||= to; }, { passive: true });
-  const stir = () => {
+  const stir = (k) => {
     const now = performance.now(), dt = Math.min(.25, Math.max(1 / 120, (now - drawn) / 1000)); drawn = now;
-    if (to && (to[0] !== from[0] || to[1] !== from[1])) { const b = canvas.getBoundingClientRect(), z = W / b.width, [x0, y0, x1, y1] = [(from[0] - b.left) * z, (from[1] - b.top) * z, (to[0] - b.left) * z, (to[1] - b.top) * z]; water.stir(x0, y0, x1, y1, (x1 - x0) / dt, (y1 - y0) / dt); from = to; }
+    if (to && (to[0] !== from[0] || to[1] !== from[1])) { const b = canvas.getBoundingClientRect(), z = W / b.width, [x0, y0, x1, y1] = [(from[0] - b.left) * z, (from[1] - b.top) * z, (to[0] - b.left) * z, (to[1] - b.top) * z]; water.stir(x0, y0, x1, y1, (x1 - x0) / dt, (y1 - y0) / dt); from = to;
+      const i = Math.floor(x1 / HALF), j = Math.floor(y1 / HALF); if (rustle && k > .5 && i >= 0 && j >= 0 && i < w && j < h && px[j * w + i] > 105) rustle(Math.min(1, Math.hypot(x1 - x0, y1 - y0) / dt / 2200)); }
     if (water.step(Math.min(dt, 1 / 30))) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, water.n, water.m, gl.RGBA, gl.UNSIGNED_BYTE, water.px);
   };
   return {
     // (it's drawn at the size it's seen, up to one and a half times)
     resize() { const wide = canvas.getBoundingClientRect().width * Math.min(devicePixelRatio, 1.5); canvas.width = Math.round(Math.min(1600, Math.max(320, wide))); canvas.height = Math.round(canvas.width * H / W); gl.viewport(0, 0, canvas.width, canvas.height); },
     draw(k, clock, ptr) {
-      if (!still) stir();
+      if (!still) stir(k);
       if (alive) { mid.forEach((_, i) => { const a = i * 2.4; sway[i * 3] = Math.sin(clock * .53 + a * 1.7) * 6 * calm; sway[i * 3 + 1] = (Math.sin(clock * (.8 + i % 3 * .13) + a) * 10 + Math.sin(clock * 1.7 + a * 2) * 2) * calm; sway[i * 3 + 2] = Math.sin(clock * (.62 + i % 2 * .17) + a * 1.3) * .035 * calm; }); gl.uniform3fv(uL, sway); }
       gl.uniform1f(uT, alive ? clock * 2.2 : clock); gl.uniform1f(uk, k); gl.uniform2f(ul, ptr.x, ptr.y); gl.drawArrays(gl.TRIANGLES, 0, 3); },
   };
