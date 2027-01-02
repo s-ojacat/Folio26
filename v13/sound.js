@@ -81,6 +81,13 @@ export function brush(R, i = 0, at = R.ctx.currentTime + .005) {
   const { ctx, air } = R, f = hz(STEPS[i % 5]), soft = filter(ctx, 'lowpass', 3600, .3, air); under(R, at, .12);
   for (const [m, v, d] of [[1, .050, .24], [2, .016, .12], [4, .006, .04]]) { const o = ctx.createOscillator(), g = gain(ctx, 0, soft); o.frequency.value = f * m; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .006); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); o.start(at); o.stop(at + d + .02); }
 }
+// over the buttons on the ground it's a drop falling into water: a small, low 'plip', and the round bubble that closes up behind it, its pitch bending up as it does; then a smaller one after it. Each button's a little higher than the one before
+const WATER = [55, 57, 60, 62, 64];
+export function drop(R, i = 0, at = R.ctx.currentTime + .005) {
+  const { ctx } = R, f = hz(WATER[i % 5]) * (.98 + Math.random() * .04), wet = filter(ctx, 'lowpass', 1500, 1.1, gain(ctx, 1, R.air)); under(R, at, .22, .68);
+  const bubble = (t, a, b, bend, v, d) => { const o = ctx.createOscillator(), g = gain(ctx, 0, wet); o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + bend); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); o.start(t); o.stop(t + d + .02); };
+  bubble(at, f * 1.7, f * .8, .028, .034, .05); bubble(at + .024, f * .85, f * 2.1, .075, .125, .32); bubble(at + .125, f * 1.5, f * 3, .05, .050, .17);
+}
 // the pointer's over a card, and things come out of it: a breath of air as the phone rises, then each thing as it pops out, from its own side, a step higher every time. Coins ring, what's from the cafe knocks like a cup, the clothes rustle
 const OUT = { wealth: [79, 83, 86, 91], cafe: [67, 72, 74, 79], zee: [72, 76, 79, 84] };
 export function burst(R, id, sides, at = R.ctx.currentTime + .005) {
@@ -152,7 +159,7 @@ if (button && (window.AudioContext || window.webkitAudioContext)) {
     const it = e.pointerType === 'mouse' && e.target.closest?.(':is(a, button).glass, .deck.is-ready .card'); if (it === over) return; const left = over; over = it;
     if (!it && left && on && R && left.querySelector('.card__out')) gather(R); if (!it || !on || !R || performance.now() - last < 90) return;
     last = performance.now(); const things = [...it.querySelectorAll('.card__out i')]; if (things.length) { burst(R, it.dataset.case, things.map((n) => parseFloat(getComputedStyle(n).getPropertyValue('--x')) / 65)); return; }
-    const row = it.closest('ul, nav, .deck, .dock') || it.parentElement; brush(R, Math.max(0, [...row.querySelectorAll('.glass, .card')].indexOf(it)));
+    const row = it.closest('ul, nav, .deck, .dock') || it.parentElement; (it.closest('.ground') ? drop : brush)(R, Math.max(0, [...row.querySelectorAll('.glass, .card')].indexOf(it)));
   }, { passive: true });
   // one gust, for what moves without a scroll: a case study's card flying up to us, and back
   const gust = (size, down, s = .32) => { if (!on || !blow) return; fly(size, down); clearTimeout(calm); calm = setTimeout(() => fly(0, down), s * 1000); };
