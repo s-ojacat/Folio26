@@ -1,18 +1,17 @@
-/* V12 · the cursor, on every page: a black pointer with a white edge. It's the browser's own cursor, so it never lags behind the mouse. It grows a little over what can be clicked, and gives when it's pressed */
+/* V12 · the cursor, on every page: a plump arrow of blue glass with a fine, pale edge, over everything, buttons and links too. It's the browser's own cursor, so it never lags behind the mouse, and it gives when it's pressed. (Its pictures are made by ../tools/cursor.html, from hand.js) */
 @media (hover: hover) and (pointer: fine) {
   :root {
-    --point: url("assets/cursor/point.svg") 5 5; --link: url("assets/cursor/link.svg") 5 5; --press: url("assets/cursor/press.svg") 5 5;
+    --point: url("assets/cursor/glass-arrow.png") 6 6; --press: url("assets/cursor/glass-arrow-press.png") 6 6;
   }
   @supports (cursor: image-set(url("x.png") 1x) 5 5, auto) {
     :root {
-      --point: image-set(url("assets/cursor/point.png") 1x, url("assets/cursor/point@2x.png") 2x) 5 5; --link: image-set(url("assets/cursor/link.png") 1x, url("assets/cursor/link@2x.png") 2x) 5 5; --press: image-set(url("assets/cursor/press.png") 1x, url("assets/cursor/press@2x.png") 2x) 5 5;
+      --point: image-set(url("assets/cursor/glass-arrow.png") 1x, url("assets/cursor/glass-arrow@2x.png") 2x) 6 6; --press: image-set(url("assets/cursor/glass-arrow-press.png") 1x, url("assets/cursor/glass-arrow-press@2x.png") 2x) 6 6;
     }
   }
   *, ::before, ::after { cursor: var(--point), default !important; }
-  :is(a[href], button, [role="button"], summary, label):not(:disabled), :is(a[href], button, [role="button"], summary, label):not(:disabled) * { cursor: var(--link), pointer !important; }
   :root:active, :root:active * { cursor: var(--press), default !important; }
   :is(input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, [contenteditable="true"]) { cursor: text !important; }
-  /* no pointer at all while Pabo's note is up in its place (cursor.js), or on the ground, where it's a hand (hand.js). The #_ is there so that this wins over the rules for links and buttons above */
+  /* no pointer at all while Pabo's note is up in its place (cursor.js), or on the ground, near him, where it's a hand (hand.js). The #_ is there so that this wins over the rules for links and buttons above */
   :root:is(.has-note, .has-hand):not(#_), :root:is(.has-note, .has-hand):not(#_) :is(*, #_), :root:is(.has-note, .has-hand):not(#_) *::before, :root:is(.has-note, .has-hand):not(#_) *::after { cursor: none !important; }
 }
 /* the hand (it's all in hand.js) */
