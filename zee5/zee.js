@@ -19,7 +19,7 @@ const I = {
 // what's on sale: name, price, price before. Each is written to its photo (the photos are Saksham's picks, cut square)
 const SHOP = {
   'shop-velvet-jacket': ['Green Velvet Zardozi Jacket', '7,499', '12,999'], 'shop-teal-set': ['Teal Embroidered Jacket Set', '9,499', '15,999'], 'shop-pearl-haar': ['Emerald & Pearl Haar', '1,899', '3,499'],
-  'shop-plum-kurta': ['Plum Silk Embroidered Kurta', '4,999', '8,999'], 'shop-emerald-necklace': ['Meenakari Emerald Necklace', '2,999', '5,499'], 'shop-lace-kurta': ['Plum Lace-Up Kurta', '2,499', '4,299'],
+  'shop-plum-kurta': ['Plum Embroidered Achkan', '4,999', '8,999'], 'shop-emerald-necklace': ['Meenakari Emerald Necklace', '2,999', '5,499'], 'shop-lace-kurta': ['Plum Lace-Up Kurta', '2,499', '4,299'],
   'shop-blue-achkan': ['Royal Blue Zari Achkan', '6,999', '11,999'], 'shop-slate-jacket': ['Slate Velvet Jacket', '7,999', '13,499'], 'shop-pagdi': ['Silk Pagdi with Pearls', '1,999', '3,799'],
 };
 const item = (n, cls = '', [t, now, was] = SHOP[n]) => `<div class="za-item ${cls}">${pic(n)}<div><p><i>Ad</i>Flipkart</p><b>${t}</b><p class="za-price"><strong>₹${now}</strong><s>₹${was}</s></p><span class="za-buy">Buy now${I.out}</span></div><span class="za-heart">${I.heart}</span></div>`;
