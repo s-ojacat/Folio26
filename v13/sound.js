@@ -108,7 +108,7 @@ export function gather({ ctx, air }, at = ctx.currentTime + .005) { const o = ct
 
 // the script, as it's written: a brush over paper, for as long as it takes
 export function ink(R, letters, pace = 1, at = R.ctx.currentTime + .005) {
-  const { ctx, grit } = R, air = gain(ctx, 1.5, R.air), long = (letters * .05 + .6) / pace; under(R, at, long, .7);
+  const { ctx, grit } = R, air = gain(ctx, .75, R.air), long = (letters * .05 + .6) / pace; under(R, at, long, .4);
   const b = ctx.createBufferSource(), g = gain(ctx, 0, air), p = filter(ctx, 'bandpass', 900, .7, g); b.buffer = grit; b.loop = true; b.connect(p); p.frequency.setValueAtTime(900, at); p.frequency.exponentialRampToValueAtTime(2300, at + long); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.020, at + .12); g.gain.setTargetAtTime(0, at + long * .6, long * .16); b.start(at); b.stop(at + long * 1.6);
 }
 
