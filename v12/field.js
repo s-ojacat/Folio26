@@ -131,7 +131,8 @@ export async function hill(box, { small, reduce }) {
     where(u, v) { at.set((u - .5) * wide, foot + (1 - v) * tall, -DESK).project(cam); return [(at.x + 1) / 2 * W, (1 - at.y) / 2 * H]; },
     resize(w, h) {
       [W, H] = [w, h]; cam.aspect = U.asp.value = w / h; cam.updateProjectionMatrix(); fit(); air.setSize(Math.round(w * (w < 761 ? 1.4 : .85)), Math.round(h * (w < 761 ? 1.4 : .85))); turn = 0;
-      U.lift.value = w < 761 ? .24 : .02; cam.projectionMatrix.elements[9] = U.lift.value; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();      // on a phone the horizon sits lower, under the folders
+      U.lift.value = w < 761 ? .24 : Math.min(.36, Math.max(.06, ((h * .214 + Math.min(w * .13, h * .25) * 1.1 + 105) / h - .417) * 2));      // her head comes just under the three links, whatever the shape of the screen
+      cam.projectionMatrix.elements[9] = U.lift.value; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();      // on a phone the horizon sits lower, under the folders
       if (shape !== cam.aspect) { shape = cam.aspect; out.setRenderTarget(map); out.render(survey, cam); out.readRenderTargetPixels(map, 0, 0, 1024, 768, half); out.setRenderTarget(null); foot = land.y(0, DESK) - .05; cat.place(land); }
     },
     // high: how far we still have to come down, 1 → 0

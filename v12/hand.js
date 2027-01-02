@@ -82,7 +82,7 @@ export function hand(still) {
     caught() { if (!still) hit = 1; },
     // every frame: is it out, is it on him, and where is he ({ x, y }, and the top of his head, { tx, ty }; or nothing)? It leans and turns the way it's going
     frame(dt, out, petting, him) {
-      if (out && seen && !paint && !broken) try { paint = painter(canvas); } catch (e) { broken = true; console.warn('V13: no hand', e); }
+      if (out && seen && !paint && !broken) try { paint = painter(canvas); } catch (e) { broken = true; console.warn('V12: no hand', e); }
       close = !!him && Math.hypot(him.x - x, him.y - y) < (close ? 280 : 250);      // (a little further to lose him than to find him, so it doesn't flicker at the edge)
       const fresh = !on; show(out && seen && !broken && !over && (petting || close)); if (!on) { was = [x, y]; press = beat = side = grown = 0; return; } dt = Math.min(dt, .04);
       const to = flat(POSES[petting ? 'pet' : 'open']);

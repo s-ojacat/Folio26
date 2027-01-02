@@ -106,6 +106,12 @@ export function burst(R, id, sides, at = R.ctx.currentTime + .005) {
 // and they go back in
 export function gather({ ctx, air }, at = ctx.currentTime + .005) { const o = ctx.createOscillator(), g = gain(ctx, 0, filter(ctx, 'lowpass', 1800, .3, air)); o.frequency.setValueAtTime(hz(72), at); o.frequency.exponentialRampToValueAtTime(hz(60), at + .11); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.026, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + .18); o.connect(g); o.start(at); o.stop(at + .2); }
 
+// the script, as it's written: a brush over paper, for as long as it takes
+export function ink(R, letters, pace = 1, at = R.ctx.currentTime + .005) {
+  const { ctx, grit } = R, air = gain(ctx, .75, R.air), long = (letters * .05 + .6) / pace; under(R, at, long, .4);
+  const b = ctx.createBufferSource(), g = gain(ctx, 0, air), p = filter(ctx, 'bandpass', 900, .7, g); b.buffer = grit; b.loop = true; b.connect(p); p.frequency.setValueAtTime(900, at); p.frequency.exponentialRampToValueAtTime(2300, at + long); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.020, at + .12); g.gain.setTargetAtTime(0, at + long * .6, long * .16); b.start(at); b.stop(at + long * 1.6);
+}
+
 // a hand going through the cloud letters: soft air, folding round it. Mostly low and round, a little breath over it, and never quite even; it comes up slowly, goes on for a moment after the hand has gone, and is heard from where the hand is
 let puff = null;
 export function through(R, v, side = 0, t = R.ctx.currentTime) {
@@ -137,6 +143,7 @@ export const playing = () => on;
 // a card forms (see form), and a card's been clicked and its case study is opening
 export const forms = (what, i) => { if (on && R) form(R, what, i); };
 export const hop = (what) => { if (on && R) spring(R, what); };
+export const writes = (letters, pace) => { if (on && R) ink(R, letters, pace); };
 export const brushes = (v, side) => { if (on && R) through(R, v, side); };
 export const tap = () => { if (on && R) knock(R); };
 

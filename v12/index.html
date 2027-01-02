@@ -26,6 +26,8 @@
   <link rel="stylesheet" href="../v6/equity.css" />
   <link rel="stylesheet" href="../zepto-cafe/cafe.css" />
   <link rel="stylesheet" href="../zee5/zee.css" />
+  <link rel="preload" href="assets/ink/saksham.svg" as="image" />
+  <link rel="preload" href="assets/ink/jamwal.svg" as="image" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="cursor.css" />
   <!-- who and what this is, for search engines -->
@@ -63,14 +65,13 @@
       <div class="stage">
         <!-- "HEY THERE", in cloud: it gathers as he glides in, and then the name comes (hey.js) -->
         <canvas class="stage__hey" aria-hidden="true"></canvas>
-        <p class="stage__name stage__name--first" aria-hidden="true"><small>I’m</small> Saksham</p>
-        <p class="stage__name stage__name--last" aria-hidden="true">Jamwal</p>
+        <p class="stage__name stage__name--first" data-ink="saksham" aria-hidden="true"><img src="assets/ink/saksham.svg" width="900" height="348" alt="" draggable="false" /></p>
+        <p class="stage__name stage__name--last" data-ink="jamwal" aria-hidden="true"><img src="assets/ink/jamwal.svg" width="1152" height="348" alt="" draggable="false" /></p>
         <!-- six poses, one shown at a time, like stop motion (deck.js) -->
         <div class="stage__egg">
           <img src="assets/surf-1.webp" alt="Somebody in sunglasses, with a fluffy cat over their shoulders, surfing on a flying fried egg" width="1368" height="988" class="is-on" /><img src="assets/surf-2.webp" alt="" width="1368" height="988" /><img src="assets/surf-3.webp?v=2" alt="" width="1368" height="988" /><img src="assets/surf-4.webp?v=2" alt="" width="1368" height="988" /><img src="assets/surf-5.webp?v=2" alt="" width="1368" height="988" /><img src="assets/surf-6.webp?v=2" alt="" width="1368" height="988" />
         </div>
       </div>
-      <button type="button" class="hero__ride">You’re at 30,000 ft.<br />The work is below. <span aria-hidden="true">↓</span></button>
     </div>
       <!-- clouds that go past between the first fold and the second (deck.js) -->
       <i class="pass" aria-hidden="true"></i>
@@ -133,6 +134,7 @@
         <p class="alt__now" aria-hidden="true"><b>0 ft</b><span></span></p>
       </nav>
       <footer class="foot ground" id="contact" aria-label="Contact">
+        <p class="ground__ask" data-ink="ask"><img src="assets/ink/ask.svg" width="1910" height="546" alt="Like my work?" draggable="false" /></p>
         <h2 class="ground__title"><span>Let’s talk</span><canvas aria-hidden="true"></canvas></h2>
         <ul class="ground__links">
           <li><a class="glass" href="https://www.linkedin.com/in/sakshamjamwal27/" target="_blank" rel="noopener">LinkedIn</a></li>
