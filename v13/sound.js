@@ -106,16 +106,9 @@ export function burst(R, id, sides, at = R.ctx.currentTime + .005) {
 // and they go back in
 export function gather({ ctx, air }, at = ctx.currentTime + .005) { const o = ctx.createOscillator(), g = gain(ctx, 0, filter(ctx, 'lowpass', 1800, .3, air)); o.frequency.setValueAtTime(hz(72), at); o.frequency.exponentialRampToValueAtTime(hz(60), at + .11); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.026, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + .18); o.connect(g); o.start(at); o.stop(at + .2); }
 
-// the script, as it's written: a brush over paper, and that's all there is for the name. "Like my work?" also has a soft note for every letter, from where it is on the screen, and goes up at the end, as a question does
-const RUN = { ask: [69, 72, 74, 76, 74, 76, 74, 76, 79, 81, 86] };
-export function ink(R, what, i, of, side, cap, pace = 1, at = R.ctx.currentTime + .005) {
-  const { ctx, grit } = R, air = gain(ctx, 1.5, R.air), run = RUN[what];
-  if (run) {
-    const f = hz(run[Math.round(i / Math.max(1, of - 1) * (run.length - 1))]), pan = ctx.createStereoPanner(), soft = filter(ctx, 'lowpass', 3000, .3, pan), last = i === of - 1; pan.pan.value = Math.max(-.6, Math.min(.6, side)); pan.connect(air);
-    const note = (a, b, v, rise, d) => { const o = ctx.createOscillator(), g = gain(ctx, 0, soft); o.frequency.setValueAtTime(a, at); if (a !== b) o.frequency.exponentialRampToValueAtTime(b, at + .07); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + rise); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); o.start(at); o.stop(at + d + .02); };
-    const loud = cap ? 1.5 : .85 + Math.random() * .3; note(last ? f * .7 : f, f, .024 * loud, .008, last ? 1.1 : .5); note(f * 2, f * 2, .006 * loud, .004, .16);
-  }
-  if (i) return; const long = (of * .05 + .6) / pace; under(R, at, long, .7);
+// the script, as it's written: a brush over paper, for as long as it takes
+export function ink(R, letters, pace = 1, at = R.ctx.currentTime + .005) {
+  const { ctx, grit } = R, air = gain(ctx, 1.5, R.air), long = (letters * .05 + .6) / pace; under(R, at, long, .7);
   const b = ctx.createBufferSource(), g = gain(ctx, 0, air), p = filter(ctx, 'bandpass', 900, .7, g); b.buffer = grit; b.loop = true; b.connect(p); p.frequency.setValueAtTime(900, at); p.frequency.exponentialRampToValueAtTime(2300, at + long); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.020, at + .12); g.gain.setTargetAtTime(0, at + long * .6, long * .16); b.start(at); b.stop(at + long * 1.6);
 }
 
@@ -138,7 +131,7 @@ export const playing = () => on;
 // a card forms (see form), and a card's been clicked and its case study is opening
 export const forms = (what, i) => { if (on && R) form(R, what, i); };
 export const hop = (what) => { if (on && R) spring(R, what); };
-let nib = 0; export const writes = (what, pace, i, of, side, cap) => { if (!on || !R) return; nib = Math.max(R.ctx.currentTime + .005, i ? nib + .036 / pace : 0); ink(R, what, i, of, side, cap, pace, nib); };      // (never two letters at once, even if the page is slow for a moment)
+export const writes = (letters, pace) => { if (on && R) ink(R, letters, pace); };
 export const tap = () => { if (on && R) knock(R); };
 
 // "CLICK FOR", or "TAP FOR", in the same small pixels as the button's own word: it stands in front of it until there's sound. Each letter is seven rows, five dots across

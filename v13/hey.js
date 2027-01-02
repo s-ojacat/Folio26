@@ -38,8 +38,8 @@ function map({ W, H, wide: WIDE, letters }) {
   return { w, h, mid, cut, px: new Uint8Array(w * h).map((_, i) => Math.max(0, Math.min(255, 127.5 + (Math.sqrt(into[i]) - Math.sqrt(out[i])) * HALF / REACH * 127.5))) };
 }
 
-// the liquid the pointer stirs, as in ../hero.js: a coarse grid of how fast it's going at every point, in the words' own px a second, y down. It carries itself along, keeps its volume (so it curls), and dies away
-const CELLS = 120, WIDE = 44, GRIP = .28, FADES = 3, SHIFT = .3, MOST = 120;      // (WIDE: how wide the pointer stirs. GRIP: how much of its speed it gives. SHIFT: how far the cloud goes for that, and MOST it can, in px)
+// the liquid the pointer stirs, as in ../hero.js, only gentler: a coarse grid of how fast it's going at every point, in the words' own px a second, y down. It carries itself along, keeps its volume (so it curls), and dies away
+const CELLS = 120, WIDE = 44, GRIP = .28, FADES = 3, SHIFT = .12, MOST = 36;      // (WIDE: how wide the pointer stirs. GRIP: how much of its speed it gives. SHIFT: how far the cloud goes for that, and MOST it can, in px)
 function flow(W, H) {
   const n = CELLS, m = Math.round(CELLS * H / W), cell = W / n, N = n * m, px = new Uint8Array(N * 4).fill(128), grid = () => new Float32Array(N); let u = grid(), v = grid(), a = grid(), b = grid(), p = grid(), q = grid(), moving = false; const div = grid();
   const each = (f) => { for (let y = 0; y < m; y++) { const up = y ? -n : 0, dn = y < m - 1 ? n : 0; for (let x = 0; x < n; x++) { const i = y * n + x; f(i, x ? i - 1 : i, x < n - 1 ? i + 1 : i, i + up, i + dn, x, y); } } };
