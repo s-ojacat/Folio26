@@ -34,12 +34,12 @@ export function problem(img, A) {
       <div class="cl-slide"><div>${img(S, '')}${img(B, '')}</div></div>${piece(S, strip, 'pb-tabs')}${piece(B, strip, 'pb-tabs')}<i class="pb-foot"></i>${piece(B, [8.2, 88.25, 84.2, 7.6], 'pb-bar')}<i class="pb-dim"></i>
       <i class="cl-empty">No analytics here</i>${piece(S, TOTAL)}${piece(S, TAB)}${ROWS.map((r) => piece(B, r)).join('')}
       ${img(L2, '', 'pb-in')}<i class="pb-dim"></i>${piece(L2, LIST)}<i class="ch-tap"></i>
-      <p class="cl-chip">Bought on INDmoney</p><p class="cl-chip">Bought anywhere else</p><i class="pb-cursor"><img src="${new URL('equity/cursor.png', import.meta.url).href}" alt="" width="56" height="56" /></i></div></div></div></div></section>`;
+      <p class="cl-chip">Bought on INDmoney</p><p class="cl-chip">Bought anywhere else</p><div class="pb-cursor" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M2.2 2.2 18 7.9 10.9 10.9 7.9 18Z" /></svg><span>Saksham</span></div></div></div></div></div></section>`;
 }
 
 export function mountProblem(root, scroller, reduce) {
   const sec = root.querySelector('[data-problem]'), $ = (s) => sec.querySelector(s), $$ = (s) => [...sec.querySelectorAll(s)];
-  const say = $('.ch-say'), says = $$('.ch-say > div > div'), bars = $$('nav button'), slide = $('.cl-slide > div'), [tabs0, tabs1] = $$('.pb-tabs'), [dim, dim2] = $$('.pb-dim'), empty = $('.cl-empty'), lifts = $$('.cl-lift'), page = $('.pb-in'), tap = $('.ch-tap'), chips = $$('.cl-chip'), cursor = $('.pb-cursor');
+  const say = $('.ch-say'), says = $$('.ch-say > div > div'), bars = $$('nav button'), slide = $('.cl-slide > div'), [tabs0, tabs1] = $$('.pb-tabs'), [dim, dim2] = $$('.pb-dim'), empty = $('.cl-empty'), lifts = $$('.cl-lift'), page = $('.pb-in'), tap = $('.ch-tap'), chips = $$('.cl-chip'), cursor = $('.pb-cursor'), [arrow, name] = cursor.children;
   if (!reduce) { say.querySelectorAll('h2').forEach((h) => pieces(h, 30)); say.querySelectorAll('h2 + p').forEach((t) => pieces(t, 180)); }
 
   // everything that moves is a number here, and always sets off from what it is now. That's why nothing can jump
@@ -90,11 +90,12 @@ export function mountProblem(root, scroller, reduce) {
     page.style.clipPath = `inset(${mix(7.4, 1.6, part(k, .8, 1)).toFixed(2)}% ${side}% ${mix(85.6, 1.6, k).toFixed(2)}% ${side}% round ${mix(3.6, 12, k).toFixed(2)}cqw)`;
     if (w.go < 1) { const a = w.go, b = Math.sin(Math.PI * a) * w.bow; w.x = mix(w.fx, w.gx, a) + b * .55; w.y = mix(w.fy, w.gy, a) + b * .3; } else { w.x = w.gx; w.y = w.gy; }
     for (const e of [cursor, tap]) { e.style.left = `${w.x.toFixed(3)}%`; e.style.top = `${w.y.toFixed(3)}%`; }
-    cursor.style.opacity = w.here.toFixed(3); cursor.style.scale = (1 - .16 * w.press).toFixed(3); tap.style.opacity = w.press.toFixed(3); tap.style.scale = (1.25 - .35 * w.press).toFixed(3);
+    cursor.style.opacity = w.here.toFixed(3); arrow.style.scale = (1 - .16 * w.press).toFixed(3); name.style.transform = `translate(${(w.nx - w.x).toFixed(3)}cqw, ${((w.ny - w.y) * 2.07).toFixed(3)}cqw)`;      // (the name comes along a little behind)
+    tap.style.opacity = w.press.toFixed(3); tap.style.scale = (1.25 - .35 * w.press).toFixed(3);
     bars.forEach((b, n) => (b.firstElementChild.style.transform = `scaleX(${n < at ? 1 : n > at ? 0 : part(t - told, 0, long).toFixed(4)})`));
   }
   // straight to a problem's screen, with nobody looking
-  function set(i) { plan = []; t = 0; rest(0); turn(HOME[i], 0); Object.assign(now, { x: 62, y: 78, gx: 62, gy: 78, bow: 0 }); to('go', 1, 0); to('press', 0, 0); to('here', 0, 0); tell(i); want = i; due = null; }
+  function set(i) { plan = []; t = 0; rest(0); turn(HOME[i], 0); Object.assign(now, { x: 62, y: 78, gx: 62, gy: 78, nx: 62, ny: 78, bow: 0 }); to('go', 1, 0); to('press', 0, 0); to('here', 0, 0); tell(i); want = i; due = null; }
   // the headline first, then the phone
   function start(yes) { if (yes === open && sec.classList.contains('go') === yes) return; open = yes; sec.classList.toggle('go', yes); say.classList.toggle('in', yes); $('.gr-head').classList.toggle('on', !yes || reduce); if (!yes) { want = at = -1; plan = []; rest(260); to('here', 0, 200); says.forEach((e) => e.classList.remove('on')); } }
   // (with nothing moving: each problem's screen as it is, and the part that matters)
@@ -116,7 +117,7 @@ export function mountProblem(root, scroller, reduce) {
       }
       t += dt; for (let n = 0; n < plan.length; n++) if (plan[n] && plan[n][0] <= t) { const [, fn] = plan.splice(n--, 1)[0]; fn(); }
       moves.forEach((m, name) => { m.t += dt; const k = clamp(m.t / m.ms); now[name] = mix(m.from, m.to, m.ease(k)); if (k === 1) moves.delete(name); });
-      draw();
+      const near = 1 - Math.exp(-dt / 32); now.nx += (now.x - now.nx) * near; now.ny += (now.y - now.ny) * near; draw();
     },
   };
 }
