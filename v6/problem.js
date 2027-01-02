@@ -59,9 +59,9 @@ export function mountProblem(root, scroller, reduce) {
 
   // what there is to see at each problem. It ends with the cursor over whatever leads to the next one, so the next click can come at once
   const SEE = [
-    (w) => { then(w, () => { move(50, 25.5); to('total', 1, 420); cursor.feels(''); }); then(w + 2100, () => { to('total', 0, 340); move(...TO[BROKERS]); }); then(w + 2620, () => { to('tab', 1, 380); cursor.feels('confused'); }); then(w + 4500, () => { to('tab', 0, 340); }); return w + 4840; },
-    (w) => { then(w, () => { move(...TO[ZERODHA]); to('row1', 1); cursor.feels('unsure'); }); then(w + 1400, () => { to('row1', 0); to('row2', 1); move(85.5, 63.4); }); then(w + 2800, () => { to('row2', 0); move(...TO[ZERODHA]); cursor.feels('curious'); }); return w + 3200; },
-    (w) => { then(w, () => { move(66, 40); to('list', 1, 440); cursor.feels('let down'); }); then(w + 900, () => move(66, 64)); then(w + 2300, () => { to('list', 0); move(...BACK); }); return w + 2900; },
+    (w) => { then(w, () => { move(50, 25.5); to('total', 1, 420); cursor.feels(''); }); then(w + 2100, () => { to('total', 0, 340); move(...TO[BROKERS]); }); then(w + 2620, () => { to('tab', 1, 380); }); then(w + 4500, () => { to('tab', 0, 340); }); return w + 4840; },
+    (w) => { then(w, () => { move(...TO[ZERODHA]); to('row1', 1); cursor.feels(''); }); then(w + 1400, () => { to('row1', 0); to('row2', 1); move(85.5, 63.4); }); then(w + 2800, () => { to('row2', 0); move(...TO[ZERODHA]); }); return w + 3200; },
+    (w) => { then(w, () => { move(66, 40); to('list', 1, 440); cursor.feels(''); }); then(w + 900, () => move(66, 64)); then(w + 2300, () => { to('list', 0); move(...BACK); }); return w + 2900; },
     (w) => { then(w, () => { move(82, 80); to('empty', 1, 520, out); cursor.feels('frustrated'); }); return w + 900; },
   ];
   // the way to problem i: one click for each screen in between

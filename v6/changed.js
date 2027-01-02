@@ -58,13 +58,13 @@ export function changed(img, HERE) {
   </div></section>`;
 }
 
-// the cursor in each clip: [when it sets off, where to (% of the phone), how the user feels by then]. It's there before every tap
+// the cursor in each clip: [when it sets off, where to (% of the phone), how the user feels, only where it matters]. It's there before every tap
 const ROWY = (ROW[0] + ROW[1]) / 2 / 15.64;
 const MOVES = [
-  [[0, 66, 31, 'hopeful'], [SCROLL[0] - 250, 60, 66, 'hopeful'], [TAP - 420, 50, ROWY, 'hopeful'], [GROW + OPEN + 350, 64, 30, 'relieved']],
-  [[0, 58, 44, 'curious'], [1150, 52, 20.5, 'curious'], [2950, 71, 17, 'impressed']],
-  [[0, 52, 31, 'reassured'], [1950, 43, 16.6, 'in control'], [4150, 17, 16.6, 'in control'], [5400, 46, 30, 'in control']],
-  [[0, 70, 62, 'confident'], [1800, 63, 9.5, 'confident'], [3400, 72, 60, 'confident'], [6620, 36, 53.6, 'confident'], [8300, 68, 66, 'delighted']],
+  [[0, 66, 31, ''], [SCROLL[0] - 250, 60, 66, ''], [TAP - 420, 50, ROWY, ''], [GROW + OPEN + 350, 64, 30, 'relieved']],
+  [[0, 58, 44, ''], [1150, 52, 20.5, ''], [2950, 71, 17, '']],
+  [[0, 52, 31, ''], [1950, 43, 16.6, ''], [4150, 17, 16.6, ''], [5400, 46, 30, '']],
+  [[0, 70, 62, ''], [1800, 63, 9.5, ''], [3400, 72, 60, ''], [6620, 36, 53.6, ''], [8300, 68, 66, '']],
 ];
 function course(i, t) {
   let [, x, y, feel] = MOVES[i][0];
