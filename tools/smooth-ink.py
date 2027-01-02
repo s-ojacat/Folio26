@@ -1,6 +1,6 @@
 # Saksham's lettering, from pixels to clean curves. Follows the edge of the ink, irons out the small wobbles of the hand, and writes it as an SVG.
 # How much it irons depends on the curve: long strokes a lot, tight turns and round ends hardly, and sharp tips and joins stay where they are.
-# python3 tools/smooth-ink.py IN.raw (one byte of ink per dot) WIDTH HEIGHT COLOUR OUT.svg [LONG] [at=X,Y]
+# python3 tools/smooth-ink.py IN.raw (one byte of ink per dot) WIDTH HEIGHT COLOUR OUT.svg [LONG] [at=X,Y] [no=X,Y]
 import math, sys
 src, W, H, colour, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5]; LONG = float(sys.argv[6]) if len(sys.argv) > 6 else 120
 raw = open(src, 'rb').read(); P = 2; w, h = W + 2 * P, H + 2 * P
@@ -69,6 +69,7 @@ for p in loops:
         if v.startswith('at='):
             x, y = map(float, v[3:].split(',')); i = min(range(n), key=lambda i: math.dist(p[i], (x, y)))
             if math.dist(p[i], (x, y)) < 9: i = max(range(i - 9, i + 10), key=lambda j: turn(fine, j, 6)) % n; corners = sorted({*corners, i})
+        if v.startswith('no='): x, y = map(float, v[3:].split(',')); corners = [i for i in corners if math.dist(p[i], (x, y)) > 4]      # (no=X,Y: one that should be round)
     sharp += len(corners); marks += [fine[i] for i in corners]
     # how long a wobble has to be to stay: three times as long as the turn is wide
     bend = [abs(turn(soft, i, 5)) / 5 for i in range(n)]
