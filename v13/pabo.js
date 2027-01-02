@@ -160,7 +160,7 @@ export function pabo({ reduce }) {
   }
   // it's on him, and he's had his go at it: he keeps still for it, and sits down once he's sure he likes it
   function* pet() {
-    pace = 0; petting = true; loved = 0; for (let out = 0; lure && out < .3;) { out = touched(1.3) ? 0 : out + dt; loved = clamp(loved + (still < .7 ? dt : -dt * .5), 0, 3); if (loved > .45) set('sit'); else if (pose !== 'sit') set('look'); yield; }
+    pace = 0; petting = true; loved = 0; for (let out = 0; lure && out < .3;) { out = touched(1.3) ? 0 : out + dt; loved = clamp(loved + dt, 0, 3); if (loved > .45) set('sit'); else if (pose !== 'sit') set('look'); yield; }
     petting = false; loved = 0; yield* hold(R(.5, .9), 'look');
   }
   // what he's doing stops for that, and then he's after the hand again, or back to his own things
@@ -198,8 +198,10 @@ export function pabo({ reduce }) {
     // the pointer: { x, y } per metre off, from the eye. Or null when it's gone
     lure(p, moved) { if (reduce) return; if (!p) { lure = null; seen = null; return; } lure = p; if (moved) stirred = 1; },
     poke() { poked = !reduce && !busy && !petting; },
+    // how hard the hand's on his head, 0 to 1: he dips under each pat
+    press: 0,
     // is he being petted (and liking it)? How often has he caught the hand?
-    get petted() { return petting && loved > .3 && still < .9; }, get grabs() { return grabs; },
+    get petted() { return petting && loved > .3; }, get grabs() { return grabs; },
     state: () => ({ x, d, L, pose, lift, face, shown, armed, rest, bored, busy, last, front, h: near(x, d).h, veil: near(x, d).veil, hunting: api.hunting, tilt, cells }), hunting: false,
     // where he is, for the button over him; nothing when a hill's got most of him
     at() { if (!group.visible || !shown || pose === 'peek' || cover(x, d) > .3 * L) return null; const g = land.y(x, d) + (busy ? Math.max(0, lift - .3 * L) : 0), tall = { sit: .62, look: .62, crouch: .45 }[pose] || (front ? .62 : .46); return { x, d, y: g + tall * .5 * L, r: .46 * L, tx: x + face * (pose === 'sit' ? .22 : front ? 0 : .36) * L, top: g + tall * L }; },
@@ -216,8 +218,8 @@ export function pabo({ reduce }) {
       // and there he is
       const [w, h, ax, ay, size, leans] = POSE[pose], k = size * PX * L, a = .20 * L, ya = land.y(x - a, d), yb = land.y(x + a, d), slope = Math.atan2(yb - ya, 2 * a), g = lift || !leans ? land.y(x, d) : mix(land.y(x, d), (ya + yb) / 2, leans);
       tilt += (clamp(slope, -.30, .30) * leans - tilt) * Math.min(1, dt * 9); const m = group.children[1], s = group.children[0]; m.visible = shown; s.visible = shown && pose !== 'peek';
-      cosy += ((petting && loved > .2 ? .35 + .65 * clamp(rush / 2) : 0) - cosy) * Math.min(1, dt * 7); if (cosy > .01 && lure) tilt += clamp(reach().dx, -.5, .5) * -.10 * cosy * Math.min(1, dt * 9);      // he gives a little under the hand, and leans into it
-      self.pic.value = pics[pose]; self.box.value.set(ax / w, 1 - ay / h, w * k * (1 + .012 * cosy), h * k * (1 - .035 * cosy)); self.flip.value = front && pose.startsWith('d') ? 1 : face; self.lean.value.set(Math.cos(tilt), Math.sin(tilt)); self.at.value.set(x, g + lift, -d);
+      cosy += ((petting && loved > .2 ? .5 : 0) - cosy) * Math.min(1, dt * 7); if (cosy > .01 && lure) tilt += clamp(reach().dx, -.5, .5) * -.10 * cosy * Math.min(1, dt * 9);      // he gives a little under the hand, and leans into it
+      self.pic.value = pics[pose]; self.box.value.set(ax / w, 1 - ay / h, w * k * (1 + .012 * cosy + .014 * api.press), h * k * (1 - .035 * cosy - .045 * api.press)); self.flip.value = front && pose.startsWith('d') ? 1 : face; self.lean.value.set(Math.cos(tilt), Math.sin(tilt)); self.at.value.set(x, g + lift, -d);
       self.sun.value += ((pose === 'peek' ? .85 : land.sun(x, d)) - self.sun.value) * Math.min(1, dt * 5); self.len.value = L; self.haze.value = .16 * clamp((d - 11) / 14);
       const high = busy && lift ? clamp((lift - (LOW[pose] || 0) * L) / L) : 0, sw = (pose.startsWith('d') ? .46 : pose === 'sit' ? .80 : .98) * L * (1 - .42 * high), sh = (pose.startsWith('d') ? .15 : .135) * L * (1 - .3 * high); shade.box.value.set(.5, .5, sw, sh); shade.at.value.set(x + (.03 + .13 * self.sun.value) * L, land.y(x, d) + .012 * L, -d); shade.lean.value.set(Math.cos(slope), Math.sin(slope)); shade.dark.value = mix(.62, .22, high) * (.6 + .4 * self.sun.value);
     },
