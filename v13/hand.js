@@ -14,7 +14,7 @@ const POSES = {
 export const LOOKS = POSES; for (const j of ROOT) { j[0] *= -1; j[2] *= -1; } for (const p of Object.values(POSES)) { p.at[0] *= -1; for (const j of p.f) for (const i of [0, 2, 3, 5]) j[i] *= -1; }
 // its nails (how they're painted is in the shader, in this order) and its rings: [finger, along its first bone (0) or second (1), how far, half its width, how thick, two thin ones?]
 const RINGS = [[3, 0, .62, .060, .030, 0], [4, 1, .28, .070, .038, 0], [1, 0, .74, .016, .013, 1]];
-const FRAG = `precision highp float; varying vec2 v; uniform vec3 A[5], M[5], T[5], D[5], B[5], O[3], X[3]; uniform vec2 R[5]; uniform vec4 S[3]; uniform mat3 turn; uniform vec3 sun; uniform float fine;
+const FRAG = `precision highp float; varying vec2 v; uniform vec3 A[5], M[5], T[5], D[5], B[5], O[3], X[3]; uniform vec2 R[5]; uniform vec4 S[3]; uniform mat3 turn; uniform vec3 sun; uniform float fine, metal;
   float smin(float a, float b, float k){ float h = max(k-abs(a-b), 0.)/k; return min(a,b)-h*h*k*.25; }
   float bone(vec3 p, vec3 a, vec3 b, float r, float s){ vec3 q = p-a, d = b-a; float h = clamp(dot(q,d)/dot(d,d), 0., 1.); return length(q-d*h)-mix(r,s,smoothstep(0.,1.,h)); }
   float palm(vec3 p){ vec3 q = p-vec3(-.03,-.13,0.); q.x *= 1.-.24*clamp(q.y*1.6, -1., 1.); q.z *= 1.25; vec3 b = abs(q)-vec3(.13,.10,0.); return (length(max(b, 0.))-.37)*.78; }      // (there's no wrist: it's round at the heel)
@@ -24,9 +24,9 @@ const FRAG = `precision highp float; varying vec2 v; uniform vec3 A[5], M[5], T[
   // a nail lies on the back of a fingertip: a thin, rounded plate that follows it. (x, y: where on the nail, -1 to 1)
   vec2 on(vec3 p, int k, out float up){ vec3 q; vec3 d, b; float r; if (k == 0) { q = p-T[0]; d = D[0]; b = B[0]; r = R[0].y; } else if (k == 1) { q = p-T[1]; d = D[1]; b = B[1]; r = R[1].y; } else if (k == 2) { q = p-T[2]; d = D[2]; b = B[2]; r = R[2].y; } else if (k == 3) { q = p-T[3]; d = D[3]; b = B[3]; r = R[3].y; } else { q = p-T[4]; d = D[4]; b = B[4]; r = R[4].y; }
     up = dot(q, b); return vec2(dot(q, cross(d, b))/(r*.68), (dot(q, d)-r*.20)/(r*.74)); }
-  float nail(vec3 p){ float g = 9.; for (int i = 0; i < 5; i++) { vec3 q = p-T[i]; float r = R[i].y, l = length(q); if (l > r+.1) { g = min(g, l-r-.04); continue; } float up; vec2 e = on(p, i, up); vec2 c = max(abs(e)-.42, 0.); float flat_ = (length(c)-.58)*r*.6;
+  float nail(vec3 p){ float g = 9.; if (metal > .5) return g; for (int i = 0; i < 5; i++) { vec3 q = p-T[i]; float r = R[i].y, l = length(q); if (l > r+.1) { g = min(g, l-r-.04); continue; } float up; vec2 e = on(p, i, up); vec2 c = max(abs(e)-.42, 0.); float flat_ = (length(c)-.58)*r*.6;
       float dome = length(q-D[i]*min(0., dot(q, D[i])))-r-.016; g = min(g, max(max(dome, flat_), -up)); } return g; }
-  float ring(vec3 p){ float g = 9.; for (int i = 0; i < 3; i++) { vec3 q = p-O[i]; float h = dot(q, X[i]), l = length(q-X[i]*h)-S[i].x; if (S[i].w > .5) h = abs(h)-.026; vec2 e = vec2(h/S[i].y, l/S[i].z); g = min(g, (length(e)-1.)*S[i].z*.8); } return g; }
+  float ring(vec3 p){ float g = 9.; if (metal > .5) return g; for (int i = 0; i < 3; i++) { vec3 q = p-O[i]; float h = dot(q, X[i]), l = length(q-X[i]*h)-S[i].x; if (S[i].w > .5) h = abs(h)-.026; vec2 e = vec2(h/S[i].y, l/S[i].z); g = min(g, (length(e)-1.)*S[i].z*.8); } return g; }
   float map(vec3 p){ return min(skin(p), min(nail(p), ring(p))); }
   float star(vec2 p, float r){ float a = atan(p.x, p.y), k = 6.2832/5.; a = abs(mod(a+k*.5, k)-k*.5); vec2 q = length(p)*vec2(sin(a), cos(a)); vec2 t = vec2(0., r), o = r*.50*vec2(sin(k*.5), cos(k*.5)), e = o-t; return dot(q-t, normalize(vec2(-e.y, e.x))); }
   float ink(float d){ return 1.-smoothstep(-fine, fine, d); }
@@ -49,11 +49,18 @@ const FRAG = `precision highp float; varying vec2 v; uniform vec3 A[5], M[5], T[
       else { c = vec3(.60,.80,.98); c = mix(c, vec3(1.), ink(star(q, .74))); }
       c = c*vec3(1.,.97,.90)*(.70+.36*lit) + shine*.7 + sheen*.14; gl_FragColor = vec4(min(c, 1.), 1.); return;
     }
+    if (metal > .5) {      // the chrome one: a soft light up on the left, a dark line round its edge, and the grass from below
+      float k = r.y*.80-r.x*.60; vec3 c = mix(vec3(.34,.37,.33), vec3(.80,.81,.82), smoothstep(-.60, .05, k)); c = mix(c, vec3(1.), smoothstep(.10, .55, k)*.85); c = mix(c, vec3(.60,.64,.70), smoothstep(.72, .95, k)*.7);
+      c = mix(c, vec3(.05,.05,.06), smoothstep(.62, .42, N.z)*smoothstep(.10, .34, N.z)*.85); c *= .30+.70*near; gl_FragColor = vec4(min(c+shine*.6, 1.), 1.); return;
+    }
     // skin: peach, blushing at the fingertips, the knuckles and the heel, with a soft, satin light on it
     float blush = 0.; for (int i = 0; i < 5; i++) { blush = max(blush, 1.-smoothstep(R[i].y*.7, R[i].y*2.5, length(p-T[i]-D[i]*.06))); blush = max(blush, .62*(1.-smoothstep(.06, .26, length(p-M[i])))); } blush = max(blush, .5*(1.-smoothstep(.10, .42, length(p-vec3(-.28,-.42,.1)))));
     vec3 c = mix(vec3(.985,.800,.640), vec3(.950,.590,.490), clamp(blush, 0., 1.)*.85); c *= mix(vec3(.70,.55,.50), vec3(1.05,1.0,.92), smoothstep(.08, .90, lit)); c = mix(c*vec3(.84,.58,.48), c, .22+.78*near);
     c = mix(c, vec3(1.,.86,.66), rim*.60*lit); c = mix(c, c*vec3(.86,.98,.62), smoothstep(.05, -.85, N.y)*.38); c += vec3(1.,.92,.78)*(pow(clamp(dot(N, normalize(L+V)), 0., 1.), 26.)*.055 + shine*.06)*near;
     gl_FragColor = vec4(min(c, 1.), 1.); }`;
+
+// (the other cursor: a chrome arrow, which only turns into this hand, in chrome too, when it gets to him. See cursor.css)
+const metal = () => document.documentElement.dataset.cursor === 'metal';
 
 export function painter(canvas, big = 0) {      // (big: only to look at it closely)
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) throw new Error('no webgl');
@@ -70,7 +77,7 @@ export function painter(canvas, big = 0) {      // (big: only to look at it clos
     // which way each fingertip goes, and where its back is (the side the nail's on): the outside of the bend, or ours if it's straight. And the rings, each on its bone
     const sub = (p, q) => p.map((v, k) => v - q[k]), dot = (p, q) => p.reduce((n, v, k) => n + v * q[k], 0), unit = (p) => { const l = Math.hypot(...p) || 1; return p.map((v) => v / l); }, three = (f, i) => [...f.slice(i * 3, i * 3 + 3)];
     const way = [], back = []; for (let i = 0; i < 5; i++) { const first = unit(sub(three(m, i), ROOT[i].slice(0, 3))), end = unit(sub(three(t, i), three(m, i))), b = i === 4 ? [first[0] * .8 - .35, first[1] * .8, first[2] * .8 + .75] : [first[0], first[1], first[2] + .7]; way.push(...end); back.push(...unit(sub(b, end.map((v) => v * dot(b, end))))); }
-    gl.uniform3fv(at('D'), way); gl.uniform3fv(at('B'), back); gl.uniform1f(at('fine'), 2.2 * VIEW / px / .12);
+    gl.uniform3fv(at('D'), way); gl.uniform3fv(at('B'), back); gl.uniform1f(at('metal'), metal() ? 1 : 0); gl.uniform1f(at('fine'), 2.2 * VIEW / px / .12);
     const mid = [], axis = [], form = []; for (const [i, second, k, wide, thick, two] of RINGS) { const p = second ? three(m, i) : ROOT[i].slice(0, 3), q = second ? three(t, i) : three(m, i), r = ROOT[i][3], R = ROOT[i][4], knee = r + (R - r) * .4, e = k * k * (3 - 2 * k); mid.push(...p.map((v, n) => v + (q[n] - v) * k)); axis.push(...unit(sub(q, p))); form.push((second ? knee + (R - knee) * e : r + (knee - r) * e) + thick * .25, wide, thick, two); }
     gl.uniform3fv(at('O'), mid); gl.uniform3fv(at('X'), axis); gl.uniform4fv(at('S'), form); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -94,7 +101,7 @@ export function hand(still) {
     // every frame: is it out, is it on him, and where is he ({ x, y }, and the top of his head, { tx, ty }; or nothing)? It leans and turns the way it's going
     frame(dt, out, petting, him) {
       if (out && seen && !paint && !broken) try { paint = painter(canvas); } catch (e) { broken = true; console.warn('V13: no hand', e); }
-      show(out && seen && !broken); if (!on) { was = [x, y]; press = beat = 0; return; } dt = Math.min(dt, .04);
+      show(out && seen && !broken && (!metal() || (!over && !!him && (petting || Math.hypot(him.x - x, him.y - y) < 120)))); if (!on) { was = [x, y]; press = beat = side = 0; return; } dt = Math.min(dt, .04);
       const near = him && Math.hypot(him.x - x, him.y - y) < 250, to = flat(POSES[over ? 'point' : petting ? 'pet' : near ? 'open' : 'peace']);
       for (let i = 0; i < now.length; i++) { if (still) { now[i] = to[i]; continue; } for (let s = 0; s < 2; s++) { speed[i] += ((to[i] - now[i]) * 260 - speed[i] * 24) * dt / 2; now[i] += speed[i] * dt / 2; } }
       const soft = Math.min(1, dt * 9); [x, y].forEach((p, i) => { const v = (p - was[i]) / Math.max(dt, .004); go[i] += (Math.max(-1, Math.min(1, v / 800)) - go[i]) * soft; }); was = [x, y]; hit = Math.max(0, hit - dt * 2.6);

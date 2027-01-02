@@ -8,15 +8,26 @@
       --point: image-set(url("assets/cursor/point.png") 1x, url("assets/cursor/point@2x.png") 2x) 5 5; --link: image-set(url("assets/cursor/link.png") 1x, url("assets/cursor/link@2x.png") 2x) 5 5; --press: image-set(url("assets/cursor/press.png") 1x, url("assets/cursor/press@2x.png") 2x) 5 5;
     }
   }
+  /* the metal one (?cursor=metal): a chrome arrow, and a chrome hand over what can be clicked. Drawn by ../tools/chrome.py */
+  :root[data-cursor="metal"] {
+    --point: image-set(url("assets/cursor/metal-arrow.png") 1x, url("assets/cursor/metal-arrow@2x.png") 2x) 5 5; --press: image-set(url("assets/cursor/metal-arrow-press.png") 1x, url("assets/cursor/metal-arrow-press@2x.png") 2x) 5 5;
+    --link: image-set(url("assets/cursor/metal-hand.png") 1x, url("assets/cursor/metal-hand@2x.png") 2x) 21 5; --tap: image-set(url("assets/cursor/metal-hand-press.png") 1x, url("assets/cursor/metal-hand-press@2x.png") 2x) 21 5;
+  }
   *, ::before, ::after { cursor: var(--point), default !important; }
   :is(a[href], button, [role="button"], summary, label):not(:disabled), :is(a[href], button, [role="button"], summary, label):not(:disabled) * { cursor: var(--link), pointer !important; }
   :root:active, :root:active * { cursor: var(--press), default !important; }
+  :root[data-cursor="metal"]:active :is(a[href], button, [role="button"], summary, label):not(:disabled), :root[data-cursor="metal"]:active :is(a[href], button, [role="button"], summary, label):not(:disabled) * { cursor: var(--tap), pointer !important; }
   :is(input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, [contenteditable="true"]) { cursor: text !important; }
   /* no pointer at all while Pabo's note is up in its place (cursor.js), or on the ground, where it's a hand (hand.js). The #_ is there so that this wins over the rules for links and buttons above */
   :root:is(.has-note, .has-hand):not(#_), :root:is(.has-note, .has-hand):not(#_) :is(*, #_), :root:is(.has-note, .has-hand):not(#_) *::before, :root:is(.has-note, .has-hand):not(#_) *::after { cursor: none !important; }
 }
 /* the hand (it's all in hand.js) */
 .hand { position: fixed; z-index: 95; left: 0; top: 0; width: 0; height: 0; pointer-events: none; visibility: hidden; will-change: transform; } .has-hand .hand { visibility: visible; } .hand canvas { position: absolute; left: 0; top: 0; display: block; }
+/* the metal one turns into the hand as it gets to him */
+[data-cursor="metal"].has-hand .hand canvas { animation: hand-in 200ms cubic-bezier(.23, 1, .32, 1); } @keyframes hand-in { from { scale: .6; opacity: 0; } } @media (prefers-reduced-motion: reduce) { [data-cursor].has-hand .hand canvas { animation: none; } }
+/* while we're choosing between the two cursors (cursor.js) */
+.try { position: fixed; z-index: 60; right: 16px; bottom: 14px; display: flex; gap: 2px; align-items: center; padding: 4px; border-radius: 99px; background: rgba(20, 24, 16, .78); color: #fff; font: 500 12px/1 Helvetica, Arial, sans-serif; } .try span { padding: 0 6px 0 10px; opacity: .6; } .try button { all: unset; padding: 8px 12px; border-radius: 99px; } .try button[aria-pressed="true"] { background: #fff; color: #111; } .try button:focus-visible { outline: 2px solid #fff; }
+@media not all and (hover: hover) and (pointer: fine) { .try { display: none; } }
 /* Pabo's note: a comment, its sharp corner where the pointer was */
 .pabo-note { position: fixed; z-index: 90; left: 0; top: 0; pointer-events: none; will-change: transform; }
 .pabo-note span { position: absolute; left: -2px; bottom: -2px; display: flex; align-items: center; gap: 9px; padding: 4px 16px 4px 4px; border-radius: 27px 27px 27px 4px; background: #fff; box-shadow: 0 0 0 1px rgba(17, 18, 20, .1); color: #111214; font: 500 14px/1 "Lab Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.015em; white-space: nowrap; transform-origin: 0 100%; scale: .3; opacity: 0; transition: scale 160ms cubic-bezier(.23, 1, .32, 1), opacity 90ms ease; }
