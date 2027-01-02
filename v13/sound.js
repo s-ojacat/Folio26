@@ -48,7 +48,7 @@ export function bar({ ctx, music, echo, grit }, n, at) {
 }
 // Pabo's voice is real cats, from Wikimedia Commons: a Siamese, by freemaster2 (meow-2, CC0), a spare by Tsester (meow-1, CC0), and the purr of Whiskers, by Adam Cuerden and X! (public domain).
 // what he says: the recording, how fast it's played (faster is a smaller cat), how loud, and how much of it (seconds)
-const SAYS = { meow: ['meow-2', 1.4, .72], ask: ['meow-2', 1.62, .64], chirp: ['meow-2', 1.95, .6, .62], purr: ['purr', 1, 1.1] }, files = {}, heard = {};
+const SAYS = { meow: ['meow-2', 1.4, .72], ask: ['meow-2', 1.62, .64], chirp: ['meow-2', 1.95, .6, .62], purr: ['purr', 1, .76] }, files = {}, heard = {};
 const file = (n) => (files[n] ||= fetch(new URL(`./assets/pabo/${n}.m4a`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`${n}: ${r.status}`); return r.arrayBuffer(); }).catch((e) => { delete files[n]; throw e; }));
 // (he's about, so have them ready)
 export const listen = () => { for (const n of new Set(Object.values(SAYS).map(([n]) => n))) file(n).catch(() => {}); };
@@ -137,7 +137,7 @@ let said = null; export const meow = async (name, level) => { try { const now = 
 let hum = null, wanted = false; export const purring = (yes) => {
   yes = yes && on; if (yes === wanted) return; wanted = yes;
   if (!yes) { if (hum) { const { s, g, ctx } = hum, t = ctx.currentTime; hum = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .16); s.stop(t + 1); } return; }
-  const { ctx, pabo } = open(); file('purr').then(async (data) => { const b = (heard.purr ||= await ctx.decodeAudioData(data.slice(0))); if (!wanted || hum) return; const s = ctx.createBufferSource(), g = gain(ctx, 0, pabo); s.buffer = b; s.loop = true; s.connect(g); g.gain.setTargetAtTime(.85, ctx.currentTime, .22); s.start(); hum = { s, g, ctx }; }).catch((e) => console.warn('V13: no purr', e));
+  const { ctx, pabo } = open(); file('purr').then(async (data) => { const b = (heard.purr ||= await ctx.decodeAudioData(data.slice(0))); if (!wanted || hum) return; const s = ctx.createBufferSource(), g = gain(ctx, 0, pabo); s.buffer = b; s.loop = true; s.connect(g); g.gain.setTargetAtTime(.58, ctx.currentTime, .22); s.start(); hum = { s, g, ctx }; }).catch((e) => console.warn('V13: no purr', e));
 };
 export const playing = () => on;
 // a card forms (see form), and a card's been clicked and its case study is opening
