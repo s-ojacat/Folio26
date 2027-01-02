@@ -12,7 +12,7 @@ const POSES = {
   point: { at: [.33, 1.13], f: [[-.45, .22, .10, -.36, -.02, .38], [-.21, .36, .12, -.15, .08, .42], [.04, .40, .12, .05, .12, .42], [.30, .58, .00, .33, 1.00, .00], [.60, -.06, .20, .34, .20, .40]] },
 };
 export const LOOKS = POSES, ACROSS = VIEW, MIDDLE = MID; for (const j of ROOT) { j[0] *= -1; j[2] *= -1; } for (const p of Object.values(POSES)) { p.at[0] *= -1; for (const j of p.f) for (const i of [0, 2, 3, 5]) j[i] *= -1; }
-const FRAG = `precision highp float; varying vec2 v; uniform vec3 A[5], M[5], T[5]; uniform vec2 R[5]; uniform mat3 turn; uniform vec3 sun; uniform float dot_, arrow, line, small;
+const FRAG = `precision highp float; varying vec2 v; uniform vec3 A[5], M[5], T[5]; uniform vec2 R[5]; uniform mat3 turn; uniform vec3 sun; uniform float dot_, arrow, line, small, frost;
   float smin(float a, float b, float k){ float h = max(k-abs(a-b), 0.)/k; return min(a,b)-h*h*h*k/6.; }
   float bone(vec3 p, vec3 a, vec3 b, float r, float s){ vec3 q = p-a, d = b-a; float h = clamp(dot(q,d)/dot(d,d), 0., 1.); return length(q-d*h)-mix(r,s,smoothstep(0.,1.,h)); }
   float palm(vec3 p){ vec3 q = p-vec3(-.03,-.13,0.); q.x *= 1.-.24*clamp(q.y*1.6, -1., 1.); q.z *= 1.25; vec3 b = abs(q)-vec3(.13,.10,0.); b = .5*(b+sqrt(b*b+.012)); return (length(b)-.392)*.78; }      // (there's no wrist: it's round at the heel)
@@ -33,6 +33,11 @@ const FRAG = `precision highp float; varying vec2 v; uniform vec3 A[5], M[5], T[
     vec3 c = mix(vec3(.140,.330,.820), vec3(.420,.650,.960), clamp(up*.80+lit*.45-.10, 0., 1.)); c = mix(c, vec3(.700,.860,1.), clamp(up*lit*.85+front*lit*.60, 0., 1.)*.92);
     c = mix(vec3(.100,.260,.770), c, .22+.78*near); c = mix(c, vec3(.120,.290,.800), smoothstep(.62, .10, lit)*.55);      // (and so does what's turned away)
     c += vec3(.50,.52,.45)*rim*(.20+.80*lit)*lit; c += vec3(.15)*pow(clamp(dot(N, normalize(L+vec3(0.,0.,1.))), 0., 1.), 20.)*near;      // light along its edge, and a soft one on top: it's satin, not glass
+    if (frost > .5) {      // the other finish: matte, like frosted silicone. Pale at the ends, where light gets through, and deeper towards the heel; nothing shines, its edge glows, and the folds are lit from inside
+      float tip = 0.; if (arrow > .5) tip = smoothstep(-.75, 1.05, p.y-p.x*.55)*.95; else { for (int i = 0; i < 5; i++) { vec3 q = p-T[i], b = M[i]-T[i]; float k = clamp(dot(q,b)/dot(b,b), 0., 1.); float g = exp(-k*k*2.6)*(1.-smoothstep(R[i].y*.95, R[i].y*2.1, length(q-b*k))); tip = tip+g-tip*g; } float g = smoothstep(-.60, 1.25, p.y)*.62; tip = tip*.80; tip = tip+g-tip*g; }
+      float wrap = smoothstep(.02, .98, lit), fold = 1.-near; c = mix(vec3(.150,.340,.825), vec3(.310,.530,.895), wrap); c = mix(c, mix(vec3(.420,.620,.910), vec3(.610,.790,.965), wrap), tip);
+      c = mix(c, vec3(.215,.400,.850), smoothstep(.15, .85, fold)*.62); c = mix(c, vec3(.640,.690,.945), smoothstep(.30, .62, fold)*smoothstep(1., .68, fold)*.24*face); c = mix(c, vec3(.755,.880,.985), pow(1.-face, 1.5)*(.16+.80*lit)*near); c = mix(c, vec3(.165,.345,.810), smoothstep(.52, .04, lit)*.62);
+    }
     c = mix(min(c, 1.), mix(vec3(.80,.91,1.), vec3(.94,.975,1.), small), out_); gl_FragColor = vec4(c*a, a); }`;
 
 export function painter(canvas, big = 0, arrow = false) {      // (big, arrow: only for the pictures)
@@ -47,7 +52,7 @@ export function painter(canvas, big = 0, arrow = false) {      // (big, arrow: o
     const m = new Float32Array(15), t = new Float32Array(15); for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) { m[i * 3 + k] = joints[i * 6 + k]; t[i * 3 + k] = joints[i * 6 + 3 + k]; }
     const a = Math.cos(yaw), b = Math.sin(yaw), c = Math.cos(pitch), d = Math.sin(pitch); gl.uniformMatrix3fv(turn, false, [a, 0, -b, b * d, c, a * d, b * c, -d, a * c]); gl.uniform3f(sun, -.35 * Math.cos(lean) - .8 * Math.sin(lean), -.35 * Math.sin(lean) + .8 * Math.cos(lean), .55);      // (the light stays above, however it's turned)
     gl.uniform3fv(M, m); gl.uniform3fv(T, t);
-    gl.uniform1f(at('dot_'), 1.2 * VIEW / px); gl.uniform1f(at('line'), arrow ? LINE / 23 : big ? LINE / 25.5 : HAIR * VIEW / SIZE); gl.uniform1f(at('small'), big ? 1 : 0); gl.uniform1f(at('arrow'), big && arrow ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform1f(at('dot_'), 1.2 * VIEW / px); gl.uniform1f(at('line'), arrow ? LINE / 23 : big ? LINE / 25.5 : HAIR * VIEW / SIZE); gl.uniform1f(at('small'), big ? 1 : 0); gl.uniform1f(at('frost'), document.documentElement.dataset.cursor === 'frost' ? 1 : 0); gl.uniform1f(at('arrow'), big && arrow ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
 

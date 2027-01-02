@@ -29,3 +29,10 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   addEventListener('pointerdown', () => el.classList.add('is-down')); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => el.classList.remove('is-down'));
   addEventListener('click', () => set('')); root.addEventListener('pointerleave', () => set('')); addEventListener('blur', () => set(''));
 }
+// while we're choosing: the satin finish, or the matte one (?cursor=)
+{
+  const root = document.documentElement, KINDS = { blue: 'Satin', frost: 'Matte' }, asked = new URLSearchParams(location.search).get('cursor'), picks = Object.assign(document.createElement('div'), { className: 'try' });
+  const pick = (id) => { root.dataset.cursor = id; picks.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.value === id)); };
+  picks.innerHTML = `<span>Cursor</span>${Object.entries(KINDS).map(([id, say]) => `<button type="button" value="${id}">${say}</button>`).join('')}`; document.body.append(picks); pick(asked in KINDS ? asked : 'frost');
+  picks.addEventListener('click', (e) => { const id = e.target.value; if (!id) return; pick(id); const u = new URL(location); u.searchParams.set('cursor', id); history.replaceState(history.state, '', u); });
+}
